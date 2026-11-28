@@ -326,7 +326,7 @@ export const images = {
   },
   "world-fabric": {
     src: "",
-    sampleSrc: u("1630347794192-22f1895bb934"),
+    sampleSrc: u("1630347794192-22f1895bb934") + "?monochrome=EFCFC2&bri=14",
     alt: "",
     shot: "Soft natural woven linen/cotton fabric macro",
     ratio: "16/9",

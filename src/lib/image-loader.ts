@@ -11,10 +11,14 @@ export default function imageLoader({
   quality?: number;
 }): string {
   if (src.startsWith("https://images.unsplash.com/")) {
-    const base = src.split("?")[0];
+    const url = new URL(src);
     const w = Math.min(width, 1920);
     const q = Math.min(quality ?? 60, 70);
-    return `${base}?auto=format&fit=crop&w=${w}&q=${q}`;
+    url.searchParams.set("auto", "format");
+    url.searchParams.set("fit", "crop");
+    url.searchParams.set("w", String(w));
+    url.searchParams.set("q", String(q));
+    return url.toString();
   }
   return asset(src);
 }

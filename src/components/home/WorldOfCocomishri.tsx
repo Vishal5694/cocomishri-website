@@ -449,7 +449,7 @@ export function WorldOfCocomishri() {
     return imageLoader({
       src: fabricImgSrc,
       width: isPhoneViewport ? 828 : 1280,
-      quality: 45,
+      quality: 50,
     });
   }, [fabricImgSrc, shouldLoadFabric, isPhoneViewport]);
 
@@ -529,7 +529,7 @@ export function WorldOfCocomishri() {
                 className="absolute inset-0 w-full h-full object-cover"
                 style={{
                   objectPosition: `${cfg.fabricPosX}% ${cfg.fabricPosY}%`,
-                  opacity: fabricDecoded ? 0.13 : 0,
+                  opacity: fabricDecoded ? 1 : 0,
                   transition: "opacity 0.4s ease",
                 }}
               />
@@ -539,7 +539,7 @@ export function WorldOfCocomishri() {
               className="absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(ellipse at center, rgba(252, 248, 242, 0.55) 0%, rgba(252, 248, 242, 0) 70%)",
+                  "radial-gradient(ellipse at center, rgba(252, 248, 242, 0.45) 0%, rgba(252, 248, 242, 0) 70%)",
               }}
             />
             {/* Fine Grain Tile */}
