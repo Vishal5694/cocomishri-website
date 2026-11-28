@@ -531,33 +531,17 @@ export function WorldOfCocomishri() {
                 className="absolute inset-0 w-full h-full object-cover"
                 style={{
                   objectPosition: `${cfg.fabricPosX}% ${cfg.fabricPosY}%`,
-                  opacity: fabricDecoded ? 1 : 0,
+                  opacity: fabricDecoded ? 0.13 : 0,
                   transition: "opacity 0.4s ease",
                 }}
               />
             )}
-            {/* Warm Tint Overlay (35%, normal blend) */}
-            <div
-              className="absolute inset-0"
-              style={{
-                backgroundColor: TINT_HEX[cfg.fabricTint],
-                opacity: 0.35,
-              }}
-            />
-            {/* Cream Veil */}
-            <div
-              className="absolute inset-0"
-              style={{
-                backgroundColor: "#FCF8F2",
-                opacity: cfg.veilStrength / 100,
-              }}
-            />
             {/* Centre Glow */}
             <div
               className="absolute inset-0"
               style={{
                 background:
-                  "radial-gradient(ellipse at center, rgba(252, 248, 242, 0.5) 0%, rgba(252, 248, 242, 0) 70%)",
+                  "radial-gradient(ellipse at center, rgba(252, 248, 242, 0.55) 0%, rgba(252, 248, 242, 0) 70%)",
               }}
             />
             {/* Fine Grain Tile */}

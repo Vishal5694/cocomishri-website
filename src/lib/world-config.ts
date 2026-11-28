@@ -54,7 +54,7 @@ export const DEFAULT_WORLD_CONFIG: WorldConfig = {
   bodySize: 17,
   paragraphMaxWidthRem: 54,
   background: "fabric-photo",
-  fabricTint: "caramel-100",
+  fabricTint: "sand-100",
   veilStrength: 55,
   fabricPosX: 50,
   fabricPosY: 50,

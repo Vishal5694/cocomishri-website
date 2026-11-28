@@ -333,16 +333,16 @@ export const images = {
   },
   "dept-baby-toddler": {
     src: "",
-    sampleSrc: u("1760633549190-6f184e88d640"),
-    alt: "A baby clapping in golden grass",
-    shot: "Baby clapping in golden grass",
+    sampleSrc: u("1661600500531-aa1e8bd7cc11"),
+    alt: "A toddler resting cosily under a soft blanket at home",
+    shot: "Toddler resting cosily under a soft blanket at home",
     ratio: "4/5",
   },
   "dept-baby-toddler-phone": {
     src: "",
-    sampleSrc: u("1760633549190-6f184e88d640"),
-    alt: "A baby clapping in golden grass",
-    shot: "Baby clapping in golden grass (tall phone crop)",
+    sampleSrc: u("1661600500531-aa1e8bd7cc11"),
+    alt: "A toddler resting cosily under a soft blanket at home",
+    shot: "Toddler resting cosily under a soft blanket at home (tall phone crop)",
     ratio: "4/5",
   },
 } as const satisfies Record<string, ImageEntry>;
