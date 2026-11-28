@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { asset } from "@/lib/asset";
+import imageLoader from "@/lib/image-loader";
 import { useSectionConfig } from "@/lib/customizer/CustomizerContext";
 import { images } from "@/lib/images";
 import {
@@ -60,6 +60,10 @@ export function WorldOfCocomishri() {
 
   const [isInView, setIsInView] = React.useState(false);
   const [reducedMotion, setReducedMotion] = React.useState(false);
+  const [shouldLoadFabric, setShouldLoadFabric] = React.useState(false);
+  const [fabricDecoded, setFabricDecoded] = React.useState(false);
+  const [isPhoneViewport, setIsPhoneViewport] = React.useState(false);
+  const fabricImgRef = React.useRef<HTMLImageElement>(null);
   const [revealedWords, setRevealedWords] = React.useState(0);
   const [revealedHighlights, setRevealedHighlights] = React.useState(0);
   const [closingRevealed, setClosingRevealed] = React.useState(true);
@@ -416,6 +420,69 @@ export function WorldOfCocomishri() {
     cfg.background === "woven" ||
     (cfg.background === "fabric-photo" && !fabricImgSrc);
 
+  // Track viewport width for fabric image request (828 phone / 1280 desktop, never doubled by DPR)
+  React.useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    setIsPhoneViewport(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setIsPhoneViewport(e.matches);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  // Start loading fabric photo well before section enters viewport (rootMargin 800px)
+  React.useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || !showFabricPhoto || shouldLoadFabric) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoadFabric(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "800px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [showFabricPhoto, shouldLoadFabric]);
+
+  const resolvedFabricUrl = React.useMemo(() => {
+    if (!fabricImgSrc || !shouldLoadFabric) return null;
+    return imageLoader({
+      src: fabricImgSrc,
+      width: isPhoneViewport ? 828 : 1280,
+      quality: 45,
+    });
+  }, [fabricImgSrc, shouldLoadFabric, isPhoneViewport]);
+
+  // Decode fabric photo off-screen before fading in
+  React.useEffect(() => {
+    const img = fabricImgRef.current;
+    if (!img || !resolvedFabricUrl) return;
+    let cancelled = false;
+    const decodeAndShow = async () => {
+      try {
+        if (typeof img.decode === "function") {
+          await img.decode();
+        }
+      } catch {
+        // Ignore decode errors and reveal image
+      }
+      if (!cancelled) {
+        setFabricDecoded(true);
+      }
+    };
+    if (img.complete && img.naturalWidth > 0) {
+      decodeAndShow();
+    } else {
+      img.addEventListener("load", decodeAndShow, { once: true });
+    }
+    return () => {
+      cancelled = true;
+      img.removeEventListener("load", decodeAndShow);
+    };
+  }, [resolvedFabricUrl]);
+
   const baseBgHex = showWoven ? "#F4EADD" : TINT_HEX[cfg.fabricTint];
   const weaveMult = cfg.weaveStrength / 100;
   const grainOpacity =
@@ -453,19 +520,22 @@ export function WorldOfCocomishri() {
         {/* Real Fabric Photo Background */}
         {showFabricPhoto && fabricImgSrc && (
           <>
-            <Image
-              src={fabricImgSrc}
-              alt=""
-              fill
-              sizes="100vw"
-              quality={60}
-              loading="lazy"
-              decoding="async"
-              className="object-cover"
-              style={{
-                objectPosition: `${cfg.fabricPosX}% ${cfg.fabricPosY}%`,
-              }}
-            />
+            {resolvedFabricUrl && (
+              <img
+                ref={fabricImgRef}
+                src={resolvedFabricUrl}
+                alt=""
+                sizes="100vw"
+                loading="lazy"
+                decoding="async"
+                className="absolute inset-0 w-full h-full object-cover"
+                style={{
+                  objectPosition: `${cfg.fabricPosX}% ${cfg.fabricPosY}%`,
+                  opacity: fabricDecoded ? 1 : 0,
+                  transition: "opacity 0.4s ease",
+                }}
+              />
+            )}
             {/* Warm Tint Overlay (35%, normal blend) */}
             <div
               className="absolute inset-0"
