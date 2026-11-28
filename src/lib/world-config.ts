@@ -63,7 +63,7 @@ export const WORLD_CONFIG: WorldConfig = Object.freeze({
   grainStrength: 100,
   sectionPadding: 112,
   watermarkOn: true,
-  watermarkOpacity: 0.08,
+  watermarkOpacity: 0.12,
   watermarkSize: 720,
   watermarkOffsetY: 0,
   animationOn: true,
@@ -162,7 +162,7 @@ export function validateWorldConfig(raw: unknown): WorldConfig {
     watermarkOpacity: clampFloat(
       obj.watermarkOpacity,
       0.03,
-      0.12,
+      0.2,
       def.watermarkOpacity
     ),
     watermarkSize: clampInt(obj.watermarkSize, 300, 800, def.watermarkSize),
