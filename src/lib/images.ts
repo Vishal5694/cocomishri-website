@@ -354,6 +354,34 @@ export const images = {
     shot: "Toddler resting cosily under a soft blanket at home (tall phone crop)",
     ratio: "4/5",
   },
+  "pair-girls": {
+    src: "",
+    sampleSrc: u("1663050006423-4cb1dc19ff7f"),
+    alt: "A toddler girl in a pink tulle dress by a lake",
+    shot: "Toddler girl in pink tulle dress by a lake",
+    ratio: "4/5",
+  },
+  "pair-boys": {
+    src: "",
+    sampleSrc: u("1515215676803-119c88d493cf"),
+    alt: "A toddler boy running through tall golden grass",
+    shot: "Toddler boy running through tall golden grass",
+    ratio: "4/5",
+  },
+  "pair-girls-phone": {
+    src: "",
+    sampleSrc: u("1663050006423-4cb1dc19ff7f"),
+    alt: "A toddler girl in a pink tulle dress by a lake",
+    shot: "Toddler girl in pink tulle dress by a lake (phone)",
+    ratio: "4/5",
+  },
+  "pair-boys-phone": {
+    src: "",
+    sampleSrc: u("1515215676803-119c88d493cf"),
+    alt: "A toddler boy running through tall golden grass",
+    shot: "Toddler boy running through tall golden grass (phone)",
+    ratio: "4/5",
+  },
 } as const satisfies Record<string, ImageEntry>;
 
 export type ImageKey = keyof typeof images;

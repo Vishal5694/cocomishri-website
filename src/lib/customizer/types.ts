@@ -1,5 +1,7 @@
 export type OptionGroup =
   | "Copy"
+  | "Tile 1 (Girls)"
+  | "Tile 2 (Boys)"
   | "Photo & layout"
   | "Typography & layout"
   | "Fabric & watermark"

@@ -8,6 +8,8 @@ import { HeroSliderV2, type HeroSlideData } from "@/components/v2/HeroSliderV2";
 import { WorldOfCocomishri } from "@/components/home/WorldOfCocomishri";
 import { DepartmentSection } from "@/components/home/DepartmentSection";
 import { BABY_TODDLER_CONFIG } from "@/lib/baby-toddler-config";
+import { PhotoPair } from "@/components/home/PhotoPair";
+import { DEFAULT_GIRLS_BOYS_CONFIG } from "@/lib/girls-boys-config";
 import { Carousel } from "@/components/ui/Carousel";
 import { Section } from "@/components/ui/Section";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -169,6 +171,9 @@ export default function HomePage() {
 
       {/* 2.1c Baby + Toddler Department Feature */}
       <DepartmentSection defaultConfig={BABY_TODDLER_CONFIG} />
+
+      {/* 2.1d Girls + Boys Photo Pair */}
+      <PhotoPair defaultConfig={DEFAULT_GIRLS_BOYS_CONFIG} useCustomizerConfig />
 
       {/* 2.2 New in — product carousel (bg cream-50) */}
       <Section bg="cream-50">
