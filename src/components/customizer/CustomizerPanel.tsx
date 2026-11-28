@@ -49,7 +49,7 @@ function buildSummary(
 export function CustomizerPanel() {
   const { configs, updateConfig, resetConfig } = useCustomizer();
   const [activeSection, setActiveSection] = React.useState<SectionId>(
-    customizerSections[0]?.id ?? "baby-toddler"
+    customizerSections[0]?.id ?? ""
   );
   const [isOpen, setIsOpen] = React.useState(false);
   const [showPhonePreview, setShowPhonePreview] = React.useState(false);

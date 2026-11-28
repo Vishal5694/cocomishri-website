@@ -7,7 +7,7 @@ import { BrandImage } from "@/components/ui/BrandImage";
 import { HeroSliderV2, type HeroSlideData } from "@/components/v2/HeroSliderV2";
 import { WorldOfCocomishri } from "@/components/home/WorldOfCocomishri";
 import { DepartmentSection } from "@/components/home/DepartmentSection";
-import { DEFAULT_BABY_TODDLER_CONFIG } from "@/lib/department-sections-config";
+import { BABY_TODDLER_CONFIG } from "@/lib/baby-toddler-config";
 import { Carousel } from "@/components/ui/Carousel";
 import { Section } from "@/components/ui/Section";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -168,7 +168,7 @@ export default function HomePage() {
       <WorldOfCocomishri />
 
       {/* 2.1c Baby + Toddler Department Feature */}
-      <DepartmentSection defaultConfig={DEFAULT_BABY_TODDLER_CONFIG} />
+      <DepartmentSection defaultConfig={BABY_TODDLER_CONFIG} />
 
       {/* 2.2 New in — product carousel (bg cream-50) */}
       <Section bg="cream-50">

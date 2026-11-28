@@ -26,6 +26,7 @@ export interface DepartmentSectionConfig {
   videoSrc: string;
   photoSide: DepartmentPhotoSide;
   background: DepartmentBg;
+  labelColor?: string;
   titleSizeDesktop: number;
   titleSizeMobile: number;
   sectionHeightDesktop: number;

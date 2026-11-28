@@ -22,11 +22,13 @@ function resolveEntrySrc(entry: ImageEntry | undefined): string | null {
 
 export function DepartmentSection({
   defaultConfig,
+  useCustomizerConfig = false,
 }: {
   defaultConfig: DepartmentSectionConfig;
+  useCustomizerConfig?: boolean;
 }) {
   const customCfg = useSectionConfig<DepartmentSectionConfig>(defaultConfig.id);
-  const cfg = customCfg ?? defaultConfig;
+  const cfg = (useCustomizerConfig ? customCfg : null) ?? defaultConfig;
 
   const sectionRef = React.useRef<HTMLElement>(null);
   const videoRef = React.useRef<HTMLVideoElement>(null);
