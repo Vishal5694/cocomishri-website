@@ -49,7 +49,7 @@ function buildSummary(
 export function CustomizerPanel() {
   const { configs, updateConfig, resetConfig } = useCustomizer();
   const [activeSection, setActiveSection] = React.useState<SectionId>(
-    customizerSections[0]?.id ?? "world-of-cocomishri"
+    customizerSections[0]?.id ?? "baby-toddler"
   );
   const [isOpen, setIsOpen] = React.useState(false);
   const [showPhonePreview, setShowPhonePreview] = React.useState(false);
@@ -341,18 +341,15 @@ export function CustomizerPanel() {
                     <div className="pb-4 pt-2 space-y-4">
                       {groupOptions.map((opt) => renderOption(opt))}
 
-                      {(section.id === "world-of-cocomishri" ||
-                        section.id === "baby-toddler") &&
+                      {section.id === "baby-toddler" &&
                         group === "Animation" && (
                           <button
                             type="button"
                             onClick={() =>
                               window.dispatchEvent(
-                                section.id === "world-of-cocomishri"
-                                  ? new CustomEvent("cm-world-replay")
-                                  : new CustomEvent("cm-dept-replay", {
-                                      detail: { id: section.id },
-                                    })
+                                new CustomEvent("cm-dept-replay", {
+                                  detail: { id: section.id },
+                                })
                               )
                             }
                             className="w-full min-h-[44px] px-4 rounded-pill border border-cocoa-900 text-cocoa-900 text-[13px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-sand-100 transition-colors"

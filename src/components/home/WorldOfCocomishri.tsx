@@ -3,10 +3,9 @@
 import * as React from "react";
 import { asset } from "@/lib/asset";
 import imageLoader from "@/lib/image-loader";
-import { useSectionConfig } from "@/lib/customizer/CustomizerContext";
 import { images } from "@/lib/images";
 import {
-  DEFAULT_WORLD_CONFIG,
+  WORLD_CONFIG,
   type WorldConfig,
   type WorldTint,
 } from "@/lib/world-config";
@@ -45,8 +44,7 @@ type AnimStep =
   | { type: "beginNextCycle"; delayBeforeMs: number };
 
 export function WorldOfCocomishri() {
-  const customCfg = useSectionConfig<WorldConfig>("world-of-cocomishri");
-  const cfg = customCfg ?? DEFAULT_WORLD_CONFIG;
+  const cfg = WORLD_CONFIG;
 
   const sectionRef = React.useRef<HTMLElement>(null);
   const hasPlayedRef = React.useRef(false);
@@ -483,7 +481,7 @@ export function WorldOfCocomishri() {
     };
   }, [resolvedFabricUrl]);
 
-  const baseBgHex = showWoven ? "#F4EADD" : TINT_HEX[cfg.fabricTint];
+  const baseBgHex = TINT_HEX[cfg.fabricTint];
   const weaveMult = cfg.weaveStrength / 100;
   const grainOpacity =
     (showFabricPhoto ? 0.04 : 0.06) * (cfg.grainStrength / 100);

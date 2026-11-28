@@ -59,7 +59,7 @@ export const DEFAULT_BABY_TODDLER_CONFIG: DepartmentSectionConfig = {
   phoneFocusY: 50,
   videoSrc: "",
   photoSide: "left",
-  background: "caramel-100",
+  background: "blush-100",
   titleSizeDesktop: 44,
   titleSizeMobile: 30,
   sectionHeightDesktop: 86,

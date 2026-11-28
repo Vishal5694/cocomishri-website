@@ -40,7 +40,8 @@ export interface WorldConfig {
   mascotBreathing: boolean;
 }
 
-export const DEFAULT_WORLD_CONFIG: WorldConfig = {
+// LOCKED by owner, updated 2026-11-29. Do not change without written approval.
+export const WORLD_CONFIG: WorldConfig = Object.freeze({
   title: "THE WORLD OF",
   subtitle: "Little Ones. Thoughtfully Dressed.",
   paragraph:
@@ -54,7 +55,7 @@ export const DEFAULT_WORLD_CONFIG: WorldConfig = {
   bodySize: 17,
   paragraphMaxWidthRem: 54,
   background: "fabric-photo",
-  fabricTint: "sand-100",
+  fabricTint: "blush-100",
   veilStrength: 55,
   fabricPosX: 50,
   fabricPosY: 50,
@@ -76,7 +77,7 @@ export const DEFAULT_WORLD_CONFIG: WorldConfig = {
   mascotOn: false,
   mascotWidth: 128,
   mascotBreathing: true,
-};
+});
 
 function clampInt(
   val: unknown,
@@ -119,10 +120,10 @@ function pickBool(val: unknown, fallback: boolean): boolean {
 
 export function validateWorldConfig(raw: unknown): WorldConfig {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
-    return DEFAULT_WORLD_CONFIG;
+    return WORLD_CONFIG;
   }
   const obj = raw as Record<string, unknown>;
-  const def = DEFAULT_WORLD_CONFIG;
+  const def = WORLD_CONFIG;
 
   return {
     title: clampText(obj.title, def.title, 80),
