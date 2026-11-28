@@ -25,12 +25,6 @@ const SPEED_MULT: Record<WorldConfig["speed"], number> = {
   fast: 0.7,
 };
 
-const NOISE_SVG =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E";
-
-const INK_MASK_SVG =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='2.2' intercept='-0.15'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E";
-
 function tokenizeWords(text: string): string[] {
   return text.trim().split(/\s+/).filter(Boolean);
 }
@@ -439,124 +433,139 @@ export function WorldOfCocomishri() {
       style={
         {
           backgroundColor: baseBgHex,
+          contain: "paint",
           "--w-pad-d": `${cfg.sectionPadding}px`,
           "--w-pad-m": `${Math.round(cfg.sectionPadding * (72 / 112))}px`,
         } as React.CSSProperties
       }
       className="relative w-full overflow-hidden px-6 py-[var(--w-pad-m)] lg:py-[var(--w-pad-d)] text-center"
     >
-      {/* Real Fabric Photo Background */}
-      {showFabricPhoto && fabricImgSrc && (
-        <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
-          <Image
-            src={fabricImgSrc}
-            alt=""
-            fill
-            sizes="100vw"
-            quality={60}
-            loading="lazy"
-            className="object-cover mix-blend-multiply"
-            style={{
-              objectPosition: `${cfg.fabricPosX}% ${cfg.fabricPosY}%`,
-            }}
-          />
-          {/* Cream Veil */}
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundColor: "#FCF8F2",
-              opacity: cfg.veilStrength / 100,
-            }}
-          />
-          {/* Centre Glow */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse at center, rgba(252, 248, 242, 0.5) 0%, rgba(252, 248, 242, 0) 70%)",
-            }}
-          />
-          {/* Fine Grain */}
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: `url("${NOISE_SVG}")`,
-              backgroundRepeat: "repeat",
-              opacity: grainOpacity,
-              mixBlendMode: "multiply",
-            }}
-          />
-        </div>
-      )}
+      {/* Compositor-isolated decorative background & watermark */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 pointer-events-none select-none"
+        style={{
+          contain: "strict",
+          isolation: "isolate",
+          transform: "translateZ(0)",
+        }}
+      >
+        {/* Real Fabric Photo Background */}
+        {showFabricPhoto && fabricImgSrc && (
+          <>
+            <Image
+              src={fabricImgSrc}
+              alt=""
+              fill
+              sizes="100vw"
+              quality={60}
+              loading="lazy"
+              decoding="async"
+              className="object-cover"
+              style={{
+                objectPosition: `${cfg.fabricPosX}% ${cfg.fabricPosY}%`,
+              }}
+            />
+            {/* Warm Tint Overlay (35%, normal blend) */}
+            <div
+              className="absolute inset-0"
+              style={{
+                backgroundColor: TINT_HEX[cfg.fabricTint],
+                opacity: 0.35,
+              }}
+            />
+            {/* Cream Veil */}
+            <div
+              className="absolute inset-0"
+              style={{
+                backgroundColor: "#FCF8F2",
+                opacity: cfg.veilStrength / 100,
+              }}
+            />
+            {/* Centre Glow */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(ellipse at center, rgba(252, 248, 242, 0.5) 0%, rgba(252, 248, 242, 0) 70%)",
+              }}
+            />
+            {/* Fine Grain Tile */}
+            <div
+              className="absolute inset-0"
+              style={{
+                backgroundImage: `url("${asset("/textures/grain.webp")}")`,
+                backgroundRepeat: "repeat",
+                opacity: grainOpacity,
+              }}
+            />
+          </>
+        )}
 
-      {/* Woven Fabric Fallback / Pattern */}
-      {showWoven && (
-        <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: [
-                `repeating-linear-gradient(0deg, rgba(69, 33, 4, ${(0.03 * weaveMult).toFixed(4)}) 0 1px, transparent 1px 3px)`,
-                `repeating-linear-gradient(90deg, rgba(69, 33, 4, ${(0.04 * weaveMult).toFixed(4)}) 0 1px, transparent 1px 4px)`,
-              ].join(", "),
-            }}
-          />
+        {/* Woven Fabric Fallback / Pattern */}
+        {showWoven && (
+          <>
+            <div
+              className="absolute inset-0"
+              style={{
+                backgroundImage: [
+                  `repeating-linear-gradient(0deg, rgba(69, 33, 4, ${(0.03 * weaveMult).toFixed(4)}) 0 1px, transparent 1px 3px)`,
+                  `repeating-linear-gradient(90deg, rgba(69, 33, 4, ${(0.04 * weaveMult).toFixed(4)}) 0 1px, transparent 1px 4px)`,
+                ].join(", "),
+              }}
+            />
 
-          {/* Fine Grain Layer */}
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: `url("${NOISE_SVG}")`,
-              backgroundRepeat: "repeat",
-              opacity: grainOpacity,
-              mixBlendMode: "multiply",
-            }}
-          />
+            {/* Fine Grain Tile */}
+            <div
+              className="absolute inset-0"
+              style={{
+                backgroundImage: `url("${asset("/textures/grain.webp")}")`,
+                backgroundRepeat: "repeat",
+                opacity: grainOpacity,
+              }}
+            />
 
-          {/* Soft Cream Vignette (lighter centre for readability) */}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse at center, rgba(252, 248, 242, 0.55) 0%, transparent 72%)",
-            }}
-          />
-        </div>
-      )}
+            {/* Soft Cream Vignette (lighter centre for readability) */}
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "radial-gradient(ellipse at center, rgba(252, 248, 242, 0.55) 0%, transparent 72%)",
+              }}
+            />
+          </>
+        )}
 
-      {/* Mascot Watermark ("Printed into the Fabric") */}
-      {cfg.watermarkOn && (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 z-[1] flex items-center justify-center pointer-events-none select-none"
-        >
-          <img
-            src={asset("/brand/mascot.svg")}
-            alt=""
-            loading="lazy"
-            style={{
-              width: `min(${cfg.watermarkSize}px, 92vw)`,
-              height: "auto",
-              opacity: hideWhole ? 0 : cfg.watermarkOpacity,
-              transform: `translateY(${cfg.watermarkOffsetY}%)`,
-              mixBlendMode: "multiply",
-              filter: "sepia(0.3) saturate(0.7)",
-              maskImage: `url("${INK_MASK_SVG}")`,
-              WebkitMaskImage: `url("${INK_MASK_SVG}")`,
-              maskSize: "160px 160px",
-              WebkitMaskSize: "160px 160px",
-              maskRepeat: "repeat",
-              WebkitMaskRepeat: "repeat",
-              transition:
-                isResetting && !reducedMotion && cycleAnimateWhole
-                  ? "opacity 800ms ease 0ms"
-                  : isPlaying && !reducedMotion && cycleAnimateWhole
-                    ? `opacity ${ms(1600)} ease 0ms`
-                    : undefined,
-            }}
-          />
-        </div>
-      )}
+        {/* Mascot Watermark ("Printed into the Fabric") */}
+        {cfg.watermarkOn && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <img
+              src={asset("/brand/mascot.svg")}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              style={{
+                width: `min(${cfg.watermarkSize}px, 92vw)`,
+                height: "auto",
+                opacity: hideWhole ? 0 : cfg.watermarkOpacity,
+                transform: `translateY(${cfg.watermarkOffsetY}%)`,
+                maskImage: `url("${asset("/textures/ink-mask.webp")}")`,
+                WebkitMaskImage: `url("${asset("/textures/ink-mask.webp")}")`,
+                maskSize: "256px 256px",
+                WebkitMaskSize: "256px 256px",
+                maskRepeat: "repeat",
+                WebkitMaskRepeat: "repeat",
+                transition:
+                  isResetting && !reducedMotion && cycleAnimateWhole
+                    ? "opacity 800ms ease 0ms"
+                    : isPlaying && !reducedMotion && cycleAnimateWhole
+                      ? `opacity ${ms(1600)} ease 0ms`
+                      : undefined,
+              }}
+            />
+          </div>
+        )}
+      </div>
 
       {/* Decorative Floating Crystals */}
       {cfg.crystalsOn && (
@@ -570,6 +579,7 @@ export function WorldOfCocomishri() {
             viewBox="0 0 16 16"
             className="absolute left-[8%] top-[16%]"
             style={{
+              willChange: "transform",
               animation: !reducedMotion
                 ? "cm-world-float 7s ease-in-out 0s infinite"
                 : undefined,
@@ -588,6 +598,7 @@ export function WorldOfCocomishri() {
             viewBox="0 0 16 16"
             className="absolute right-[10%] top-[24%]"
             style={{
+              willChange: "transform",
               animation: !reducedMotion
                 ? "cm-world-float 7s ease-in-out 1.4s infinite"
                 : undefined,
@@ -603,6 +614,7 @@ export function WorldOfCocomishri() {
           <span
             className="absolute left-[12%] bottom-[20%] size-[11px] rounded-[3px] bg-sand-300"
             style={{
+              willChange: "transform",
               animation: !reducedMotion
                 ? "cm-world-float 7s ease-in-out 2.6s infinite"
                 : undefined,
@@ -613,6 +625,7 @@ export function WorldOfCocomishri() {
           <span
             className="absolute right-[14%] bottom-[28%] size-[10px] rounded-[3px] bg-blush-100 border border-blush-500/30"
             style={{
+              willChange: "transform",
               animation: !reducedMotion
                 ? "cm-world-float 7s ease-in-out 3.8s infinite"
                 : undefined,
@@ -623,6 +636,7 @@ export function WorldOfCocomishri() {
           <span
             className="absolute right-[30%] top-[8%] size-[8px] rounded-full bg-blush-500"
             style={{
+              willChange: "transform",
               animation: !reducedMotion
                 ? "cm-world-float 7s ease-in-out 4.9s infinite"
                 : undefined,
