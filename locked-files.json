@@ -7,5 +7,5 @@
   "src/components/header/CountrySelector.tsx": "4bc02f73b7e3a8694d0e42ee971fcfd906cd62a4406b133d771758522f553f41",
   "src/components/brand/BrandLogo.tsx": "5072ae1f939b21007e55de6636fc7c1775229d03ce6a6da089666c75ad70dddb",
   "src/components/v2/HeroSliderV2.tsx": "cc8f9df3fec2700378986bc0ca5334287ad9fffc4d14f03d93c84c5dc9a6e10a",
-  "src/lib/baby-toddler-config.ts": "ff1f161eea451742c439a50a3687b908b6b76066e3c74fe43133a2558809ea08"
+  "src/lib/baby-toddler-config.ts": "9af85d8fe551845cf4db1016528f438658550ae1bacc13f7c4f171bf4e8cc689"
 }

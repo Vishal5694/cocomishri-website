@@ -1,6 +1,6 @@
 import type { DepartmentSectionConfig } from "./department-sections-config";
 
-// LOCKED by owner on 2026-11-29. Do not change without written approval.
+// LOCKED by owner, updated 2026-11-29. Do not change without written approval.
 export const BABY_TODDLER_CONFIG = Object.freeze({
   id: "baby-toddler",
   label: "Baby + Toddler",
@@ -17,8 +17,8 @@ export const BABY_TODDLER_CONFIG = Object.freeze({
   phoneFocusY: 50,
   videoSrc: "",
   photoSide: "left",
-  background: "blush-100",
-  labelColor: "blush-700",
+  background: "caramel-100",
+  labelColor: "caramel-700",
   titleSizeDesktop: 44,
   titleSizeMobile: 30,
   sectionHeightDesktop: 86,
