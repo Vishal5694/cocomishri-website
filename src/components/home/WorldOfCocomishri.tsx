@@ -60,6 +60,7 @@ export function WorldOfCocomishri() {
   const [reducedMotion, setReducedMotion] = React.useState(false);
   const [shouldLoadFabric, setShouldLoadFabric] = React.useState(false);
   const [fabricDecoded, setFabricDecoded] = React.useState(false);
+  const [foldsDecoded, setFoldsDecoded] = React.useState(false);
   const [isPhoneViewport, setIsPhoneViewport] = React.useState(false);
   const fabricImgRef = React.useRef<HTMLImageElement>(null);
   const [revealedWords, setRevealedWords] = React.useState(0);
@@ -406,11 +407,14 @@ export function WorldOfCocomishri() {
   let runningHighlightIdx = 0;
 
   const fabricEntry = images["world-fabric"];
+  const foldsEntry = images["world-fabric-folds"];
   const isDev = process.env.NODE_ENV !== "production";
   const showSample =
     isDev || process.env.NEXT_PUBLIC_SHOW_SAMPLE_IMAGES === "true";
   const fabricImgSrc =
     fabricEntry?.src || (showSample ? fabricEntry?.sampleSrc : null);
+  const foldsImgSrc =
+    foldsEntry?.src || (showSample ? foldsEntry?.sampleSrc : null);
 
   const showFabricPhoto =
     cfg.background === "fabric-photo" && Boolean(fabricImgSrc);
@@ -452,6 +456,45 @@ export function WorldOfCocomishri() {
       quality: 50,
     });
   }, [fabricImgSrc, shouldLoadFabric, isPhoneViewport]);
+
+  const resolvedFoldsUrl = React.useMemo(() => {
+    if (!cfg.foldsOn || !foldsImgSrc || !shouldLoadFabric) return null;
+    return imageLoader({
+      src: foldsImgSrc,
+      width: isPhoneViewport ? 828 : 1400,
+      quality: 55,
+    });
+  }, [cfg.foldsOn, foldsImgSrc, shouldLoadFabric, isPhoneViewport]);
+
+  // Decode wave folds image off-screen before fading in
+  React.useEffect(() => {
+    if (!resolvedFoldsUrl) return;
+    let cancelled = false;
+    const img = new window.Image();
+    img.decoding = "async";
+    img.src = resolvedFoldsUrl;
+    const decodeAndShow = async () => {
+      try {
+        if (typeof img.decode === "function") {
+          await img.decode();
+        }
+      } catch {
+        // Ignore decode errors and reveal folds
+      }
+      if (!cancelled) {
+        setFoldsDecoded(true);
+      }
+    };
+    if (img.complete && img.naturalWidth > 0) {
+      decodeAndShow();
+    } else {
+      img.addEventListener("load", decodeAndShow, { once: true });
+    }
+    return () => {
+      cancelled = true;
+      img.removeEventListener("load", decodeAndShow);
+    };
+  }, [resolvedFoldsUrl]);
 
   // Decode fabric photo off-screen before fading in
   React.useEffect(() => {
@@ -530,6 +573,22 @@ export function WorldOfCocomishri() {
                 style={{
                   objectPosition: `${cfg.fabricPosX}% ${cfg.fabricPosY}%`,
                   opacity: fabricDecoded ? 1 : 0,
+                  transition: "opacity 0.4s ease",
+                }}
+              />
+            )}
+            {/* Wave Folds Layer */}
+            {cfg.foldsOn && resolvedFoldsUrl && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  backgroundImage: `url("${resolvedFoldsUrl}")`,
+                  backgroundSize: "cover",
+                  backgroundPosition: cfg.foldPosition,
+                  backgroundRepeat: "no-repeat",
+                  mixBlendMode: "multiply",
+                  opacity: foldsDecoded ? cfg.foldOpacity : 0,
                   transition: "opacity 0.4s ease",
                 }}
               />

@@ -20,6 +20,9 @@ export interface WorldConfig {
   veilStrength: number;
   fabricPosX: number;
   fabricPosY: number;
+  foldsOn: boolean;
+  foldOpacity: number;
+  foldPosition: string;
   weaveStrength: number;
   grainStrength: number;
   sectionPadding: number;
@@ -59,11 +62,14 @@ export const WORLD_CONFIG: WorldConfig = Object.freeze({
   veilStrength: 55,
   fabricPosX: 50,
   fabricPosY: 50,
+  foldsOn: true,
+  foldOpacity: 0.65,
+  foldPosition: "30% 50%",
   weaveStrength: 100,
   grainStrength: 100,
   sectionPadding: 112,
   watermarkOn: true,
-  watermarkOpacity: 0.12,
+  watermarkOpacity: 0.14,
   watermarkSize: 720,
   watermarkOffsetY: 0,
   animationOn: true,
@@ -155,6 +161,9 @@ export function validateWorldConfig(raw: unknown): WorldConfig {
     veilStrength: clampInt(obj.veilStrength, 20, 70, def.veilStrength),
     fabricPosX: clampInt(obj.fabricPosX, 0, 100, def.fabricPosX),
     fabricPosY: clampInt(obj.fabricPosY, 0, 100, def.fabricPosY),
+    foldsOn: pickBool(obj.foldsOn, def.foldsOn),
+    foldOpacity: clampFloat(obj.foldOpacity, 0.3, 0.85, def.foldOpacity),
+    foldPosition: clampText(obj.foldPosition, def.foldPosition, 30),
     weaveStrength: clampInt(obj.weaveStrength, 0, 100, def.weaveStrength),
     grainStrength: clampInt(obj.grainStrength, 0, 100, def.grainStrength),
     sectionPadding: clampInt(obj.sectionPadding, 48, 144, def.sectionPadding),

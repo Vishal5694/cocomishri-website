@@ -326,9 +326,18 @@ export const images = {
   },
   "world-fabric": {
     src: "",
-    sampleSrc: u("1630347794192-22f1895bb934") + "?monochrome=EFCFC2&bri=14",
+    sampleSrc:
+      u("1630347794192-22f1895bb934") +
+      "?monochrome=EFCFC2&bri=32&con=-50&sharp=80",
     alt: "",
     shot: "Soft natural woven linen/cotton fabric macro",
+    ratio: "16/9",
+  },
+  "world-fabric-folds": {
+    src: "",
+    sampleSrc: u("1734216736145-7cd4b41e6f77") + "?monochrome=EFCFC2&bri=18",
+    alt: "",
+    shot: "Large soft fabric wave folds",
     ratio: "16/9",
   },
   "dept-baby-toddler": {
