@@ -331,6 +331,20 @@ export const images = {
     shot: "Soft natural woven linen/cotton fabric macro",
     ratio: "16/9",
   },
+  "dept-baby-toddler": {
+    src: "",
+    sampleSrc: u("1760633549190-6f184e88d640"),
+    alt: "A baby clapping in golden grass",
+    shot: "Baby clapping in golden grass",
+    ratio: "4/5",
+  },
+  "dept-baby-toddler-phone": {
+    src: "",
+    sampleSrc: u("1760633549190-6f184e88d640"),
+    alt: "A baby clapping in golden grass",
+    shot: "Baby clapping in golden grass (tall phone crop)",
+    ratio: "4/5",
+  },
 } as const satisfies Record<string, ImageEntry>;
 
 export type ImageKey = keyof typeof images;

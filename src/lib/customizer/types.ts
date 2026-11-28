@@ -1,5 +1,6 @@
 export type OptionGroup =
   | "Copy"
+  | "Photo & layout"
   | "Typography & layout"
   | "Fabric & watermark"
   | "Animation"
