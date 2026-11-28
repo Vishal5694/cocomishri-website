@@ -60,7 +60,6 @@ export function WorldOfCocomishri() {
   const [reducedMotion, setReducedMotion] = React.useState(false);
   const [shouldLoadFabric, setShouldLoadFabric] = React.useState(false);
   const [fabricDecoded, setFabricDecoded] = React.useState(false);
-  const [foldsDecoded, setFoldsDecoded] = React.useState(false);
   const [isPhoneViewport, setIsPhoneViewport] = React.useState(false);
   const fabricImgRef = React.useRef<HTMLImageElement>(null);
   const [revealedWords, setRevealedWords] = React.useState(0);
@@ -407,20 +406,14 @@ export function WorldOfCocomishri() {
   let runningHighlightIdx = 0;
 
   const fabricEntry = images["world-fabric"];
-  const foldsEntry = images["world-fabric-folds"];
   const isDev = process.env.NODE_ENV !== "production";
   const showSample =
     isDev || process.env.NEXT_PUBLIC_SHOW_SAMPLE_IMAGES === "true";
   const fabricImgSrc =
     fabricEntry?.src || (showSample ? fabricEntry?.sampleSrc : null);
-  const foldsImgSrc =
-    foldsEntry?.src || (showSample ? foldsEntry?.sampleSrc : null);
 
   const showFabricPhoto =
     cfg.background === "fabric-photo" && Boolean(fabricImgSrc);
-  const showWoven =
-    cfg.background === "woven" ||
-    (cfg.background === "fabric-photo" && !fabricImgSrc);
 
   // Track viewport width for fabric image request (828 phone / 1280 desktop, never doubled by DPR)
   React.useEffect(() => {
@@ -453,48 +446,9 @@ export function WorldOfCocomishri() {
     return imageLoader({
       src: fabricImgSrc,
       width: isPhoneViewport ? 828 : 1280,
-      quality: 50,
-    });
-  }, [fabricImgSrc, shouldLoadFabric, isPhoneViewport]);
-
-  const resolvedFoldsUrl = React.useMemo(() => {
-    if (!cfg.foldsOn || !foldsImgSrc || !shouldLoadFabric) return null;
-    return imageLoader({
-      src: foldsImgSrc,
-      width: isPhoneViewport ? 828 : 1400,
       quality: 55,
     });
-  }, [cfg.foldsOn, foldsImgSrc, shouldLoadFabric, isPhoneViewport]);
-
-  // Decode wave folds image off-screen before fading in
-  React.useEffect(() => {
-    if (!resolvedFoldsUrl) return;
-    let cancelled = false;
-    const img = new window.Image();
-    img.decoding = "async";
-    img.src = resolvedFoldsUrl;
-    const decodeAndShow = async () => {
-      try {
-        if (typeof img.decode === "function") {
-          await img.decode();
-        }
-      } catch {
-        // Ignore decode errors and reveal folds
-      }
-      if (!cancelled) {
-        setFoldsDecoded(true);
-      }
-    };
-    if (img.complete && img.naturalWidth > 0) {
-      decodeAndShow();
-    } else {
-      img.addEventListener("load", decodeAndShow, { once: true });
-    }
-    return () => {
-      cancelled = true;
-      img.removeEventListener("load", decodeAndShow);
-    };
-  }, [resolvedFoldsUrl]);
+  }, [fabricImgSrc, shouldLoadFabric, isPhoneViewport]);
 
   // Decode fabric photo off-screen before fading in
   React.useEffect(() => {
@@ -525,9 +479,6 @@ export function WorldOfCocomishri() {
   }, [resolvedFabricUrl]);
 
   const baseBgHex = TINT_HEX[cfg.fabricTint];
-  const weaveMult = cfg.weaveStrength / 100;
-  const grainOpacity =
-    (showFabricPhoto ? 0.04 : 0.06) * (cfg.grainStrength / 100);
 
   return (
     <section
@@ -558,94 +509,32 @@ export function WorldOfCocomishri() {
           transform: "translateZ(0)",
         }}
       >
-        {/* Real Fabric Photo Background */}
-        {showFabricPhoto && fabricImgSrc && (
-          <>
-            {resolvedFabricUrl && (
-              <img
-                ref={fabricImgRef}
-                src={resolvedFabricUrl}
-                alt=""
-                sizes="100vw"
-                loading="lazy"
-                decoding="async"
-                className="absolute inset-0 w-full h-full object-cover"
-                style={{
-                  objectPosition: `${cfg.fabricPosX}% ${cfg.fabricPosY}%`,
-                  opacity: fabricDecoded ? 1 : 0,
-                  transition: "opacity 0.4s ease",
-                }}
-              />
-            )}
-            {/* Wave Folds Layer */}
-            {cfg.foldsOn && resolvedFoldsUrl && (
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 pointer-events-none"
-                style={{
-                  backgroundImage: `url("${resolvedFoldsUrl}")`,
-                  backgroundSize: "cover",
-                  backgroundPosition: cfg.foldPosition,
-                  backgroundRepeat: "no-repeat",
-                  mixBlendMode: "multiply",
-                  opacity: foldsDecoded ? cfg.foldOpacity : 0,
-                  transition: "opacity 0.4s ease",
-                }}
-              />
-            )}
-            {/* Centre Glow */}
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(ellipse at center, rgba(252, 248, 242, 0.45) 0%, rgba(252, 248, 242, 0) 70%)",
-              }}
-            />
-            {/* Fine Grain Tile */}
-            <div
-              className="absolute inset-0"
-              style={{
-                backgroundImage: `url("${asset("/textures/grain.webp")}")`,
-                backgroundRepeat: "repeat",
-                opacity: grainOpacity,
-              }}
-            />
-          </>
+        {/* Smooth Fabric Photo Background */}
+        {showFabricPhoto && fabricImgSrc && resolvedFabricUrl && (
+          <img
+            ref={fabricImgRef}
+            src={resolvedFabricUrl}
+            alt=""
+            sizes="100vw"
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 w-full h-full object-cover"
+            style={{
+              objectPosition: `${cfg.fabricPosX}% ${cfg.fabricPosY}%`,
+              opacity: fabricDecoded ? 1 : 0,
+              transition: "opacity 0.4s ease",
+            }}
+          />
         )}
 
-        {/* Woven Fabric Fallback / Pattern */}
-        {showWoven && (
-          <>
-            <div
-              className="absolute inset-0"
-              style={{
-                backgroundImage: [
-                  `repeating-linear-gradient(0deg, rgba(69, 33, 4, ${(0.03 * weaveMult).toFixed(4)}) 0 1px, transparent 1px 3px)`,
-                  `repeating-linear-gradient(90deg, rgba(69, 33, 4, ${(0.04 * weaveMult).toFixed(4)}) 0 1px, transparent 1px 4px)`,
-                ].join(", "),
-              }}
-            />
-
-            {/* Fine Grain Tile */}
-            <div
-              className="absolute inset-0"
-              style={{
-                backgroundImage: `url("${asset("/textures/grain.webp")}")`,
-                backgroundRepeat: "repeat",
-                opacity: grainOpacity,
-              }}
-            />
-
-            {/* Soft Cream Vignette (lighter centre for readability) */}
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(ellipse at center, rgba(252, 248, 242, 0.55) 0%, transparent 72%)",
-              }}
-            />
-          </>
-        )}
+        {/* Centre Glow */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(ellipse at center, rgba(252, 248, 242, 0.45) 0%, rgba(252, 248, 242, 0) 70%)",
+          }}
+        />
 
         {/* Mascot Watermark ("Printed into the Fabric") */}
         {cfg.watermarkOn && (

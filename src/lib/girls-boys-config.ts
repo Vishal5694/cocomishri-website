@@ -12,22 +12,23 @@ export type PhotoPairPhoneLayout = "side-by-side" | "stacked";
 
 export interface PhotoPairConfig {
   id: string;
-  title: string;
-  titleSizeDesktop: number;
-  titleSizeMobile: number;
+  srTitle: string;
   background: PhotoPairBg;
   tile1LinkText: string;
+  tile1AriaLabel: string;
   tile1Href: string;
   tile1ImageKey: ImageKey;
   tile1PhoneImageKey: ImageKey;
   tile1FocusX: number;
   tile1FocusY: number;
   tile2LinkText: string;
+  tile2AriaLabel: string;
   tile2Href: string;
   tile2ImageKey: ImageKey;
   tile2PhoneImageKey: ImageKey;
   tile2FocusX: number;
   tile2FocusY: number;
+  gradientStrength: number;
   cornerRadius: PhotoPairRadius;
   phoneLayout: PhotoPairPhoneLayout;
   gap: number;
@@ -44,22 +45,23 @@ export const PHOTO_PAIR_BG_HEX: Record<PhotoPairBg, string> = {
 
 export const DEFAULT_GIRLS_BOYS_CONFIG: PhotoPairConfig = {
   id: "girls-boys",
-  title: "Made for every little moment",
-  titleSizeDesktop: 40,
-  titleSizeMobile: 24,
+  srTitle: "Shop girls and boys",
   background: "sand-100",
-  tile1LinkText: "Shop Girls",
+  tile1LinkText: "Shop now",
+  tile1AriaLabel: "Shop girls",
   tile1Href: "/collections/girls",
   tile1ImageKey: "pair-girls",
   tile1PhoneImageKey: "pair-girls-phone",
   tile1FocusX: 40,
   tile1FocusY: 50,
-  tile2LinkText: "Shop Boys",
+  tile2LinkText: "Shop now",
+  tile2AriaLabel: "Shop boys",
   tile2Href: "/collections/boys",
   tile2ImageKey: "pair-boys",
   tile2PhoneImageKey: "pair-boys-phone",
   tile2FocusX: 50,
   tile2FocusY: 55,
+  gradientStrength: 55,
   cornerRadius: "0",
   phoneLayout: "side-by-side",
   gap: 24,
@@ -133,25 +135,14 @@ export function validatePhotoPairConfig(
 
   return {
     id: defaults.id,
-    title: clampText(obj.title, defaults.title, 60),
-    titleSizeDesktop: clampInt(
-      obj.titleSizeDesktop,
-      28,
-      56,
-      defaults.titleSizeDesktop
-    ),
-    titleSizeMobile: clampInt(
-      obj.titleSizeMobile,
-      20,
-      36,
-      defaults.titleSizeMobile
-    ),
+    srTitle: defaults.srTitle,
     background: pickChoice(
       obj.background,
       ["sand-100", "cream-50", "blush-100", "caramel-100", "sage-100"] as const,
       defaults.background
     ),
     tile1LinkText: clampText(obj.tile1LinkText, defaults.tile1LinkText, 30),
+    tile1AriaLabel: defaults.tile1AriaLabel,
     tile1Href: pickChoice(
       obj.tile1Href,
       ALLOWED_HREFS,
@@ -170,6 +161,7 @@ export function validatePhotoPairConfig(
     tile1FocusX: clampInt(obj.tile1FocusX, 0, 100, defaults.tile1FocusX),
     tile1FocusY: clampInt(obj.tile1FocusY, 0, 100, defaults.tile1FocusY),
     tile2LinkText: clampText(obj.tile2LinkText, defaults.tile2LinkText, 30),
+    tile2AriaLabel: defaults.tile2AriaLabel,
     tile2Href: pickChoice(
       obj.tile2Href,
       ALLOWED_HREFS,
@@ -187,6 +179,12 @@ export function validatePhotoPairConfig(
     ),
     tile2FocusX: clampInt(obj.tile2FocusX, 0, 100, defaults.tile2FocusX),
     tile2FocusY: clampInt(obj.tile2FocusY, 0, 100, defaults.tile2FocusY),
+    gradientStrength: clampInt(
+      obj.gradientStrength,
+      30,
+      70,
+      defaults.gradientStrength
+    ),
     cornerRadius: pickChoice(
       obj.cornerRadius,
       ["0", "12", "24"] as const,

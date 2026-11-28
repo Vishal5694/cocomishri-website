@@ -109,6 +109,7 @@ export function PhotoPair({
     {
       key: "tile-1",
       linkText: cfg.tile1LinkText,
+      ariaLabel: cfg.tile1AriaLabel,
       href: cfg.tile1Href,
       imageKey: cfg.tile1ImageKey,
       phoneImageKey: cfg.tile1PhoneImageKey,
@@ -119,6 +120,7 @@ export function PhotoPair({
     {
       key: "tile-2",
       linkText: cfg.tile2LinkText,
+      ariaLabel: cfg.tile2AriaLabel,
       href: cfg.tile2Href,
       imageKey: cfg.tile2ImageKey,
       phoneImageKey: cfg.tile2PhoneImageKey,
@@ -135,28 +137,15 @@ export function PhotoPair({
       style={
         {
           backgroundColor: PHOTO_PAIR_BG_HEX[cfg.background],
-          "--pp-t-d": `${cfg.titleSizeDesktop}px`,
-          "--pp-t-m": `${cfg.titleSizeMobile}px`,
           "--pp-gap-d": `${cfg.gap}px`,
           "--pp-gap-m": `${Math.round(cfg.gap / 2)}px`,
         } as React.CSSProperties
       }
-      className="w-full px-4 md:px-6 pt-[56px] pb-[64px] md:pt-[80px] md:pb-[88px]"
+      className="w-full px-4 md:px-6 pt-[32px] pb-[40px] md:pt-[48px] md:pb-[64px]"
     >
       <div className="mx-auto max-w-[1200px]">
-        <h2
-          id={headingId}
-          className="font-heading [font-variation-settings:'SOFT'_75] font-medium text-cocoa-900 uppercase tracking-[0.04em] leading-[1.15] text-center mb-8 md:mb-12 text-[length:var(--pp-t-m)] md:text-[length:var(--pp-t-d)]"
-          style={{
-            opacity: isArmed ? 0 : 1,
-            transform: isArmed ? "translateY(12px)" : "translateY(0)",
-            transition:
-              isPlaying && !reducedMotion
-                ? "opacity 0.7s ease 0ms, transform 0.7s ease 0ms"
-                : undefined,
-          }}
-        >
-          {cfg.title}
+        <h2 id={headingId} className="sr-only">
+          {cfg.srTitle}
         </h2>
 
         <div
@@ -195,7 +184,8 @@ export function PhotoPair({
               >
                 <Link
                   href={tile.href}
-                  className="group block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-900 focus-visible:ring-offset-4"
+                  aria-label={tile.ariaLabel}
+                  className="group relative block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-900 focus-visible:ring-offset-4"
                 >
                   <div
                     className="relative w-full aspect-[4/5] overflow-hidden bg-caramel-100"
@@ -221,11 +211,23 @@ export function PhotoPair({
                         />
                       </picture>
                     ) : null}
-                  </div>
 
-                  <span className="mt-[20px] flex items-center justify-center min-h-[44px] font-body font-semibold text-[12px] md:text-[14px] uppercase tracking-[0.08em] text-cocoa-900 underline underline-offset-4 group-hover:text-cocoa-700 transition-colors">
-                    {tile.linkText}
-                  </span>
+                    {/* Bottom Scrim */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 pointer-events-none"
+                      style={{
+                        background: `linear-gradient(to top, rgba(69, 33, 4, ${(cfg.gradientStrength / 100).toFixed(2)}) 0%, rgba(69, 33, 4, 0) 40%)`,
+                      }}
+                    />
+
+                    {/* Bottom-centre Link Text */}
+                    <span className="absolute bottom-[20px] md:bottom-[32px] inset-x-0 text-center pointer-events-none">
+                      <span className="inline-block font-body font-semibold text-[13px] md:text-[15px] uppercase tracking-[0.12em] text-cream-50 underline underline-offset-[5px] decoration-1 md:group-hover:decoration-2 transition-all">
+                        {tile.linkText}
+                      </span>
+                    </span>
+                  </div>
                 </Link>
               </div>
             );

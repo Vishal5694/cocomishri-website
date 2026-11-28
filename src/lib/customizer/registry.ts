@@ -37,28 +37,7 @@ export const girlsBoysSection: Section<PhotoPairConfig> = {
   validate: (raw) =>
     validatePhotoPairConfig(raw, DEFAULT_GIRLS_BOYS_CONFIG),
   options: [
-    // Copy & layout
-    { kind: "text", key: "title", label: "Title", group: "Copy", maxLength: 60 },
-    {
-      kind: "range",
-      key: "titleSizeDesktop",
-      label: "Title size (desktop)",
-      group: "Typography & layout",
-      min: 28,
-      max: 56,
-      step: 2,
-      unit: "px",
-    },
-    {
-      kind: "range",
-      key: "titleSizeMobile",
-      label: "Title size (phone)",
-      group: "Typography & layout",
-      min: 20,
-      max: 36,
-      step: 2,
-      unit: "px",
-    },
+    // Layout
     {
       kind: "choice",
       key: "background",
@@ -71,6 +50,16 @@ export const girlsBoysSection: Section<PhotoPairConfig> = {
         { value: "caramel-100", label: "Caramel (#F7E8D8)" },
         { value: "sage-100", label: "Sage (#EEF0DF)" },
       ],
+    },
+    {
+      kind: "range",
+      key: "gradientStrength",
+      label: "Bottom gradient strength",
+      group: "Typography & layout",
+      min: 30,
+      max: 70,
+      step: 5,
+      unit: "%",
     },
     {
       kind: "choice",
