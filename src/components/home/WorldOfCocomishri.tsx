@@ -31,12 +31,6 @@ const NOISE_SVG =
 const INK_MASK_SVG =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='2.2' intercept='-0.15'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E";
 
-function splitIntoSentences(text: string): string[] {
-  const trimmed = text.trim();
-  if (!trimmed) return [];
-  return trimmed.split(/(?<=[.!?])\s+/).filter(Boolean);
-}
-
 function tokenizeWords(text: string): string[] {
   return text.trim().split(/\s+/).filter(Boolean);
 }
@@ -47,10 +41,14 @@ function splitWordPunctuation(token: string): { core: string; trail: string } {
   return { core: match[1], trail: match[2] };
 }
 
+type AnimPhase = "done" | "armed" | "playing" | "holding" | "resetting";
+
 type AnimStep =
   | { type: "word"; count: number; delayBeforeMs: number }
   | { type: "highlight"; count: number; delayBeforeMs: number }
-  | { type: "closing"; delayBeforeMs: number };
+  | { type: "closing"; delayBeforeMs: number }
+  | { type: "beginReset"; delayBeforeMs: number }
+  | { type: "beginNextCycle"; delayBeforeMs: number };
 
 export function WorldOfCocomishri() {
   const customCfg = useSectionConfig<WorldConfig>("world-of-cocomishri");
@@ -58,11 +56,13 @@ export function WorldOfCocomishri() {
 
   const sectionRef = React.useRef<HTMLElement>(null);
   const hasPlayedRef = React.useRef(false);
-  const [phase, setPhase] = React.useState<"done" | "armed" | "playing">(
-    "done"
-  );
+  const [phase, setPhase] = React.useState<AnimPhase>("done");
   const phaseRef = React.useRef(phase);
   phaseRef.current = phase;
+
+  const [cycleIndex, setCycleIndex] = React.useState(0);
+  const cycleIndexRef = React.useRef(cycleIndex);
+  cycleIndexRef.current = cycleIndex;
 
   const [isInView, setIsInView] = React.useState(false);
   const [reducedMotion, setReducedMotion] = React.useState(false);
@@ -71,15 +71,23 @@ export function WorldOfCocomishri() {
   const [closingRevealed, setClosingRevealed] = React.useState(true);
 
   const timerRef = React.useRef<number | null>(null);
+  const hoverResumeTimerRef = React.useRef<number | null>(null);
   const raf1Ref = React.useRef<number | null>(null);
   const raf2Ref = React.useRef<number | null>(null);
   const isPausedRef = React.useRef(false);
+  const isHoveredRef = React.useRef(false);
+  const isVisibleForLoopRef = React.useRef(false);
+  const stoppedPermanentlyRef = React.useRef(false);
   const stepIndexRef = React.useRef(0);
 
   const clearTimers = React.useCallback(() => {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
+    }
+    if (hoverResumeTimerRef.current !== null) {
+      window.clearTimeout(hoverResumeTimerRef.current);
+      hoverResumeTimerRef.current = null;
     }
     if (raf1Ref.current !== null) {
       window.cancelAnimationFrame(raf1Ref.current);
@@ -114,52 +122,34 @@ export function WorldOfCocomishri() {
   }, [cfg.highlightWords]);
 
   const titleWords = React.useMemo(() => tokenizeWords(cfg.title), [cfg.title]);
-  const sentences = React.useMemo(() => {
-    const raw = splitIntoSentences(cfg.paragraph);
-    return raw.map((s) => tokenizeWords(s));
-  }, [cfg.paragraph]);
-
-  const totalBodyWords = React.useMemo(
-    () => sentences.reduce((sum, s) => sum + s.length, 0),
-    [sentences]
+  const bodyWords = React.useMemo(
+    () => tokenizeWords(cfg.paragraph),
+    [cfg.paragraph]
   );
+
+  const totalBodyWords = bodyWords.length;
 
   const totalHighlights = React.useMemo(() => {
     let count = 0;
-    for (const s of sentences) {
-      for (const token of s) {
-        if (highlightSet.has(splitWordPunctuation(token).core.toLowerCase())) {
-          count += 1;
-        }
+    for (const token of bodyWords) {
+      if (highlightSet.has(splitWordPunctuation(token).core.toLowerCase())) {
+        count += 1;
       }
     }
     return count;
-  }, [sentences, highlightSet]);
+  }, [bodyWords, highlightSet]);
+
+  const cycleAnimateWhole = cycleIndex === 0 || cfg.loopScope === "whole";
 
   const steps = React.useMemo<AnimStep[]>(() => {
     const queue: AnimStep[] = [];
-    const isSentenceMode = cfg.revealStyle === "sentence";
-    const wordStepMs = isSentenceMode ? cfg.wordSpeedMs : 28;
-    let wordCount = 0;
+    const startDelay = cycleAnimateWhole ? 1700 : 500;
 
-    sentences.forEach((sentenceWords, sIdx) => {
-      sentenceWords.forEach((_, wInSentenceIdx) => {
-        const isFirstWord = wordCount === 0;
-        let delayBeforeMs: number;
-        if (isFirstWord) {
-          delayBeforeMs = Math.round(1700 * mult);
-        } else if (isSentenceMode && wInSentenceIdx === 0) {
-          const prevLen = sentences[sIdx - 1].length;
-          const rawPause = Math.max(
-            cfg.minPauseMs,
-            Math.min(cfg.maxPauseMs, prevLen * cfg.pausePerWordMs)
-          );
-          delayBeforeMs = Math.round(rawPause * mult);
-        } else {
-          delayBeforeMs = Math.round(wordStepMs * mult);
-        }
-        wordCount += 1;
-        queue.push({ type: "word", count: wordCount, delayBeforeMs });
+    bodyWords.forEach((_, idx) => {
+      queue.push({
+        type: "word",
+        count: idx + 1,
+        delayBeforeMs: Math.round((idx === 0 ? startDelay : 28) * mult),
       });
     });
 
@@ -180,23 +170,34 @@ export function WorldOfCocomishri() {
       delayBeforeMs: Math.round(closingGap * mult),
     });
 
+    if (cfg.loopOn) {
+      queue.push({
+        type: "beginReset",
+        delayBeforeMs: cfg.holdSeconds * 1000,
+      });
+      queue.push({
+        type: "beginNextCycle",
+        delayBeforeMs: 800 + 600,
+      });
+    }
+
     return queue;
   }, [
-    sentences,
+    bodyWords,
     totalHighlights,
-    cfg.revealStyle,
-    cfg.wordSpeedMs,
-    cfg.pausePerWordMs,
-    cfg.minPauseMs,
-    cfg.maxPauseMs,
+    cycleAnimateWhole,
+    cfg.loopOn,
+    cfg.holdSeconds,
     mult,
   ]);
 
   const stepsRef = React.useRef(steps);
   stepsRef.current = steps;
 
+  const startCycleRef = React.useRef<(nextCycle: number) => void>(() => {});
+
   const scheduleNextStep = React.useCallback(() => {
-    if (isPausedRef.current) return;
+    if (isPausedRef.current || stoppedPermanentlyRef.current) return;
     const queue = stepsRef.current;
     const idx = stepIndexRef.current;
     if (idx >= queue.length) {
@@ -206,15 +207,29 @@ export function WorldOfCocomishri() {
     const step = queue[idx];
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
-      if (isPausedRef.current) return;
+      if (isPausedRef.current || stoppedPermanentlyRef.current) return;
 
       if (step.type === "word") {
         setRevealedWords(step.count);
       } else if (step.type === "highlight") {
         setRevealedHighlights(step.count);
-      } else {
+      } else if (step.type === "closing") {
         setClosingRevealed(true);
-        setPhase("done");
+        if (cfg.loopOn) {
+          setPhase("holding");
+        } else {
+          setPhase("done");
+        }
+      } else if (step.type === "beginReset") {
+        setRevealedWords(0);
+        setRevealedHighlights(0);
+        if (cfg.loopScope === "whole") {
+          setClosingRevealed(false);
+        }
+        setPhase("resetting");
+      } else if (step.type === "beginNextCycle") {
+        startCycleRef.current(cycleIndexRef.current + 1);
+        return;
       }
 
       stepIndexRef.current = idx + 1;
@@ -222,44 +237,51 @@ export function WorldOfCocomishri() {
         scheduleNextStep();
       }
     }, step.delayBeforeMs);
-  }, []);
+  }, [cfg.loopOn, cfg.loopScope]);
 
-  const triggerPlay = React.useCallback(() => {
-    clearTimers();
-    if (!cfg.animationOn || reducedMotion) {
-      setRevealedWords(totalBodyWords);
-      setRevealedHighlights(totalHighlights);
-      setClosingRevealed(true);
-      setPhase("done");
-      return;
-    }
-    isPausedRef.current = false;
-    stepIndexRef.current = 0;
-    setRevealedWords(0);
-    setRevealedHighlights(0);
-    setClosingRevealed(false);
-    setPhase("armed");
-    raf1Ref.current = window.requestAnimationFrame(() => {
-      raf1Ref.current = null;
-      raf2Ref.current = window.requestAnimationFrame(() => {
-        raf2Ref.current = null;
-        setPhase("playing");
-        scheduleNextStep();
+  const startCycle = React.useCallback(
+    (nextCycle: number) => {
+      clearTimers();
+      if (!cfg.animationOn || reducedMotion) {
+        setRevealedWords(totalBodyWords);
+        setRevealedHighlights(totalHighlights);
+        setClosingRevealed(true);
+        setPhase("done");
+        return;
+      }
+      const isWhole = nextCycle === 0 || cfg.loopScope === "whole";
+      isPausedRef.current = false;
+      stepIndexRef.current = 0;
+      setCycleIndex(nextCycle);
+      setRevealedWords(0);
+      setRevealedHighlights(0);
+      setClosingRevealed(!isWhole);
+      setPhase("armed");
+      raf1Ref.current = window.requestAnimationFrame(() => {
+        raf1Ref.current = null;
+        raf2Ref.current = window.requestAnimationFrame(() => {
+          raf2Ref.current = null;
+          setPhase("playing");
+          scheduleNextStep();
+        });
       });
-    });
-  }, [
-    clearTimers,
-    cfg.animationOn,
-    reducedMotion,
-    totalBodyWords,
-    totalHighlights,
-    scheduleNextStep,
-  ]);
+    },
+    [
+      clearTimers,
+      cfg.animationOn,
+      cfg.loopScope,
+      reducedMotion,
+      totalBodyWords,
+      totalHighlights,
+      scheduleNextStep,
+    ]
+  );
 
-  const skipAnimation = React.useCallback(() => {
+  startCycleRef.current = startCycle;
+
+  const showFinishedState = React.useCallback(() => {
     clearTimers();
     isPausedRef.current = false;
-    hasPlayedRef.current = true;
     stepIndexRef.current = stepsRef.current.length;
     setRevealedWords(totalBodyWords);
     setRevealedHighlights(totalHighlights);
@@ -267,17 +289,19 @@ export function WorldOfCocomishri() {
     setPhase("done");
   }, [clearTimers, totalBodyWords, totalHighlights]);
 
-  // Play once when >= 35% visible; pause when < 20%; resume from exact word when >= 35%
+  const stopLoopPermanently = React.useCallback(() => {
+    stoppedPermanentlyRef.current = true;
+    hasPlayedRef.current = true;
+    showFinishedState();
+  }, [showFinishedState]);
+
+  // Play once when >= 35% visible; pause when < 20%; resume when >= 35%
   React.useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
 
     if (!cfg.animationOn || reducedMotion) {
-      clearTimers();
-      setRevealedWords(totalBodyWords);
-      setRevealedHighlights(totalHighlights);
-      setClosingRevealed(true);
-      setPhase("done");
+      showFinishedState();
     }
 
     const observer = new IntersectionObserver(
@@ -286,16 +310,19 @@ export function WorldOfCocomishri() {
         if (!cfg.animationOn || reducedMotion) return;
 
         const ratio = entry.intersectionRatio;
+        isVisibleForLoopRef.current = ratio >= 0.35;
+
         if (ratio >= 0.35) {
+          if (stoppedPermanentlyRef.current || isHoveredRef.current) return;
           if (!hasPlayedRef.current) {
             hasPlayedRef.current = true;
-            triggerPlay();
-          } else if (phaseRef.current === "playing" && isPausedRef.current) {
+            startCycle(0);
+          } else if (phaseRef.current !== "done" && isPausedRef.current) {
             isPausedRef.current = false;
             scheduleNextStep();
           }
         } else if (ratio < 0.2) {
-          if (phaseRef.current === "playing" && !isPausedRef.current) {
+          if (phaseRef.current !== "done" && !isPausedRef.current) {
             isPausedRef.current = true;
             if (timerRef.current !== null) {
               window.clearTimeout(timerRef.current);
@@ -311,29 +338,75 @@ export function WorldOfCocomishri() {
   }, [
     cfg.animationOn,
     reducedMotion,
-    clearTimers,
-    triggerPlay,
+    showFinishedState,
+    startCycle,
     scheduleNextStep,
-    totalBodyWords,
-    totalHighlights,
   ]);
 
   // Customizer Replay button listener
   React.useEffect(() => {
     const handleReplay = () => {
+      stoppedPermanentlyRef.current = false;
       hasPlayedRef.current = true;
-      triggerPlay();
+      startCycle(0);
     };
     window.addEventListener("cm-world-replay", handleReplay);
     return () => window.removeEventListener("cm-world-replay", handleReplay);
-  }, [triggerPlay]);
+  }, [startCycle]);
+
+  const handleMouseEnter = () => {
+    isHoveredRef.current = true;
+    if (hoverResumeTimerRef.current !== null) {
+      window.clearTimeout(hoverResumeTimerRef.current);
+      hoverResumeTimerRef.current = null;
+    }
+    if (!stoppedPermanentlyRef.current && phaseRef.current !== "done") {
+      showFinishedState();
+    }
+  };
+
+  const handleMouseLeave = () => {
+    isHoveredRef.current = false;
+    if (
+      stoppedPermanentlyRef.current ||
+      !cfg.loopOn ||
+      !cfg.animationOn ||
+      reducedMotion
+    ) {
+      return;
+    }
+    hoverResumeTimerRef.current = window.setTimeout(() => {
+      hoverResumeTimerRef.current = null;
+      if (
+        !isHoveredRef.current &&
+        !stoppedPermanentlyRef.current &&
+        isVisibleForLoopRef.current
+      ) {
+        setRevealedWords(0);
+        setRevealedHighlights(0);
+        if (cfg.loopScope === "whole") {
+          setClosingRevealed(false);
+        }
+        setPhase("resetting");
+        stepIndexRef.current = Math.max(0, stepsRef.current.length - 1);
+        isPausedRef.current = false;
+        scheduleNextStep();
+      }
+    }, 2000);
+  };
 
   const isArmed = phase === "armed";
   const isPlaying = phase === "playing";
-  const isDone = phase === "done" || !cfg.animationOn || reducedMotion;
+  const isResetting = phase === "resetting";
+  const isDone =
+    phase === "done" ||
+    phase === "holding" ||
+    !cfg.animationOn ||
+    reducedMotion;
+  const hideWhole = (isArmed || isResetting) && cycleAnimateWhole;
+  const hideText = isArmed || isResetting;
   const loopsRunning = isInView && !reducedMotion;
 
-  let runningWordIdx = 0;
   let runningHighlightIdx = 0;
 
   const fabricEntry = images["world-fabric"];
@@ -358,9 +431,11 @@ export function WorldOfCocomishri() {
     <section
       ref={sectionRef}
       aria-labelledby="world-heading"
-      onKeyDown={() => {
-        if (phase !== "done") skipAnimation();
-      }}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
+      onClick={stopLoopPermanently}
+      onFocus={stopLoopPermanently}
+      onKeyDown={stopLoopPermanently}
       style={
         {
           backgroundColor: baseBgHex,
@@ -462,7 +537,7 @@ export function WorldOfCocomishri() {
             style={{
               width: `min(${cfg.watermarkSize}px, 92vw)`,
               height: "auto",
-              opacity: isArmed ? 0 : cfg.watermarkOpacity,
+              opacity: hideWhole ? 0 : cfg.watermarkOpacity,
               transform: `translateY(${cfg.watermarkOffsetY}%)`,
               mixBlendMode: "multiply",
               filter: "sepia(0.3) saturate(0.7)",
@@ -473,9 +548,11 @@ export function WorldOfCocomishri() {
               maskRepeat: "repeat",
               WebkitMaskRepeat: "repeat",
               transition:
-                isPlaying && !reducedMotion
-                  ? `opacity ${ms(1600)} ease 0ms`
-                  : undefined,
+                isResetting && !reducedMotion && cycleAnimateWhole
+                  ? "opacity 800ms ease 0ms"
+                  : isPlaying && !reducedMotion && cycleAnimateWhole
+                    ? `opacity ${ms(1600)} ease 0ms`
+                    : undefined,
             }}
           />
         </div>
@@ -576,12 +653,14 @@ export function WorldOfCocomishri() {
                 <span
                   className="inline-block"
                   style={{
-                    opacity: isArmed ? 0 : 1,
-                    transform: isArmed ? "translateY(14px)" : "translateY(0)",
+                    opacity: hideWhole ? 0 : 1,
+                    transform: hideWhole ? "translateY(14px)" : "translateY(0)",
                     transition:
-                      isPlaying && !reducedMotion
-                        ? `opacity ${ms(800)} ease ${ms(100 + idx * 140)}, transform ${ms(800)} ease ${ms(100 + idx * 140)}`
-                        : undefined,
+                      isResetting && !reducedMotion && cycleAnimateWhole
+                        ? "opacity 800ms ease 0ms, transform 800ms ease 0ms"
+                        : isPlaying && !reducedMotion && cycleAnimateWhole
+                          ? `opacity ${ms(800)} ease ${ms(100 + idx * 140)}, transform ${ms(800)} ease ${ms(100 + idx * 140)}`
+                          : undefined,
                   }}
                 >
                   {word}
@@ -601,12 +680,14 @@ export function WorldOfCocomishri() {
               {
                 "--w-logo-d": `min(${cfg.logoWidthDesktop}px, 84vw)`,
                 "--w-logo-m": `min(${cfg.logoWidthMobile}px, 84vw)`,
-                opacity: isArmed ? 0 : 1,
-                transform: isArmed ? "scale(0.96)" : "scale(1)",
+                opacity: hideWhole ? 0 : 1,
+                transform: hideWhole ? "scale(0.96)" : "scale(1)",
                 transition:
-                  isPlaying && !reducedMotion
-                    ? `opacity ${ms(900)} ease-out ${ms(450)}, transform ${ms(900)} ease-out ${ms(450)}`
-                    : undefined,
+                  isResetting && !reducedMotion && cycleAnimateWhole
+                    ? "opacity 800ms ease 0ms, transform 800ms ease 0ms"
+                    : isPlaying && !reducedMotion && cycleAnimateWhole
+                      ? `opacity ${ms(900)} ease-out ${ms(450)}, transform ${ms(900)} ease-out ${ms(450)}`
+                      : undefined,
               } as React.CSSProperties
             }
             className="block mx-auto h-auto w-[var(--w-logo-m)] lg:w-[var(--w-logo-d)]"
@@ -617,12 +698,14 @@ export function WorldOfCocomishri() {
         <p
           className="mt-4 font-heading italic font-normal text-cocoa-700 text-[19px] lg:text-[24px] leading-snug"
           style={{
-            opacity: isArmed ? 0 : 1,
-            transform: isArmed ? "translateY(8px)" : "translateY(0)",
+            opacity: hideWhole ? 0 : 1,
+            transform: hideWhole ? "translateY(8px)" : "translateY(0)",
             transition:
-              isPlaying && !reducedMotion
-                ? `opacity ${ms(800)} ease ${ms(800)}, transform ${ms(800)} ease ${ms(800)}`
-                : undefined,
+              isResetting && !reducedMotion && cycleAnimateWhole
+                ? "opacity 800ms ease 0ms, transform 800ms ease 0ms"
+                : isPlaying && !reducedMotion && cycleAnimateWhole
+                  ? `opacity ${ms(800)} ease ${ms(800)}, transform ${ms(800)} ease ${ms(800)}`
+                  : undefined,
           }}
         >
           {cfg.subtitle}
@@ -645,12 +728,14 @@ export function WorldOfCocomishri() {
                   strokeLinecap="round"
                   fill="none"
                   strokeDasharray="260"
-                  strokeDashoffset={isArmed ? 260 : 0}
+                  strokeDashoffset={hideText ? 260 : 0}
                   style={{
                     transition:
-                      isPlaying && !reducedMotion
-                        ? `stroke-dashoffset ${ms(1400)} ease ${ms(1200)}`
-                        : undefined,
+                      isResetting && !reducedMotion
+                        ? "stroke-dashoffset 800ms ease 0ms"
+                        : isPlaying && !reducedMotion
+                          ? `stroke-dashoffset ${ms(1400)} ease ${ms(cycleAnimateWhole ? 1200 : 0)}`
+                          : undefined,
                   }}
                 />
               </mask>
@@ -671,9 +756,6 @@ export function WorldOfCocomishri() {
 
         {/* Paragraph */}
         <p
-          onClick={() => {
-            if (phase !== "done") skipAnimation();
-          }}
           style={
             {
               "--w-body-d": `${cfg.bodySize}px`,
@@ -683,89 +765,98 @@ export function WorldOfCocomishri() {
           }
           className="w-full md:max-w-[44rem] lg:max-w-[var(--w-p-max)] mb-7 font-body font-normal leading-[1.8] text-cocoa-700 text-[length:var(--w-body-m)] lg:text-[length:var(--w-body-d)]"
         >
-          {sentences.map((sentenceWords, sIdx) => (
-            <React.Fragment key={`s-${sIdx}`}>
-              <span>
-                {sentenceWords.map((token, wInSentenceIdx) => {
-                  const wIdx = runningWordIdx;
-                  runningWordIdx += 1;
-                  const { core, trail } = splitWordPunctuation(token);
-                  const isHighlighted = highlightSet.has(core.toLowerCase());
-                  const hIdx = isHighlighted ? runningHighlightIdx : -1;
-                  if (isHighlighted) {
-                    runningHighlightIdx += 1;
-                  }
+          {bodyWords.map((token, wIdx) => {
+            const { core, trail } = splitWordPunctuation(token);
+            const isHighlighted = highlightSet.has(core.toLowerCase());
+            const hIdx = isHighlighted ? runningHighlightIdx : -1;
+            if (isHighlighted) {
+              runningHighlightIdx += 1;
+            }
 
-                  const isWordInked =
-                    isDone || !cfg.inkOn || wIdx < revealedWords;
-                  const wordColor = isWordInked ? undefined : "#E3CFB6";
-                  const isMarkerShown = isDone || (hIdx >= 0 && hIdx < revealedHighlights);
+            const isWordInked =
+              !isResetting && (isDone || !cfg.inkOn || wIdx < revealedWords);
+            const wordColor = isWordInked ? undefined : "#E3CFB6";
+            const isMarkerShown =
+              !isResetting &&
+              (isDone || (hIdx >= 0 && hIdx < revealedHighlights));
 
-                  return (
-                    <React.Fragment key={`bw-${wIdx}`}>
+            const wordTransition =
+              isResetting && !reducedMotion && cfg.inkOn
+                ? "color 800ms ease 0ms"
+                : isPlaying && !reducedMotion && cfg.inkOn
+                  ? `color ${ms(400)} ease`
+                  : undefined;
+
+            const highlightTransition =
+              isResetting && !reducedMotion
+                ? [
+                    cfg.inkOn ? "color 800ms ease 0ms" : "",
+                    "background-size 800ms ease 0ms",
+                  ]
+                    .filter(Boolean)
+                    .join(", ")
+                : isPlaying && !reducedMotion
+                  ? [
+                      cfg.inkOn ? `color ${ms(400)} ease` : "",
+                      `background-size ${ms(500)} ease`,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")
+                  : undefined;
+
+            return (
+              <React.Fragment key={`bw-${wIdx}`}>
+                <span
+                  style={{
+                    color: wordColor,
+                    transition: wordTransition,
+                  }}
+                >
+                  {isHighlighted ? (
+                    <>
                       <span
+                        className="text-cocoa-900 font-semibold px-[1px]"
                         style={{
                           color: wordColor,
-                          transition:
-                            isPlaying && !reducedMotion && cfg.inkOn
-                              ? `color ${ms(400)} ease`
-                              : undefined,
+                          backgroundImage:
+                            "linear-gradient(to top, #F8E6DF 45%, transparent 45%)",
+                          backgroundRepeat: "no-repeat",
+                          backgroundSize: isMarkerShown
+                            ? "100% 100%"
+                            : "0% 100%",
+                          transition: highlightTransition,
                         }}
                       >
-                        {isHighlighted ? (
-                          <>
-                            <span
-                              className="text-cocoa-900 font-semibold px-[1px]"
-                              style={{
-                                color: wordColor,
-                                backgroundImage:
-                                  "linear-gradient(to top, #F8E6DF 45%, transparent 45%)",
-                                backgroundRepeat: "no-repeat",
-                                backgroundSize: isMarkerShown
-                                  ? "100% 100%"
-                                  : "0% 100%",
-                                transition:
-                                  isPlaying && !reducedMotion
-                                    ? [
-                                        cfg.inkOn
-                                          ? `color ${ms(400)} ease`
-                                          : "",
-                                        `background-size ${ms(500)} ease`,
-                                      ]
-                                        .filter(Boolean)
-                                        .join(", ")
-                                    : undefined,
-                              }}
-                            >
-                              {core}
-                            </span>
-                            {trail}
-                          </>
-                        ) : (
-                          token
-                        )}
+                        {core}
                       </span>
-                      {wInSentenceIdx < sentenceWords.length - 1 && " "}
-                    </React.Fragment>
-                  );
-                })}
-              </span>
-              {sIdx < sentences.length - 1 && " "}
-            </React.Fragment>
-          ))}
+                      {trail}
+                    </>
+                  ) : (
+                    token
+                  )}
+                </span>
+                {wIdx < bodyWords.length - 1 && " "}
+              </React.Fragment>
+            );
+          })}
         </p>
 
         {/* Closing */}
         <p
           className="font-heading italic font-normal text-cocoa-900 text-[18px] lg:text-[22px]"
           style={{
-            opacity: isDone || closingRevealed ? 1 : 0,
+            opacity:
+              (isDone || closingRevealed) && !hideWhole ? 1 : 0,
             transform:
-              isDone || closingRevealed ? "translateY(0)" : "translateY(8px)",
+              (isDone || closingRevealed) && !hideWhole
+                ? "translateY(0)"
+                : "translateY(8px)",
             transition:
-              isPlaying && !reducedMotion
-                ? `opacity ${ms(800)} ease, transform ${ms(800)} ease`
-                : undefined,
+              isResetting && !reducedMotion && cycleAnimateWhole
+                ? "opacity 800ms ease 0ms, transform 800ms ease 0ms"
+                : isPlaying && !reducedMotion
+                  ? `opacity ${ms(800)} ease, transform ${ms(800)} ease`
+                  : undefined,
           }}
         >
           {cfg.closing}
