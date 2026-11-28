@@ -1,6 +1,7 @@
 export type WorldBg = "fabric-photo" | "woven" | "plain";
 export type WorldTint = "caramel-100" | "sand-100" | "blush-100" | "cream-50";
 export type WorldSpeed = "slow" | "normal" | "fast";
+export type WorldRevealStyle = "sentence" | "all";
 
 export interface WorldConfig {
   title: string;
@@ -28,6 +29,11 @@ export interface WorldConfig {
   watermarkOffsetY: number;
   animationOn: boolean;
   speed: WorldSpeed;
+  revealStyle: WorldRevealStyle;
+  wordSpeedMs: number;
+  pausePerWordMs: number;
+  minPauseMs: number;
+  maxPauseMs: number;
   inkOn: boolean;
   stitchOn: boolean;
   crystalsOn: boolean;
@@ -63,6 +69,11 @@ export const DEFAULT_WORLD_CONFIG: WorldConfig = {
   watermarkOffsetY: 0,
   animationOn: true,
   speed: "normal",
+  revealStyle: "sentence",
+  wordSpeedMs: 45,
+  pausePerWordMs: 140,
+  minPauseMs: 900,
+  maxPauseMs: 2200,
   inkOn: true,
   stitchOn: true,
   crystalsOn: true,
@@ -161,6 +172,15 @@ export function validateWorldConfig(raw: unknown): WorldConfig {
     watermarkOffsetY: clampInt(obj.watermarkOffsetY, -30, 30, def.watermarkOffsetY),
     animationOn: pickBool(obj.animationOn, def.animationOn),
     speed: pickChoice(obj.speed, ["slow", "normal", "fast"] as const, def.speed),
+    revealStyle: pickChoice(
+      obj.revealStyle,
+      ["sentence", "all"] as const,
+      def.revealStyle
+    ),
+    wordSpeedMs: clampInt(obj.wordSpeedMs, 25, 80, def.wordSpeedMs),
+    pausePerWordMs: clampInt(obj.pausePerWordMs, 80, 220, def.pausePerWordMs),
+    minPauseMs: clampInt(obj.minPauseMs, 500, 1500, def.minPauseMs),
+    maxPauseMs: clampInt(obj.maxPauseMs, 1500, 3500, def.maxPauseMs),
     inkOn: pickBool(obj.inkOn, def.inkOn),
     stitchOn: pickBool(obj.stitchOn, def.stitchOn),
     crystalsOn: pickBool(obj.crystalsOn, def.crystalsOn),

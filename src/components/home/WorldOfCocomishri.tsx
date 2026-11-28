@@ -31,6 +31,12 @@ const NOISE_SVG =
 const INK_MASK_SVG =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='2' stitchTiles='stitch'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='2.2' intercept='-0.15'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E";
 
+function splitIntoSentences(text: string): string[] {
+  const trimmed = text.trim();
+  if (!trimmed) return [];
+  return trimmed.split(/(?<=[.!?])\s+/).filter(Boolean);
+}
+
 function tokenizeWords(text: string): string[] {
   return text.trim().split(/\s+/).filter(Boolean);
 }
@@ -41,6 +47,11 @@ function splitWordPunctuation(token: string): { core: string; trail: string } {
   return { core: match[1], trail: match[2] };
 }
 
+type AnimStep =
+  | { type: "word"; count: number; delayBeforeMs: number }
+  | { type: "highlight"; count: number; delayBeforeMs: number }
+  | { type: "closing"; delayBeforeMs: number };
+
 export function WorldOfCocomishri() {
   const customCfg = useSectionConfig<WorldConfig>("world-of-cocomishri");
   const cfg = customCfg ?? DEFAULT_WORLD_CONFIG;
@@ -50,8 +61,35 @@ export function WorldOfCocomishri() {
   const [phase, setPhase] = React.useState<"done" | "armed" | "playing">(
     "done"
   );
+  const phaseRef = React.useRef(phase);
+  phaseRef.current = phase;
+
   const [isInView, setIsInView] = React.useState(false);
   const [reducedMotion, setReducedMotion] = React.useState(false);
+  const [revealedWords, setRevealedWords] = React.useState(0);
+  const [revealedHighlights, setRevealedHighlights] = React.useState(0);
+  const [closingRevealed, setClosingRevealed] = React.useState(true);
+
+  const timerRef = React.useRef<number | null>(null);
+  const raf1Ref = React.useRef<number | null>(null);
+  const raf2Ref = React.useRef<number | null>(null);
+  const isPausedRef = React.useRef(false);
+  const stepIndexRef = React.useRef(0);
+
+  const clearTimers = React.useCallback(() => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+    if (raf1Ref.current !== null) {
+      window.cancelAnimationFrame(raf1Ref.current);
+      raf1Ref.current = null;
+    }
+    if (raf2Ref.current !== null) {
+      window.cancelAnimationFrame(raf2Ref.current);
+      raf2Ref.current = null;
+    }
+  }, []);
 
   React.useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -61,60 +99,7 @@ export function WorldOfCocomishri() {
     return () => mq.removeEventListener("change", onChange);
   }, []);
 
-  const triggerPlay = React.useCallback(() => {
-    if (!cfg.animationOn || reducedMotion) {
-      setPhase("done");
-      return;
-    }
-    setPhase("armed");
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        setPhase("playing");
-      });
-    });
-  }, [cfg.animationOn, reducedMotion]);
-
-  // Play once when >= 35% visible
-  React.useEffect(() => {
-    const el = sectionRef.current;
-    if (!el || !cfg.animationOn || reducedMotion) {
-      setPhase("done");
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasPlayedRef.current) {
-          hasPlayedRef.current = true;
-          triggerPlay();
-        }
-      },
-      { threshold: 0.35 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [cfg.animationOn, reducedMotion, triggerPlay]);
-
-  // Pause floating/breathing loops when off-screen
-  React.useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsInView(entry.isIntersecting),
-      { threshold: 0 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  // Customizer Replay button listener
-  React.useEffect(() => {
-    const handleReplay = () => {
-      hasPlayedRef.current = true;
-      triggerPlay();
-    };
-    window.addEventListener("cm-world-replay", handleReplay);
-    return () => window.removeEventListener("cm-world-replay", handleReplay);
-  }, [triggerPlay]);
+  React.useEffect(() => clearTimers, [clearTimers]);
 
   const mult = SPEED_MULT[cfg.speed];
   const ms = (val: number) => `${Math.round(val * mult)}ms`;
@@ -128,18 +113,228 @@ export function WorldOfCocomishri() {
     );
   }, [cfg.highlightWords]);
 
-  const titleWords = tokenizeWords(cfg.title);
-  const bodyWords = tokenizeWords(cfg.paragraph);
+  const titleWords = React.useMemo(() => tokenizeWords(cfg.title), [cfg.title]);
+  const sentences = React.useMemo(() => {
+    const raw = splitIntoSentences(cfg.paragraph);
+    return raw.map((s) => tokenizeWords(s));
+  }, [cfg.paragraph]);
 
-  const bodyEndMs = 1700 + bodyWords.length * 28;
-  const highlightStartMs = bodyEndMs + 150;
-  const closingDelayMs = bodyEndMs + 1400;
+  const totalBodyWords = React.useMemo(
+    () => sentences.reduce((sum, s) => sum + s.length, 0),
+    [sentences]
+  );
 
-  let runningHighlightIdx = 0;
+  const totalHighlights = React.useMemo(() => {
+    let count = 0;
+    for (const s of sentences) {
+      for (const token of s) {
+        if (highlightSet.has(splitWordPunctuation(token).core.toLowerCase())) {
+          count += 1;
+        }
+      }
+    }
+    return count;
+  }, [sentences, highlightSet]);
+
+  const steps = React.useMemo<AnimStep[]>(() => {
+    const queue: AnimStep[] = [];
+    const isSentenceMode = cfg.revealStyle === "sentence";
+    const wordStepMs = isSentenceMode ? cfg.wordSpeedMs : 28;
+    let wordCount = 0;
+
+    sentences.forEach((sentenceWords, sIdx) => {
+      sentenceWords.forEach((_, wInSentenceIdx) => {
+        const isFirstWord = wordCount === 0;
+        let delayBeforeMs: number;
+        if (isFirstWord) {
+          delayBeforeMs = Math.round(1700 * mult);
+        } else if (isSentenceMode && wInSentenceIdx === 0) {
+          const prevLen = sentences[sIdx - 1].length;
+          const rawPause = Math.max(
+            cfg.minPauseMs,
+            Math.min(cfg.maxPauseMs, prevLen * cfg.pausePerWordMs)
+          );
+          delayBeforeMs = Math.round(rawPause * mult);
+        } else {
+          delayBeforeMs = Math.round(wordStepMs * mult);
+        }
+        wordCount += 1;
+        queue.push({ type: "word", count: wordCount, delayBeforeMs });
+      });
+    });
+
+    for (let h = 0; h < totalHighlights; h += 1) {
+      queue.push({
+        type: "highlight",
+        count: h + 1,
+        delayBeforeMs: Math.round((h === 0 ? 150 : 320) * mult),
+      });
+    }
+
+    const closingGap = Math.max(
+      250,
+      1400 - 150 - Math.max(0, totalHighlights - 1) * 320
+    );
+    queue.push({
+      type: "closing",
+      delayBeforeMs: Math.round(closingGap * mult),
+    });
+
+    return queue;
+  }, [
+    sentences,
+    totalHighlights,
+    cfg.revealStyle,
+    cfg.wordSpeedMs,
+    cfg.pausePerWordMs,
+    cfg.minPauseMs,
+    cfg.maxPauseMs,
+    mult,
+  ]);
+
+  const stepsRef = React.useRef(steps);
+  stepsRef.current = steps;
+
+  const scheduleNextStep = React.useCallback(() => {
+    if (isPausedRef.current) return;
+    const queue = stepsRef.current;
+    const idx = stepIndexRef.current;
+    if (idx >= queue.length) {
+      setPhase("done");
+      return;
+    }
+    const step = queue[idx];
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      if (isPausedRef.current) return;
+
+      if (step.type === "word") {
+        setRevealedWords(step.count);
+      } else if (step.type === "highlight") {
+        setRevealedHighlights(step.count);
+      } else {
+        setClosingRevealed(true);
+        setPhase("done");
+      }
+
+      stepIndexRef.current = idx + 1;
+      if (stepIndexRef.current < queue.length && !isPausedRef.current) {
+        scheduleNextStep();
+      }
+    }, step.delayBeforeMs);
+  }, []);
+
+  const triggerPlay = React.useCallback(() => {
+    clearTimers();
+    if (!cfg.animationOn || reducedMotion) {
+      setRevealedWords(totalBodyWords);
+      setRevealedHighlights(totalHighlights);
+      setClosingRevealed(true);
+      setPhase("done");
+      return;
+    }
+    isPausedRef.current = false;
+    stepIndexRef.current = 0;
+    setRevealedWords(0);
+    setRevealedHighlights(0);
+    setClosingRevealed(false);
+    setPhase("armed");
+    raf1Ref.current = window.requestAnimationFrame(() => {
+      raf1Ref.current = null;
+      raf2Ref.current = window.requestAnimationFrame(() => {
+        raf2Ref.current = null;
+        setPhase("playing");
+        scheduleNextStep();
+      });
+    });
+  }, [
+    clearTimers,
+    cfg.animationOn,
+    reducedMotion,
+    totalBodyWords,
+    totalHighlights,
+    scheduleNextStep,
+  ]);
+
+  const skipAnimation = React.useCallback(() => {
+    clearTimers();
+    isPausedRef.current = false;
+    hasPlayedRef.current = true;
+    stepIndexRef.current = stepsRef.current.length;
+    setRevealedWords(totalBodyWords);
+    setRevealedHighlights(totalHighlights);
+    setClosingRevealed(true);
+    setPhase("done");
+  }, [clearTimers, totalBodyWords, totalHighlights]);
+
+  // Play once when >= 35% visible; pause when < 20%; resume from exact word when >= 35%
+  React.useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+
+    if (!cfg.animationOn || reducedMotion) {
+      clearTimers();
+      setRevealedWords(totalBodyWords);
+      setRevealedHighlights(totalHighlights);
+      setClosingRevealed(true);
+      setPhase("done");
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting);
+        if (!cfg.animationOn || reducedMotion) return;
+
+        const ratio = entry.intersectionRatio;
+        if (ratio >= 0.35) {
+          if (!hasPlayedRef.current) {
+            hasPlayedRef.current = true;
+            triggerPlay();
+          } else if (phaseRef.current === "playing" && isPausedRef.current) {
+            isPausedRef.current = false;
+            scheduleNextStep();
+          }
+        } else if (ratio < 0.2) {
+          if (phaseRef.current === "playing" && !isPausedRef.current) {
+            isPausedRef.current = true;
+            if (timerRef.current !== null) {
+              window.clearTimeout(timerRef.current);
+              timerRef.current = null;
+            }
+          }
+        }
+      },
+      { threshold: [0, 0.2, 0.35] }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [
+    cfg.animationOn,
+    reducedMotion,
+    clearTimers,
+    triggerPlay,
+    scheduleNextStep,
+    totalBodyWords,
+    totalHighlights,
+  ]);
+
+  // Customizer Replay button listener
+  React.useEffect(() => {
+    const handleReplay = () => {
+      hasPlayedRef.current = true;
+      triggerPlay();
+    };
+    window.addEventListener("cm-world-replay", handleReplay);
+    return () => window.removeEventListener("cm-world-replay", handleReplay);
+  }, [triggerPlay]);
 
   const isArmed = phase === "armed";
   const isPlaying = phase === "playing";
+  const isDone = phase === "done" || !cfg.animationOn || reducedMotion;
   const loopsRunning = isInView && !reducedMotion;
+
+  let runningWordIdx = 0;
+  let runningHighlightIdx = 0;
 
   const fabricEntry = images["world-fabric"];
   const isDev = process.env.NODE_ENV !== "production";
@@ -163,6 +358,9 @@ export function WorldOfCocomishri() {
     <section
       ref={sectionRef}
       aria-labelledby="world-heading"
+      onKeyDown={() => {
+        if (phase !== "done") skipAnimation();
+      }}
       style={
         {
           backgroundColor: baseBgHex,
@@ -473,6 +671,9 @@ export function WorldOfCocomishri() {
 
         {/* Paragraph */}
         <p
+          onClick={() => {
+            if (phase !== "done") skipAnimation();
+          }}
           style={
             {
               "--w-body-d": `${cfg.bodySize}px`,
@@ -482,70 +683,88 @@ export function WorldOfCocomishri() {
           }
           className="w-full md:max-w-[44rem] lg:max-w-[var(--w-p-max)] mb-7 font-body font-normal leading-[1.8] text-cocoa-700 text-[length:var(--w-body-m)] lg:text-[length:var(--w-body-d)]"
         >
-          {bodyWords.map((token, wIdx) => {
-            const wordDelay = 1700 + wIdx * 28;
-            const { core, trail } = splitWordPunctuation(token);
-            const isHighlighted = highlightSet.has(core.toLowerCase());
-            const hDelay = isHighlighted
-              ? highlightStartMs + runningHighlightIdx * 320
-              : 0;
-            if (isHighlighted) {
-              runningHighlightIdx += 1;
-            }
-            const wordColor = isArmed && cfg.inkOn ? "#E3CFB6" : undefined;
+          {sentences.map((sentenceWords, sIdx) => (
+            <React.Fragment key={`s-${sIdx}`}>
+              <span>
+                {sentenceWords.map((token, wInSentenceIdx) => {
+                  const wIdx = runningWordIdx;
+                  runningWordIdx += 1;
+                  const { core, trail } = splitWordPunctuation(token);
+                  const isHighlighted = highlightSet.has(core.toLowerCase());
+                  const hIdx = isHighlighted ? runningHighlightIdx : -1;
+                  if (isHighlighted) {
+                    runningHighlightIdx += 1;
+                  }
 
-            return (
-              <React.Fragment key={`bw-${wIdx}`}>
-                <span
-                  style={{
-                    color: wordColor,
-                    transition:
-                      isPlaying && !reducedMotion && cfg.inkOn
-                        ? `color ${ms(400)} ease ${ms(wordDelay)}`
-                        : undefined,
-                  }}
-                >
-                  {isHighlighted ? (
-                    <><span
-                      className="text-cocoa-900 font-semibold px-[1px]"
-                      style={{
-                        color: wordColor,
-                        backgroundImage:
-                          "linear-gradient(to top, #F8E6DF 45%, transparent 45%)",
-                        backgroundRepeat: "no-repeat",
-                        backgroundSize: isArmed ? "0% 100%" : "100% 100%",
-                        transition:
-                          isPlaying && !reducedMotion
-                            ? [
-                                cfg.inkOn
-                                  ? `color ${ms(400)} ease ${ms(wordDelay)}`
-                                  : "",
-                                `background-size ${ms(500)} ease ${ms(hDelay)}`,
-                              ]
-                                .filter(Boolean)
-                                .join(", ")
-                            : undefined,
-                      }}
-                    >{core}</span>{trail}</>
-                  ) : (
-                    token
-                  )}
-                </span>
-                {wIdx < bodyWords.length - 1 && " "}
-              </React.Fragment>
-            );
-          })}
+                  const isWordInked =
+                    isDone || !cfg.inkOn || wIdx < revealedWords;
+                  const wordColor = isWordInked ? undefined : "#E3CFB6";
+                  const isMarkerShown = isDone || (hIdx >= 0 && hIdx < revealedHighlights);
+
+                  return (
+                    <React.Fragment key={`bw-${wIdx}`}>
+                      <span
+                        style={{
+                          color: wordColor,
+                          transition:
+                            isPlaying && !reducedMotion && cfg.inkOn
+                              ? `color ${ms(400)} ease`
+                              : undefined,
+                        }}
+                      >
+                        {isHighlighted ? (
+                          <>
+                            <span
+                              className="text-cocoa-900 font-semibold px-[1px]"
+                              style={{
+                                color: wordColor,
+                                backgroundImage:
+                                  "linear-gradient(to top, #F8E6DF 45%, transparent 45%)",
+                                backgroundRepeat: "no-repeat",
+                                backgroundSize: isMarkerShown
+                                  ? "100% 100%"
+                                  : "0% 100%",
+                                transition:
+                                  isPlaying && !reducedMotion
+                                    ? [
+                                        cfg.inkOn
+                                          ? `color ${ms(400)} ease`
+                                          : "",
+                                        `background-size ${ms(500)} ease`,
+                                      ]
+                                        .filter(Boolean)
+                                        .join(", ")
+                                    : undefined,
+                              }}
+                            >
+                              {core}
+                            </span>
+                            {trail}
+                          </>
+                        ) : (
+                          token
+                        )}
+                      </span>
+                      {wInSentenceIdx < sentenceWords.length - 1 && " "}
+                    </React.Fragment>
+                  );
+                })}
+              </span>
+              {sIdx < sentences.length - 1 && " "}
+            </React.Fragment>
+          ))}
         </p>
 
         {/* Closing */}
         <p
           className="font-heading italic font-normal text-cocoa-900 text-[18px] lg:text-[22px]"
           style={{
-            opacity: isArmed ? 0 : 1,
-            transform: isArmed ? "translateY(8px)" : "translateY(0)",
+            opacity: isDone || closingRevealed ? 1 : 0,
+            transform:
+              isDone || closingRevealed ? "translateY(0)" : "translateY(8px)",
             transition:
               isPlaying && !reducedMotion
-                ? `opacity ${ms(800)} ease ${ms(closingDelayMs)}, transform ${ms(800)} ease ${ms(closingDelayMs)}`
+                ? `opacity ${ms(800)} ease, transform ${ms(800)} ease`
                 : undefined,
           }}
         >
