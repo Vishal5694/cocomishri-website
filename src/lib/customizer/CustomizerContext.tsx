@@ -58,7 +58,8 @@ function stripLockedKeys(raw: Record<string, unknown>): {
     "home-hero" in raw ||
     "site-header" in raw ||
     "world-of-cocomishri" in raw ||
-    "baby-toddler" in raw;
+    "baby-toddler" in raw ||
+    "girls-boys" in raw;
   const cleaned: ConfigMap = {};
   for (const sec of customizerSections) {
     cleaned[sec.id] =

@@ -9,7 +9,7 @@ import { WorldOfCocomishri } from "@/components/home/WorldOfCocomishri";
 import { DepartmentSection } from "@/components/home/DepartmentSection";
 import { BABY_TODDLER_CONFIG } from "@/lib/baby-toddler-config";
 import { PhotoPair } from "@/components/home/PhotoPair";
-import { DEFAULT_GIRLS_BOYS_CONFIG } from "@/lib/girls-boys-config";
+import { GIRLS_BOYS_CONFIG } from "@/lib/girls-boys-config";
 import { Carousel } from "@/components/ui/Carousel";
 import { Section } from "@/components/ui/Section";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -173,7 +173,7 @@ export default function HomePage() {
       <DepartmentSection defaultConfig={BABY_TODDLER_CONFIG} />
 
       {/* 2.1d Girls + Boys Photo Pair */}
-      <PhotoPair defaultConfig={DEFAULT_GIRLS_BOYS_CONFIG} useCustomizerConfig />
+      <PhotoPair defaultConfig={GIRLS_BOYS_CONFIG} />
 
       {/* 2.2 New in — product carousel (bg cream-50) */}
       <Section bg="cream-50">

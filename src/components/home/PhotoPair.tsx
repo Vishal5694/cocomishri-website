@@ -4,13 +4,66 @@ import * as React from "react";
 import Link from "next/link";
 import imageLoader from "@/lib/image-loader";
 import { useSectionConfig } from "@/lib/customizer/CustomizerContext";
-import { images, type ImageEntry } from "@/lib/images";
-import {
-  PHOTO_PAIR_BG_HEX,
-  PHOTO_PAIR_LABEL_HEX,
-  type PhotoPairConfig,
-} from "@/lib/girls-boys-config";
+import { images, type ImageEntry, type ImageKey } from "@/lib/images";
 import { cn } from "@/lib/utils";
+
+export type PhotoPairBg =
+  | "sand-100"
+  | "cream-50"
+  | "blush-100"
+  | "caramel-100"
+  | "sage-100";
+
+export type PhotoPairPhoneLayout = "side-by-side" | "stacked";
+export type PhotoPairTextPosition = "over" | "under";
+
+export interface PhotoPairConfig {
+  id: string;
+  srTitle: string;
+  background: PhotoPairBg;
+  textPosition: PhotoPairTextPosition;
+  tile1LinkText: string;
+  tile1AriaLabel: string;
+  tile1Label: string;
+  tile1Title: string;
+  tile1Line: string;
+  tile1Href: string;
+  tile1ImageKey: ImageKey;
+  tile1PhoneImageKey: ImageKey;
+  tile1FocusX: number;
+  tile1FocusY: number;
+  tile2LinkText: string;
+  tile2AriaLabel: string;
+  tile2Label: string;
+  tile2Title: string;
+  tile2Line: string;
+  tile2Href: string;
+  tile2ImageKey: ImageKey;
+  tile2PhoneImageKey: ImageKey;
+  tile2FocusX: number;
+  tile2FocusY: number;
+  gradientStrength: number;
+  cornerRadius: number;
+  phoneLayout: PhotoPairPhoneLayout;
+  gap: number;
+  animationOn: boolean;
+}
+
+export const PHOTO_PAIR_BG_HEX: Record<PhotoPairBg, string> = {
+  "sand-100": "#F4EADD",
+  "cream-50": "#FCF8F2",
+  "blush-100": "#F8E6DF",
+  "caramel-100": "#F7E8D8",
+  "sage-100": "#EEF0DF",
+};
+
+export const PHOTO_PAIR_LABEL_HEX: Record<PhotoPairBg, string> = {
+  "sand-100": "#6B4A35",
+  "cream-50": "#6B4A35",
+  "blush-100": "#9A4F45",
+  "caramel-100": "#94521F",
+  "sage-100": "#56633A",
+};
 
 function resolveEntrySrc(entry: ImageEntry | undefined): string | null {
   if (!entry) return null;
@@ -22,7 +75,7 @@ function resolveEntrySrc(entry: ImageEntry | undefined): string | null {
 
 export function PhotoPair({
   defaultConfig,
-  useCustomizerConfig = true,
+  useCustomizerConfig = false,
 }: {
   defaultConfig: PhotoPairConfig;
   useCustomizerConfig?: boolean;
@@ -137,6 +190,8 @@ export function PhotoPair({
     },
   ];
 
+  const isSideBySidePhone = cfg.phoneLayout === "side-by-side";
+
   return (
     <section
       ref={sectionRef}
@@ -145,10 +200,10 @@ export function PhotoPair({
         {
           backgroundColor: PHOTO_PAIR_BG_HEX[cfg.background],
           "--pp-gap-d": `${cfg.gap}px`,
-          "--pp-gap-m": `${Math.max(12, Math.round(cfg.gap * (16 / 24)))}px`,
+          "--pp-gap-m": isSideBySidePhone ? "12px" : "16px",
         } as React.CSSProperties
       }
-      className="w-full px-[20px] md:px-6 pt-[32px] pb-[40px] md:pt-[48px] md:pb-[64px]"
+      className="w-full px-[16px] md:px-6 pt-[32px] pb-[40px] md:pt-[48px] md:pb-[64px]"
     >
       <div className="mx-auto max-w-[1200px]">
         <h2 id={headingId} className="sr-only">
@@ -180,7 +235,7 @@ export function PhotoPair({
             const isOverlay = cfg.textPosition === "over";
             const stop0 = cfg.gradientStrength / 100;
             const stop28 = isOverlay
-              ? Math.min(0.85, (cfg.gradientStrength * (70 / 82)) / 100)
+              ? Math.min(0.88, (cfg.gradientStrength * (70 / 82)) / 100)
               : 0;
 
             return (
@@ -238,29 +293,29 @@ export function PhotoPair({
 
                     {/* Overlay Text Block (Over Photo) */}
                     {isOverlay ? (
-                      <div className="absolute bottom-0 inset-x-0 px-5 pb-6 md:px-7 md:pb-8 text-center text-cream-50 pointer-events-none">
+                      <div className="absolute bottom-0 inset-x-0 px-3 pb-4 md:px-7 md:pb-8 text-center text-cream-50 pointer-events-none">
                         {tile.label && (
-                          <p className="font-body font-semibold text-[12px] uppercase tracking-[0.18em] text-blush-100 mb-[10px]">
+                          <p className="font-body font-semibold text-[10px] md:text-[12px] uppercase tracking-[0.18em] text-blush-100 mb-1.5 md:mb-[10px]">
                             {tile.label}
                           </p>
                         )}
                         {tile.title && (
-                          <h3 className="font-heading [font-variation-settings:'SOFT'_75] font-medium text-[24px] md:text-[30px] leading-[1.15] text-cream-50 mb-[10px]">
+                          <h3 className="font-heading [font-variation-settings:'SOFT'_75] font-medium text-[18px] md:text-[30px] leading-[1.15] text-cream-50 mb-2 md:mb-[10px]">
                             {tile.title}
                           </h3>
                         )}
                         {tile.line && (
-                          <p className="font-body font-normal text-[14px] md:text-[15px] leading-[1.6] text-cream-50 max-w-[22rem] mx-auto mb-[18px]">
+                          <p className="hidden md:block font-body font-normal text-[15px] leading-[1.6] text-cream-50 max-w-[22rem] mx-auto mb-[18px]">
                             {tile.line}
                           </p>
                         )}
-                        <span className="inline-block font-body font-semibold text-[13px] md:text-[15px] uppercase tracking-[0.12em] text-cream-50 underline underline-offset-[5px] decoration-1 md:group-hover:decoration-2 transition-all">
+                        <span className="inline-block font-body font-semibold text-[12px] md:text-[15px] uppercase tracking-[0.12em] text-cream-50 underline underline-offset-[5px] decoration-1 md:group-hover:decoration-2 transition-all">
                           {tile.linkText}
                         </span>
                       </div>
                     ) : (
                       <span className="absolute bottom-[20px] md:bottom-[32px] inset-x-0 text-center pointer-events-none">
-                        <span className="inline-block font-body font-semibold text-[13px] md:text-[15px] uppercase tracking-[0.12em] text-cream-50 underline underline-offset-[5px] decoration-1 md:group-hover:decoration-2 transition-all">
+                        <span className="inline-block font-body font-semibold text-[12px] md:text-[15px] uppercase tracking-[0.12em] text-cream-50 underline underline-offset-[5px] decoration-1 md:group-hover:decoration-2 transition-all">
                           {tile.linkText}
                         </span>
                       </span>
