@@ -9,11 +9,13 @@ export type PhotoPairBg =
 
 export type PhotoPairRadius = "0" | "12" | "24";
 export type PhotoPairPhoneLayout = "side-by-side" | "stacked";
+export type PhotoPairTextPosition = "over" | "under";
 
 export interface PhotoPairConfig {
   id: string;
   srTitle: string;
   background: PhotoPairBg;
+  textPosition: PhotoPairTextPosition;
   tile1LinkText: string;
   tile1AriaLabel: string;
   tile1Label: string;
@@ -61,6 +63,7 @@ export const DEFAULT_GIRLS_BOYS_CONFIG: PhotoPairConfig = {
   id: "girls-boys",
   srTitle: "Shop girls and boys",
   background: "sage-100",
+  textPosition: "over",
   tile1LinkText: "Shop now",
   tile1AriaLabel: "Shop girls",
   tile1Label: "Girls",
@@ -83,9 +86,9 @@ export const DEFAULT_GIRLS_BOYS_CONFIG: PhotoPairConfig = {
   tile2PhoneImageKey: "pair-boys-phone",
   tile2FocusX: 50,
   tile2FocusY: 55,
-  gradientStrength: 55,
+  gradientStrength: 82,
   cornerRadius: "0",
-  phoneLayout: "side-by-side",
+  phoneLayout: "stacked",
   gap: 24,
   animationOn: true,
 };
@@ -163,6 +166,11 @@ export function validatePhotoPairConfig(
       ["sand-100", "cream-50", "blush-100", "caramel-100", "sage-100"] as const,
       defaults.background
     ),
+    textPosition: pickChoice(
+      obj.textPosition,
+      ["over", "under"] as const,
+      defaults.textPosition
+    ),
     tile1LinkText: clampText(obj.tile1LinkText, defaults.tile1LinkText, 30),
     tile1AriaLabel: defaults.tile1AriaLabel,
     tile1Label: clampText(obj.tile1Label, defaults.tile1Label, 20),
@@ -209,8 +217,8 @@ export function validatePhotoPairConfig(
     tile2FocusY: clampInt(obj.tile2FocusY, 0, 100, defaults.tile2FocusY),
     gradientStrength: clampInt(
       obj.gradientStrength,
-      30,
-      70,
+      50,
+      90,
       defaults.gradientStrength
     ),
     cornerRadius: pickChoice(

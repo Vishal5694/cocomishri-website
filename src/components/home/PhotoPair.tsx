@@ -145,10 +145,10 @@ export function PhotoPair({
         {
           backgroundColor: PHOTO_PAIR_BG_HEX[cfg.background],
           "--pp-gap-d": `${cfg.gap}px`,
-          "--pp-gap-m": `${Math.round(cfg.gap / 2)}px`,
+          "--pp-gap-m": `${Math.max(12, Math.round(cfg.gap * (16 / 24)))}px`,
         } as React.CSSProperties
       }
-      className="w-full px-4 md:px-6 pt-[32px] pb-[56px] md:pt-[48px] md:pb-[80px]"
+      className="w-full px-[20px] md:px-6 pt-[32px] pb-[40px] md:pt-[48px] md:pb-[64px]"
     >
       <div className="mx-auto max-w-[1200px]">
         <h2 id={headingId} className="sr-only">
@@ -176,6 +176,12 @@ export function PhotoPair({
             const phoneUrl = phoneRaw
               ? imageLoader({ src: phoneRaw, width: 480, quality: 60 })
               : null;
+
+            const isOverlay = cfg.textPosition === "over";
+            const stop0 = cfg.gradientStrength / 100;
+            const stop28 = isOverlay
+              ? Math.min(0.85, (cfg.gradientStrength * (70 / 82)) / 100)
+              : 0;
 
             return (
               <div
@@ -224,21 +230,46 @@ export function PhotoPair({
                       aria-hidden="true"
                       className="absolute inset-0 pointer-events-none"
                       style={{
-                        background: `linear-gradient(to top, rgba(69, 33, 4, ${(cfg.gradientStrength / 100).toFixed(2)}) 0%, rgba(69, 33, 4, 0) 40%)`,
+                        background: isOverlay
+                          ? `linear-gradient(to top, rgba(69, 33, 4, ${stop0.toFixed(2)}) 0%, rgba(69, 33, 4, ${stop28.toFixed(2)}) 28%, rgba(69, 33, 4, 0) 60%)`
+                          : `linear-gradient(to top, rgba(69, 33, 4, ${stop0.toFixed(2)}) 0%, rgba(69, 33, 4, 0) 40%)`,
                       }}
                     />
 
-                    {/* Bottom-centre Link Text */}
-                    <span className="absolute bottom-[20px] md:bottom-[32px] inset-x-0 text-center pointer-events-none">
-                      <span className="inline-block font-body font-semibold text-[13px] md:text-[15px] uppercase tracking-[0.12em] text-cream-50 underline underline-offset-[5px] decoration-1 md:group-hover:decoration-2 transition-all">
-                        {tile.linkText}
+                    {/* Overlay Text Block (Over Photo) */}
+                    {isOverlay ? (
+                      <div className="absolute bottom-0 inset-x-0 px-5 pb-6 md:px-7 md:pb-8 text-center text-cream-50 pointer-events-none">
+                        {tile.label && (
+                          <p className="font-body font-semibold text-[12px] uppercase tracking-[0.18em] text-blush-100 mb-[10px]">
+                            {tile.label}
+                          </p>
+                        )}
+                        {tile.title && (
+                          <h3 className="font-heading [font-variation-settings:'SOFT'_75] font-medium text-[24px] md:text-[30px] leading-[1.15] text-cream-50 mb-[10px]">
+                            {tile.title}
+                          </h3>
+                        )}
+                        {tile.line && (
+                          <p className="font-body font-normal text-[14px] md:text-[15px] leading-[1.6] text-cream-50 max-w-[22rem] mx-auto mb-[18px]">
+                            {tile.line}
+                          </p>
+                        )}
+                        <span className="inline-block font-body font-semibold text-[13px] md:text-[15px] uppercase tracking-[0.12em] text-cream-50 underline underline-offset-[5px] decoration-1 md:group-hover:decoration-2 transition-all">
+                          {tile.linkText}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="absolute bottom-[20px] md:bottom-[32px] inset-x-0 text-center pointer-events-none">
+                        <span className="inline-block font-body font-semibold text-[13px] md:text-[15px] uppercase tracking-[0.12em] text-cream-50 underline underline-offset-[5px] decoration-1 md:group-hover:decoration-2 transition-all">
+                          {tile.linkText}
+                        </span>
                       </span>
-                    </span>
+                    )}
                   </div>
                 </Link>
 
-                {/* Text Block Below Photo (outside link) */}
-                {(tile.label || tile.title || tile.line) && (
+                {/* Text Block Below Photo (only when textPosition === "under") */}
+                {!isOverlay && (tile.label || tile.title || tile.line) && (
                   <div className="pt-4 md:pt-7 px-1 text-center flex flex-col items-center">
                     {tile.label && (
                       <p
