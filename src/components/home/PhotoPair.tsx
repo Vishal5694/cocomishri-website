@@ -7,6 +7,7 @@ import { useSectionConfig } from "@/lib/customizer/CustomizerContext";
 import { images, type ImageEntry } from "@/lib/images";
 import {
   PHOTO_PAIR_BG_HEX,
+  PHOTO_PAIR_LABEL_HEX,
   type PhotoPairConfig,
 } from "@/lib/girls-boys-config";
 import { cn } from "@/lib/utils";
@@ -110,6 +111,9 @@ export function PhotoPair({
       key: "tile-1",
       linkText: cfg.tile1LinkText,
       ariaLabel: cfg.tile1AriaLabel,
+      label: cfg.tile1Label,
+      title: cfg.tile1Title,
+      line: cfg.tile1Line,
       href: cfg.tile1Href,
       imageKey: cfg.tile1ImageKey,
       phoneImageKey: cfg.tile1PhoneImageKey,
@@ -121,6 +125,9 @@ export function PhotoPair({
       key: "tile-2",
       linkText: cfg.tile2LinkText,
       ariaLabel: cfg.tile2AriaLabel,
+      label: cfg.tile2Label,
+      title: cfg.tile2Title,
+      line: cfg.tile2Line,
       href: cfg.tile2Href,
       imageKey: cfg.tile2ImageKey,
       phoneImageKey: cfg.tile2PhoneImageKey,
@@ -141,7 +148,7 @@ export function PhotoPair({
           "--pp-gap-m": `${Math.round(cfg.gap / 2)}px`,
         } as React.CSSProperties
       }
-      className="w-full px-4 md:px-6 pt-[32px] pb-[40px] md:pt-[48px] md:pb-[64px]"
+      className="w-full px-4 md:px-6 pt-[32px] pb-[56px] md:pt-[48px] md:pb-[80px]"
     >
       <div className="mx-auto max-w-[1200px]">
         <h2 id={headingId} className="sr-only">
@@ -229,6 +236,30 @@ export function PhotoPair({
                     </span>
                   </div>
                 </Link>
+
+                {/* Text Block Below Photo (outside link) */}
+                {(tile.label || tile.title || tile.line) && (
+                  <div className="pt-4 md:pt-7 px-1 text-center flex flex-col items-center">
+                    {tile.label && (
+                      <p
+                        className="font-body font-semibold text-[12px] uppercase tracking-[0.18em] mb-[10px]"
+                        style={{ color: PHOTO_PAIR_LABEL_HEX[cfg.background] }}
+                      >
+                        {tile.label}
+                      </p>
+                    )}
+                    {tile.title && (
+                      <h3 className="font-heading [font-variation-settings:'SOFT'_75] font-medium text-cocoa-900 text-[20px] md:text-[30px] leading-[1.15] mb-[10px]">
+                        {tile.title}
+                      </h3>
+                    )}
+                    {tile.line && (
+                      <p className="font-body font-normal text-cocoa-700 text-[13px] md:text-[15px] leading-[1.7] max-w-[24rem] mx-auto">
+                        {tile.line}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}

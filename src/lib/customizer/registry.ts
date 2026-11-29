@@ -94,6 +94,9 @@ export const girlsBoysSection: Section<PhotoPairConfig> = {
     },
 
     // Tile 1 (Girls)
+    { kind: "text", key: "tile1Label", label: "Label", group: "Tile 1 (Girls)", maxLength: 20 },
+    { kind: "text", key: "tile1Title", label: "Title", group: "Tile 1 (Girls)", maxLength: 60 },
+    { kind: "text", key: "tile1Line", label: "Line", group: "Tile 1 (Girls)", maxLength: 160 },
     { kind: "text", key: "tile1LinkText", label: "Link text", group: "Tile 1 (Girls)", maxLength: 30 },
     { kind: "choice", key: "tile1Href", label: "Link", group: "Tile 1 (Girls)", choices: PAIR_LINK_CHOICES },
     { kind: "choice", key: "tile1ImageKey", label: "Photo", group: "Tile 1 (Girls)", choices: PAIR_IMAGE_CHOICES },
@@ -102,6 +105,9 @@ export const girlsBoysSection: Section<PhotoPairConfig> = {
     { kind: "range", key: "tile1FocusY", label: "Focus Y", group: "Tile 1 (Girls)", min: 0, max: 100, step: 5, unit: "%" },
 
     // Tile 2 (Boys)
+    { kind: "text", key: "tile2Label", label: "Label", group: "Tile 2 (Boys)", maxLength: 20 },
+    { kind: "text", key: "tile2Title", label: "Title", group: "Tile 2 (Boys)", maxLength: 60 },
+    { kind: "text", key: "tile2Line", label: "Line", group: "Tile 2 (Boys)", maxLength: 160 },
     { kind: "text", key: "tile2LinkText", label: "Link text", group: "Tile 2 (Boys)", maxLength: 30 },
     { kind: "choice", key: "tile2Href", label: "Link", group: "Tile 2 (Boys)", choices: PAIR_LINK_CHOICES },
     { kind: "choice", key: "tile2ImageKey", label: "Photo", group: "Tile 2 (Boys)", choices: PAIR_IMAGE_CHOICES },

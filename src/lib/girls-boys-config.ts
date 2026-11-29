@@ -16,6 +16,9 @@ export interface PhotoPairConfig {
   background: PhotoPairBg;
   tile1LinkText: string;
   tile1AriaLabel: string;
+  tile1Label: string;
+  tile1Title: string;
+  tile1Line: string;
   tile1Href: string;
   tile1ImageKey: ImageKey;
   tile1PhoneImageKey: ImageKey;
@@ -23,6 +26,9 @@ export interface PhotoPairConfig {
   tile1FocusY: number;
   tile2LinkText: string;
   tile2AriaLabel: string;
+  tile2Label: string;
+  tile2Title: string;
+  tile2Line: string;
   tile2Href: string;
   tile2ImageKey: ImageKey;
   tile2PhoneImageKey: ImageKey;
@@ -43,12 +49,24 @@ export const PHOTO_PAIR_BG_HEX: Record<PhotoPairBg, string> = {
   "sage-100": "#EEF0DF",
 };
 
+export const PHOTO_PAIR_LABEL_HEX: Record<PhotoPairBg, string> = {
+  "sand-100": "#6B4A35",
+  "cream-50": "#6B4A35",
+  "blush-100": "#9A4F45",
+  "caramel-100": "#94521F",
+  "sage-100": "#56633A",
+};
+
 export const DEFAULT_GIRLS_BOYS_CONFIG: PhotoPairConfig = {
   id: "girls-boys",
   srTitle: "Shop girls and boys",
-  background: "sand-100",
+  background: "sage-100",
   tile1LinkText: "Shop now",
   tile1AriaLabel: "Shop girls",
+  tile1Label: "Girls",
+  tile1Title: "Made to feel as good as they look",
+  tile1Line:
+    "Soft, comfortable pieces for twirling, playing and every little celebration.",
   tile1Href: "/collections/girls",
   tile1ImageKey: "pair-girls",
   tile1PhoneImageKey: "pair-girls-phone",
@@ -56,6 +74,10 @@ export const DEFAULT_GIRLS_BOYS_CONFIG: PhotoPairConfig = {
   tile1FocusY: 50,
   tile2LinkText: "Shop now",
   tile2AriaLabel: "Shop boys",
+  tile2Label: "Boys",
+  tile2Title: "Made for little adventures",
+  tile2Line:
+    "Breathable, easy-moving clothes for running, climbing and exploring all day.",
   tile2Href: "/collections/boys",
   tile2ImageKey: "pair-boys",
   tile2PhoneImageKey: "pair-boys-phone",
@@ -143,6 +165,9 @@ export function validatePhotoPairConfig(
     ),
     tile1LinkText: clampText(obj.tile1LinkText, defaults.tile1LinkText, 30),
     tile1AriaLabel: defaults.tile1AriaLabel,
+    tile1Label: clampText(obj.tile1Label, defaults.tile1Label, 20),
+    tile1Title: clampText(obj.tile1Title, defaults.tile1Title, 60),
+    tile1Line: clampText(obj.tile1Line, defaults.tile1Line, 160),
     tile1Href: pickChoice(
       obj.tile1Href,
       ALLOWED_HREFS,
@@ -162,6 +187,9 @@ export function validatePhotoPairConfig(
     tile1FocusY: clampInt(obj.tile1FocusY, 0, 100, defaults.tile1FocusY),
     tile2LinkText: clampText(obj.tile2LinkText, defaults.tile2LinkText, 30),
     tile2AriaLabel: defaults.tile2AriaLabel,
+    tile2Label: clampText(obj.tile2Label, defaults.tile2Label, 20),
+    tile2Title: clampText(obj.tile2Title, defaults.tile2Title, 60),
+    tile2Line: clampText(obj.tile2Line, defaults.tile2Line, 160),
     tile2Href: pickChoice(
       obj.tile2Href,
       ALLOWED_HREFS,
