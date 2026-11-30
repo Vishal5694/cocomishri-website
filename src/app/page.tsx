@@ -13,6 +13,7 @@ import { GIRLS_BOYS_CONFIG } from "@/lib/girls-boys-config";
 import { StoryVideo } from "@/components/home/StoryVideo";
 import { Clothesline } from "@/components/home/Clothesline";
 import { Occasions } from "@/components/home/Occasions";
+import { GoodNews } from "@/components/home/GoodNews";
 import { GiftUnwrap } from "@/components/home/GiftUnwrap";
 import { Section } from "@/components/ui/Section";
 import { siteConfig } from "@/lib/site-config";
@@ -149,6 +150,8 @@ export default function HomePage() {
       <Clothesline />
 
       <Occasions />
+
+      <GoodNews />
 
       {/* "New in" hidden until real products exist (owner, 2026-12-01). */}
 

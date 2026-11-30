@@ -79,6 +79,14 @@ export const images = {
     shot: "Wrapped gift box hero (phone)",
     ratio: "4/5",
   },
+  "good-news": {
+    src: null, // real photo later: "/images/home/good-news.jpg"
+    sampleSrc: u("1605276277265-84f97980a425"),
+    alt: "Round ladoos in a dark metal bowl on a wooden stand, with soft cloth behind",
+    shot: "Mithai / ladoos on wooden stand with soft cloth",
+    ratio: "4/5",
+    position: "50% 45%",
+  },
   "story": {
     src: null,
     sampleSrc: u("1530047625168-4b29bfbbe1fc"),

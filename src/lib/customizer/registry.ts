@@ -14,6 +14,11 @@ import {
   type ClotheslineConfig,
 } from "@/lib/clothesline-config";
 import {
+  DEFAULT_GOOD_NEWS_CONFIG,
+  validateGoodNewsConfig,
+  type GoodNewsConfig,
+} from "@/lib/good-news-config";
+import {
   DEFAULT_TRIAL_DEPARTMENTS_CONFIG,
   validateTrialDepartmentsConfig,
   type TrialDepartmentsConfig,
@@ -393,9 +398,63 @@ export const clotheslineSection: Section<ClotheslineConfig> = {
   ],
 };
 
+export const goodNewsSection: Section<GoodNewsConfig> = {
+  id: "good-news",
+  title: "Good news strip",
+  defaults: DEFAULT_GOOD_NEWS_CONFIG,
+  validate: validateGoodNewsConfig,
+  options: [
+    {
+      kind: "choice",
+      key: "background",
+      label: "Background",
+      group: "Typography & layout",
+      choices: [
+        { value: "caramel-100", label: "Caramel (#F7E8D8)" },
+        { value: "blush-100", label: "Blush (#F8E6DF)" },
+        { value: "sand-100", label: "Sand (#F4EADD)" },
+        { value: "cream-50", label: "Cream (#FCF8F2)" },
+      ],
+    },
+    {
+      kind: "choice",
+      key: "photoSide",
+      label: "Photo side",
+      group: "Photo & layout",
+      choices: [
+        { value: "left", label: "Left" },
+        { value: "right", label: "Right" },
+      ],
+    },
+    {
+      kind: "range",
+      key: "titleSizeDesktop",
+      label: "Title size (desktop)",
+      group: "Typography & layout",
+      min: 32,
+      max: 48,
+      step: 2,
+      unit: "px",
+    },
+    {
+      kind: "toggle",
+      key: "showBodyOnPhone",
+      label: "Show body on phone",
+      group: "Typography & layout",
+    },
+    {
+      kind: "toggle",
+      key: "animationOn",
+      label: "Animation",
+      group: "Animation",
+    },
+  ],
+};
+
 export const customizerSections = [
   clotheslineSection,
   occasionsSection,
+  goodNewsSection,
   giftShopSection,
   trialDepartmentsSection,
 ] as const;
