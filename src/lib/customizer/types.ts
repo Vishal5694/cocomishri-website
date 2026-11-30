@@ -1,4 +1,8 @@
 export type OptionGroup =
+  | "Global"
+  | "Boys panel"
+  | "Girls panel"
+  | "Baby + Toddler panel"
   | "Copy"
   | "Tile 1 (Girls)"
   | "Tile 2 (Boys)"
@@ -51,6 +55,7 @@ export type Option =
 export interface Section<T = unknown> {
   id: string;
   title: string;
+  routePrefix?: string;
   options: Option[];
   defaults: T;
   validate: (cfg: unknown) => T;

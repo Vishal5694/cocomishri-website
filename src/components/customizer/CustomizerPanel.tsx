@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { usePathname } from "next/navigation";
 import {
   SlidersHorizontal,
   X,
@@ -47,9 +48,17 @@ function buildSummary(
 }
 
 export function CustomizerPanel() {
+  const pathname = usePathname() ?? "";
+  const visibleSections = React.useMemo(
+    () =>
+      customizerSections.filter(
+        (s) => !s.routePrefix || pathname.startsWith(s.routePrefix)
+      ),
+    [pathname]
+  );
   const { configs, updateConfig, resetConfig } = useCustomizer();
   const [activeSection, setActiveSection] = React.useState<SectionId>(
-    customizerSections[0]?.id ?? ""
+    visibleSections[0]?.id ?? customizerSections[0]?.id ?? "trial-departments"
   );
   const [isOpen, setIsOpen] = React.useState(false);
   const [showPhonePreview, setShowPhonePreview] = React.useState(false);
@@ -90,13 +99,12 @@ export function CustomizerPanel() {
     };
   }, []);
 
-  if ((customizerSections as readonly unknown[]).length === 0) {
+  if (visibleSections.length === 0) {
     return null;
   }
 
   const section =
-    customizerSections.find((s) => s.id === activeSection) ??
-    customizerSections[0];
+    visibleSections.find((s) => s.id === activeSection) ?? visibleSections[0];
   const currentConfig = (configs[section.id] ?? section.defaults) as Record<
     string,
     unknown

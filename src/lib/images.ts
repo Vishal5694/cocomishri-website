@@ -373,6 +373,20 @@ export const images = {
     shot: "Toddler boy running through tall golden grass (phone)",
     ratio: "4/5",
   },
+  "trial-boys-outfit": {
+    src: "",
+    sampleSrc: u("1515215676803-119c88d493cf"),
+    alt: "",
+    shot: "Boys outfit flat-lay or portrait",
+    ratio: "3/4",
+  },
+  "trial-girls-outfit": {
+    src: "",
+    sampleSrc: u("1663050006423-4cb1dc19ff7f"),
+    alt: "",
+    shot: "Girls outfit flat-lay or portrait",
+    ratio: "3/4",
+  },
 } as const satisfies Record<string, ImageEntry>;
 
 export type ImageKey = keyof typeof images;
