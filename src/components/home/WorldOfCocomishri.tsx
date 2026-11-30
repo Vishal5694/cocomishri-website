@@ -317,6 +317,16 @@ export function WorldOfCocomishri() {
             isPausedRef.current = false;
             scheduleNextStep();
           }
+        } else if (!entry.isIntersecting) {
+          clearTimers();
+          isPausedRef.current = false;
+          hasPlayedRef.current = false;
+          if (!stoppedPermanentlyRef.current) {
+            setRevealedWords(0);
+            setRevealedHighlights(0);
+            setClosingRevealed(false);
+            setPhase("armed");
+          }
         } else if (ratio < 0.2) {
           if (phaseRef.current !== "done" && !isPausedRef.current) {
             isPausedRef.current = true;
@@ -333,6 +343,7 @@ export function WorldOfCocomishri() {
     return () => observer.disconnect();
   }, [
     cfg.animationOn,
+    clearTimers,
     reducedMotion,
     showFinishedState,
     startCycle,

@@ -78,14 +78,19 @@ export function GoodNews() {
         ) {
           hasPlayedRef.current = true;
           triggerPlay();
-          observer.disconnect();
+        } else if (!entry.isIntersecting) {
+          clearRafs();
+          hasPlayedRef.current = false;
+          if (cfg.animationOn && !reducedMotion) {
+            setPhase("armed");
+          }
         }
       },
       { threshold: [0, 0.3] }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [cfg.animationOn, reducedMotion, triggerPlay]);
+  }, [cfg.animationOn, clearRafs, reducedMotion, triggerPlay]);
 
   const isArmed = phase === "armed";
   const isPlaying = phase === "playing";

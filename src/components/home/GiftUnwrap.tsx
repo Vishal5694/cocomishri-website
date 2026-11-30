@@ -128,14 +128,19 @@ export function GiftUnwrap() {
         ) {
           hasPlayedRef.current = true;
           triggerPlay();
-          observer.disconnect();
+        } else if (!entry.isIntersecting) {
+          clearRafs();
+          hasPlayedRef.current = false;
+          if (cfg.wrappingOn && !reducedMotion) {
+            setPhase("armed");
+          }
         }
       },
       { threshold: [0, 0.35] }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [cfg.wrappingOn, reducedMotion, triggerPlay]);
+  }, [cfg.wrappingOn, clearRafs, reducedMotion, triggerPlay]);
 
   React.useEffect(() => {
     const handleReplay = () => {

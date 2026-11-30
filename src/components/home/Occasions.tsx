@@ -118,7 +118,19 @@ export function Occasions() {
         ) {
           hasPlayedRef.current = true;
           triggerPlay();
-          observer.disconnect();
+        } else if (!entry.isIntersecting) {
+          if (raf1Ref.current !== null) {
+            window.cancelAnimationFrame(raf1Ref.current);
+            raf1Ref.current = null;
+          }
+          if (raf2Ref.current !== null) {
+            window.cancelAnimationFrame(raf2Ref.current);
+            raf2Ref.current = null;
+          }
+          hasPlayedRef.current = false;
+          if (cfg.animationOn && !reducedMotion) {
+            setPhase("armed");
+          }
         }
       },
       { threshold: [0, 0.25] }

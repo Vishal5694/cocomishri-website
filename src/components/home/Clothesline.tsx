@@ -237,13 +237,19 @@ export function Clothesline() {
         ) {
           hasPlayedRef.current = true;
           triggerPlay();
+        } else if (!entry.isIntersecting) {
+          clearRafs();
+          hasPlayedRef.current = false;
+          if (cfg.dropInOn && !reducedMotion) {
+            setPhase("armed");
+          }
         }
       },
       { threshold: [0, 0.3] }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [reducedMotion, triggerPlay]);
+  }, [cfg.dropInOn, clearRafs, reducedMotion, triggerPlay]);
 
   const items = [
     {

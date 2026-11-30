@@ -97,13 +97,19 @@ export function DepartmentSection({
         ) {
           hasPlayedRef.current = true;
           triggerPlay();
+        } else if (!entry.isIntersecting) {
+          clearRafs();
+          hasPlayedRef.current = false;
+          if (cfg.animationOn && !reducedMotion) {
+            setPhase("armed");
+          }
         }
       },
       { threshold: [0, 0.3] }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [cfg.animationOn, reducedMotion, triggerPlay]);
+  }, [cfg.animationOn, clearRafs, reducedMotion, triggerPlay]);
 
   React.useEffect(() => {
     const handleReplay = (e: Event) => {

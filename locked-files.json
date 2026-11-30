@@ -10,5 +10,5 @@
   "src/lib/baby-toddler-config.ts": "9af85d8fe551845cf4db1016528f438658550ae1bacc13f7c4f171bf4e8cc689",
   "src/lib/girls-boys-config.ts": "860c5d9394bdfdd62becdbdb85e28767602cbd13edd20b9ed39b1ebdfe4944c2",
   "src/lib/story-video-config.ts": "7e1332d01e4052462b254d7b2b5cc8df325c846b8f5c4d55d52b3fa275b75dab",
-  "src/components/home/StoryVideo.tsx": "bc70af7d6c645728f790e6af8ae4c3a6a6967ab4697f6c1fffe85fe37dcf2649"
+  "src/components/home/StoryVideo.tsx": "cb7c02fb7ebd920ed3649b11e69b3c708c54f6240255d1d2999754c831fde9c1"
 }

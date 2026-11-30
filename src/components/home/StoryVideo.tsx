@@ -99,6 +99,11 @@ export function StoryVideo() {
             fgV.play().catch(() => {});
           }
         } else if (!entry.isIntersecting) {
+          clearRafs();
+          hasPlayedRef.current = false;
+          if (cfg.animationOn && !reducedMotion) {
+            setPhase("armed");
+          }
           bgV?.pause();
           fgV?.pause();
         }
@@ -107,7 +112,14 @@ export function StoryVideo() {
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [cfg.animationOn, reducedMotion, triggerPlay]);
+  }, [cfg.animationOn, clearRafs, reducedMotion, triggerPlay]);
+
+  const handleVideoError = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    const v = e.currentTarget;
+    if (v.networkState === HTMLMediaElement.NETWORK_NO_SOURCE || Boolean(v.error)) {
+      setVideoFailed(true);
+    }
+  };
 
   const posterEntry = images[cfg.posterKey] as ImageEntry | undefined;
   const phonePosterEntry = images[cfg.phonePosterKey] as ImageEntry | undefined;
@@ -165,18 +177,18 @@ export function StoryVideo() {
             playsInline
             autoPlay
             preload="metadata"
-            onError={() => setVideoFailed(true)}
+            onError={handleVideoError}
             className="w-full h-full object-cover"
             style={{
               filter: `blur(${cfg.blurPx}px)`,
               transform: "scale(1.1)",
             }}
           >
-            {resolvedWebmSrc && (
-              <source src={resolvedWebmSrc} type="video/webm" />
-            )}
             {resolvedVideoSrc && (
               <source src={resolvedVideoSrc} type="video/mp4" />
+            )}
+            {resolvedWebmSrc && (
+              <source src={resolvedWebmSrc} type="video/webm" />
             )}
           </video>
         ) : bgPosterUrl ? (
@@ -232,15 +244,15 @@ export function StoryVideo() {
                     autoPlay
                     preload="metadata"
                     aria-hidden="true"
-                    onError={() => setVideoFailed(true)}
+                    onError={handleVideoError}
                     className="w-full h-full object-cover"
                     style={{ objectPosition: "60% 50%" }}
                   >
-                    {resolvedWebmSrc && (
-                      <source src={resolvedWebmSrc} type="video/webm" />
-                    )}
                     {resolvedVideoSrc && (
                       <source src={resolvedVideoSrc} type="video/mp4" />
+                    )}
+                    {resolvedWebmSrc && (
+                      <source src={resolvedWebmSrc} type="video/webm" />
                     )}
                   </video>
                 ) : fgPosterUrl ? (

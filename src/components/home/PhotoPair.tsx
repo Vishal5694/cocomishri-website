@@ -164,13 +164,19 @@ export function PhotoPair({
         ) {
           hasPlayedRef.current = true;
           triggerPlay();
+        } else if (!entry.isIntersecting) {
+          clearRafs();
+          hasPlayedRef.current = false;
+          if (cfg.animationOn && !reducedMotion) {
+            setPhase("armed");
+          }
         }
       },
       { threshold: [0, 0.25] }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [cfg.animationOn, reducedMotion, triggerPlay]);
+  }, [cfg.animationOn, clearRafs, reducedMotion, triggerPlay]);
 
   const isArmed = phase === "armed";
   const isPlaying = phase === "playing";
