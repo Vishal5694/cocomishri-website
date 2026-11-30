@@ -205,8 +205,6 @@ export const supportLinks: NavLink[] = [
 export const footerLegal: NavLink[] = [
   { label: "Privacy policy", href: "/privacy" },
   { label: "Terms of service", href: "/terms" },
-  { label: "Shipping policy", href: "/shipping" },
-  { label: "Returns policy", href: "/returns" },
 ];
 
 export interface FooterColumn {

@@ -6,6 +6,9 @@ export interface SocialLinks {
   facebook?: {
     url: string;
   };
+  x?: {
+    url: string;
+  };
   pinterest?: {
     url: string;
   };
@@ -79,7 +82,7 @@ export const siteConfig: SiteConfig = {
   domain: "cocomishri.com",
   tagline: "Sweet like Mishri. Soft like a hug.",
   logoTagline: "Where little dreams wear love",
-  email: "care@cocomishri.com",
+  email: "info@cocomishri.com",
   instagram: {
     handle: "@cocomishri",
     url: "https://instagram.com/cocomishri",
@@ -88,6 +91,12 @@ export const siteConfig: SiteConfig = {
     instagram: {
       handle: "@cocomishri",
       url: "https://instagram.com/cocomishri",
+    },
+    facebook: {
+      url: "PLACEHOLDER_FACEBOOK_URL",
+    },
+    x: {
+      url: "PLACEHOLDER_X_URL",
     },
   },
   phone: "PLACEHOLDER_PHONE",

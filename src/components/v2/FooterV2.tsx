@@ -6,12 +6,89 @@ import { footerColumns, footerLegal } from "@/lib/navigation";
 import { siteConfig } from "@/lib/site-config";
 import { CurrentYear } from "@/components/layout/CurrentYear";
 
+function InstagramIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-[18px]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}
+
+function FacebookIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-[18px]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+    </svg>
+  );
+}
+
+function XLogoIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-[18px]"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 4l16 16M20 4L4 20" />
+    </svg>
+  );
+}
+
 export function FooterV2() {
   const showLegalEntity =
     siteConfig.legal.entityName &&
     !siteConfig.legal.entityName.startsWith("PLACEHOLDER") &&
     siteConfig.legal.gstin &&
     !siteConfig.legal.gstin.startsWith("PLACEHOLDER");
+
+  const socialItems = [
+    {
+      key: "instagram",
+      url: siteConfig.social.instagram?.url,
+      label: "Cocomishri on Instagram",
+      icon: <InstagramIcon />,
+    },
+    {
+      key: "facebook",
+      url: siteConfig.social.facebook?.url,
+      label: "Cocomishri on Facebook",
+      icon: <FacebookIcon />,
+    },
+    {
+      key: "x",
+      url: siteConfig.social.x?.url,
+      label: "Cocomishri on X (Twitter)",
+      icon: <XLogoIcon />,
+    },
+  ].filter(
+    (item): item is { key: string; url: string; label: string; icon: React.ReactElement } =>
+      Boolean(item.url) && !item.url!.startsWith("PLACEHOLDER")
+  );
 
   return (
     <footer
@@ -23,27 +100,24 @@ export function FooterV2() {
     >
       <div className="max-w-7xl mx-auto bg-cream-50 rounded-card border border-sand-300 px-6 py-10 lg:px-12 lg:py-14">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-sand-300">
-          {/* Left column: wordmark, tagline, email */}
-          <div className="md:col-span-4 space-y-4">
+          {/* Left column: full logo + email below */}
+          <div className="md:col-span-4 flex flex-col items-start gap-3">
             <Link
-              href="/v2"
+              href="/"
               className="inline-flex items-center min-h-[44px] focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
             >
               <Image
-                src={asset("/brand/wordmark.svg")}
-                alt="Cocomishri"
-                width={573}
-                height={137}
-                className="h-9 w-auto object-contain"
+                src={asset("/brand/full-logo.svg")}
+                alt="Cocomishri — Where little dreams wear love"
+                width={400}
+                height={150}
+                className="h-[120px] md:h-[150px] w-auto object-contain"
                 loading="lazy"
               />
             </Link>
-            <p className="font-heading text-lg font-medium text-cocoa-900">
-              {siteConfig.logoTagline}
-            </p>
             <a
               href={`mailto:${siteConfig.email}`}
-              className="inline-flex items-center min-h-[44px] text-sm font-medium text-cocoa-700 hover:text-blush-700 hover:underline"
+              className="inline-flex items-center min-h-[44px] font-body text-[14px] font-medium text-cocoa-700 hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
             >
               {siteConfig.email}
             </a>
@@ -70,24 +144,22 @@ export function FooterV2() {
             ))}
           </div>
 
-          {/* Right column: Instagram + mascot (80px) */}
-          <div className="md:col-span-2 flex flex-row md:flex-col items-center md:items-end justify-between md:justify-start gap-4">
-            <a
-              href={siteConfig.instagram.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center min-h-[44px] text-sm font-semibold text-blush-700 hover:underline"
-            >
-              {siteConfig.instagram.handle}
-            </a>
-            <Image
-              src={asset("/brand/mascot.svg")}
-              alt="Cocomishri mascot"
-              width={292}
-              height={231}
-              className="w-20 h-20 object-contain"
-              loading="lazy"
-            />
+          {/* Right column: social icons */}
+          <div className="md:col-span-2 flex flex-row md:justify-end items-start gap-2">
+            {socialItems.map((item) => (
+              <a
+                key={item.key}
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={item.label}
+                className="group size-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blush-700 focus-visible:ring-offset-2"
+              >
+                <span className="size-10 rounded-pill bg-cream-50 border border-sand-300 text-cocoa-700 inline-flex items-center justify-center transition-colors group-hover:bg-blush-100 group-hover:text-blush-700 group-focus-visible:bg-blush-100 group-focus-visible:text-blush-700">
+                  {item.icon}
+                </span>
+              </a>
+            ))}
           </div>
         </div>
 

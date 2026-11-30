@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { TopBar } from "@/components/header/TopBar";
 import { SiteHeader } from "@/components/header/SiteHeader";
+import { PreFooter } from "@/components/layout/PreFooter";
 import { FooterV2 } from "@/components/v2/FooterV2";
 import { WhatsAppButton } from "./WhatsAppButton";
 import {
@@ -45,6 +46,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       >
         {children}
       </main>
+      <PreFooter />
       <FooterV2 />
       <WhatsAppButton />
       {CustomizerPanel ? <CustomizerPanel /> : null}
