@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Pause, Play } from "lucide-react";
 import { asset } from "@/lib/asset";
 import imageLoader from "@/lib/image-loader";
 import { images } from "@/lib/images";
@@ -66,24 +67,21 @@ export function WorldOfCocomishri() {
   const [revealedHighlights, setRevealedHighlights] = React.useState(0);
   const [closingRevealed, setClosingRevealed] = React.useState(true);
 
+  const [userPaused, setUserPaused] = React.useState(false);
+  const userPausedRef = React.useRef(userPaused);
+  userPausedRef.current = userPaused;
+
   const timerRef = React.useRef<number | null>(null);
-  const hoverResumeTimerRef = React.useRef<number | null>(null);
   const raf1Ref = React.useRef<number | null>(null);
   const raf2Ref = React.useRef<number | null>(null);
   const isPausedRef = React.useRef(false);
-  const isHoveredRef = React.useRef(false);
   const isVisibleForLoopRef = React.useRef(false);
-  const stoppedPermanentlyRef = React.useRef(false);
   const stepIndexRef = React.useRef(0);
 
   const clearTimers = React.useCallback(() => {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
-    }
-    if (hoverResumeTimerRef.current !== null) {
-      window.clearTimeout(hoverResumeTimerRef.current);
-      hoverResumeTimerRef.current = null;
     }
     if (raf1Ref.current !== null) {
       window.cancelAnimationFrame(raf1Ref.current);
@@ -193,7 +191,7 @@ export function WorldOfCocomishri() {
   const startCycleRef = React.useRef<(nextCycle: number) => void>(() => {});
 
   const scheduleNextStep = React.useCallback(() => {
-    if (isPausedRef.current || stoppedPermanentlyRef.current) return;
+    if (isPausedRef.current || userPausedRef.current) return;
     const queue = stepsRef.current;
     const idx = stepIndexRef.current;
     if (idx >= queue.length) {
@@ -203,7 +201,7 @@ export function WorldOfCocomishri() {
     const step = queue[idx];
     timerRef.current = window.setTimeout(() => {
       timerRef.current = null;
-      if (isPausedRef.current || stoppedPermanentlyRef.current) return;
+      if (isPausedRef.current || userPausedRef.current) return;
 
       if (step.type === "word") {
         setRevealedWords(step.count);
@@ -285,31 +283,24 @@ export function WorldOfCocomishri() {
     setPhase("done");
   }, [clearTimers, totalBodyWords, totalHighlights]);
 
-  const stopLoopPermanently = React.useCallback(() => {
-    stoppedPermanentlyRef.current = true;
-    hasPlayedRef.current = true;
-    showFinishedState();
-  }, [showFinishedState]);
-
-  // Play once when >= 35% visible; pause when < 20%; resume when >= 35%
+  // Play continuously while in view; pause when < 20%; reset when fully off screen
   React.useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
 
-    if (!cfg.animationOn || reducedMotion) {
+    if (!cfg.animationOn || reducedMotion || userPaused) {
       showFinishedState();
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         setIsInView(entry.isIntersecting);
-        if (!cfg.animationOn || reducedMotion) return;
+        if (!cfg.animationOn || reducedMotion || userPausedRef.current) return;
 
         const ratio = entry.intersectionRatio;
         isVisibleForLoopRef.current = ratio >= 0.35;
 
         if (ratio >= 0.35) {
-          if (stoppedPermanentlyRef.current || isHoveredRef.current) return;
           if (!hasPlayedRef.current) {
             hasPlayedRef.current = true;
             startCycle(0);
@@ -321,12 +312,10 @@ export function WorldOfCocomishri() {
           clearTimers();
           isPausedRef.current = false;
           hasPlayedRef.current = false;
-          if (!stoppedPermanentlyRef.current) {
-            setRevealedWords(0);
-            setRevealedHighlights(0);
-            setClosingRevealed(false);
-            setPhase("armed");
-          }
+          setRevealedWords(0);
+          setRevealedHighlights(0);
+          setClosingRevealed(false);
+          setPhase("armed");
         } else if (ratio < 0.2) {
           if (phaseRef.current !== "done" && !isPausedRef.current) {
             isPausedRef.current = true;
@@ -345,15 +334,50 @@ export function WorldOfCocomishri() {
     cfg.animationOn,
     clearTimers,
     reducedMotion,
+    userPaused,
     showFinishedState,
     startCycle,
     scheduleNextStep,
   ]);
 
+  // Pause timers when browser tab is hidden; resume when visible again
+  React.useEffect(() => {
+    const handleVisibility = () => {
+      if (
+        !cfg.animationOn ||
+        reducedMotion ||
+        userPausedRef.current
+      ) {
+        return;
+      }
+      if (document.visibilityState === "hidden") {
+        if (phaseRef.current !== "done" && !isPausedRef.current) {
+          isPausedRef.current = true;
+          if (timerRef.current !== null) {
+            window.clearTimeout(timerRef.current);
+            timerRef.current = null;
+          }
+        }
+      } else if (document.visibilityState === "visible") {
+        if (
+          isVisibleForLoopRef.current &&
+          phaseRef.current !== "done" &&
+          isPausedRef.current
+        ) {
+          isPausedRef.current = false;
+          scheduleNextStep();
+        }
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () =>
+      document.removeEventListener("visibilitychange", handleVisibility);
+  }, [cfg.animationOn, reducedMotion, scheduleNextStep]);
+
   // Customizer Replay button listener
   React.useEffect(() => {
     const handleReplay = () => {
-      stoppedPermanentlyRef.current = false;
+      setUserPaused(false);
       hasPlayedRef.current = true;
       startCycle(0);
     };
@@ -361,45 +385,15 @@ export function WorldOfCocomishri() {
     return () => window.removeEventListener("cm-world-replay", handleReplay);
   }, [startCycle]);
 
-  const handleMouseEnter = () => {
-    isHoveredRef.current = true;
-    if (hoverResumeTimerRef.current !== null) {
-      window.clearTimeout(hoverResumeTimerRef.current);
-      hoverResumeTimerRef.current = null;
-    }
-    if (!stoppedPermanentlyRef.current && phaseRef.current !== "done") {
+  const handleTogglePause = () => {
+    if (userPaused) {
+      setUserPaused(false);
+      hasPlayedRef.current = true;
+      startCycle(0);
+    } else {
+      setUserPaused(true);
       showFinishedState();
     }
-  };
-
-  const handleMouseLeave = () => {
-    isHoveredRef.current = false;
-    if (
-      stoppedPermanentlyRef.current ||
-      !cfg.loopOn ||
-      !cfg.animationOn ||
-      reducedMotion
-    ) {
-      return;
-    }
-    hoverResumeTimerRef.current = window.setTimeout(() => {
-      hoverResumeTimerRef.current = null;
-      if (
-        !isHoveredRef.current &&
-        !stoppedPermanentlyRef.current &&
-        isVisibleForLoopRef.current
-      ) {
-        setRevealedWords(0);
-        setRevealedHighlights(0);
-        if (cfg.loopScope === "whole") {
-          setClosingRevealed(false);
-        }
-        setPhase("resetting");
-        stepIndexRef.current = Math.max(0, stepsRef.current.length - 1);
-        isPausedRef.current = false;
-        scheduleNextStep();
-      }
-    }, 2000);
   };
 
   const isArmed = phase === "armed";
@@ -495,11 +489,6 @@ export function WorldOfCocomishri() {
     <section
       ref={sectionRef}
       aria-labelledby="world-heading"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      onClick={stopLoopPermanently}
-      onFocus={stopLoopPermanently}
-      onKeyDown={stopLoopPermanently}
       style={
         {
           backgroundColor: baseBgHex,
@@ -910,6 +899,25 @@ export function WorldOfCocomishri() {
           </div>
         )}
       </div>
+
+      {/* Accessible Pause / Play toggle for continuous loop */}
+      {cfg.animationOn && cfg.loopOn && !reducedMotion && (
+        <button
+          type="button"
+          onClick={handleTogglePause}
+          aria-label={userPaused ? "Play animation" : "Pause animation"}
+          aria-pressed={userPaused}
+          className="absolute bottom-3 right-3 md:bottom-4 md:right-4 z-20 size-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-900"
+        >
+          <span className="size-8 rounded-full bg-cream-50/80 text-cocoa-700 flex items-center justify-center shadow-sm hover:bg-cream-50 transition-colors">
+            {userPaused ? (
+              <Play size={14} strokeWidth={1.75} />
+            ) : (
+              <Pause size={14} strokeWidth={1.75} />
+            )}
+          </span>
+        </button>
+      )}
 
       <style>{`
         @keyframes cm-world-float {
