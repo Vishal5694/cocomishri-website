@@ -238,7 +238,7 @@ export function Occasions() {
           onScroll={isCarouselPhone ? handleTrackScroll : undefined}
           className={cn(
             isCarouselPhone
-              ? "cm-occasions-track flex gap-[16px] px-[24px] overflow-x-auto snap-x snap-mandatory overscroll-x-contain md:grid md:grid-cols-4 md:gap-[12px] lg:gap-[20px] md:px-0 md:overflow-visible"
+              ? "cm-occasions-track flex gap-[24px] px-[24px] scroll-px-[24px] overflow-x-auto snap-x snap-mandatory overscroll-x-contain md:grid md:grid-cols-4 md:gap-[12px] lg:gap-[20px] md:px-0 md:scroll-px-0 md:overflow-visible"
               : "grid grid-cols-2 gap-4 px-[24px] md:grid-cols-4 md:gap-[12px] lg:gap-[20px] md:px-0"
           )}
         >
