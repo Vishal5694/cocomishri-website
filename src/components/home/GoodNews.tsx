@@ -4,15 +4,10 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { asset } from "@/lib/asset";
-import { useSectionConfig } from "@/lib/customizer/CustomizerContext";
-import {
-  DEFAULT_GOOD_NEWS_CONFIG,
-  type GoodNewsConfig,
-} from "@/lib/good-news-config";
+import { GOOD_NEWS_CONFIG } from "@/lib/good-news-config";
 
 export function GoodNews() {
-  const customCfg = useSectionConfig<GoodNewsConfig>("good-news");
-  const cfg = customCfg ?? DEFAULT_GOOD_NEWS_CONFIG;
+  const cfg = GOOD_NEWS_CONFIG;
 
   const sectionRef = React.useRef<HTMLElement>(null);
   const hasPlayedRef = React.useRef(false);

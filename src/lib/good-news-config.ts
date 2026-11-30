@@ -7,14 +7,17 @@ export interface GoodNewsConfig {
   animationOn: boolean;
 }
 
-export const DEFAULT_GOOD_NEWS_CONFIG: GoodNewsConfig = {
+// LOCKED by owner on 2026-12-01. Do not change without written approval.
+export const GOOD_NEWS_CONFIG: GoodNewsConfig = Object.freeze({
   focusX: 50,
   focusY: 40,
   fadeStartPct: 30,
   titleSizeDesktop: 42,
   stripHeightDesktop: 400,
   animationOn: true,
-};
+});
+
+export const DEFAULT_GOOD_NEWS_CONFIG = GOOD_NEWS_CONFIG;
 
 function clampInt(
   val: unknown,

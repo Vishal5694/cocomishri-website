@@ -3,7 +3,6 @@
 import * as React from "react";
 import Link from "next/link";
 import imageLoader from "@/lib/image-loader";
-import { useSectionConfig } from "@/lib/customizer/CustomizerContext";
 import { images, type ImageEntry, type ImageKey } from "@/lib/images";
 import { cn } from "@/lib/utils";
 
@@ -90,13 +89,11 @@ function resolveEntrySrc(entry: ImageEntry | undefined): string | null {
 
 export function PhotoPair({
   defaultConfig,
-  useCustomizerConfig = false,
 }: {
   defaultConfig: PhotoPairConfig;
   useCustomizerConfig?: boolean;
 }) {
-  const customCfg = useSectionConfig<PhotoPairConfig>(defaultConfig.id);
-  const cfg = (useCustomizerConfig ? customCfg : null) ?? defaultConfig;
+  const cfg = defaultConfig;
 
   const sectionRef = React.useRef<HTMLElement>(null);
   const hasPlayedRef = React.useRef(false);

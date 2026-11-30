@@ -32,7 +32,8 @@ export interface GiftShopConfig {
   wrappingOn: boolean;
 }
 
-export const DEFAULT_GIFT_SHOP_CONFIG: GiftShopConfig = {
+// LOCKED by owner on 2026-12-01. Do not change without written approval.
+export const GIFT_SHOP_CONFIG: GiftShopConfig = Object.freeze({
   label: "The gift shop",
   title: "A soft first gift",
   line: "For naming ceremonies, baby showers and first birthdays. Soft, comfortable and made under our own watch.",
@@ -54,7 +55,9 @@ export const DEFAULT_GIFT_SHOP_CONFIG: GiftShopConfig = {
   coverColor: "caramel-100",
   unwrapSpeed: "normal",
   wrappingOn: true,
-};
+});
+
+export const DEFAULT_GIFT_SHOP_CONFIG = GIFT_SHOP_CONFIG;
 
 function clampInt(
   val: unknown,

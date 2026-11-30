@@ -22,10 +22,6 @@ import { PhonePreview } from "./PhonePreview";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/site-config";
 import { HEADER_CONFIG } from "@/lib/header-config";
-import {
-  OCCASIONS_BG_CONTRAST,
-  type OccasionsBg,
-} from "@/lib/occasions-config";
 
 function buildSummary(
   sectionId: SectionId,
@@ -178,17 +174,6 @@ export function CustomizerPanel() {
               </option>
             ))}
           </select>
-          {section.id === "occasions" && opt.key === "background" && (() => {
-            const bgVal = String(currentConfig[opt.key] ?? "sage-700") as OccasionsBg;
-            const info = OCCASIONS_BG_CONTRAST[bgVal] ?? OCCASIONS_BG_CONTRAST["sage-700"];
-            return (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-pill bg-sage-700/15 text-sage-700 text-[11px] font-semibold">
-                <span>Cream-50 contrast: {info.ratio}</span>
-                <span>·</span>
-                <span>{info.grade} ≥ 4.5:1</span>
-              </div>
-            );
-          })()}
         </div>
       );
     }
@@ -379,39 +364,6 @@ export function CustomizerPanel() {
                   {isGroupOpen && (
                     <div className="pb-4 pt-2 space-y-4">
                       {groupOptions.map((opt) => renderOption(opt))}
-
-                      {section.id === "baby-toddler" &&
-                        group === "Animation" && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              window.dispatchEvent(
-                                new CustomEvent("cm-dept-replay", {
-                                  detail: { id: section.id },
-                                })
-                              )
-                            }
-                            className="w-full min-h-[44px] px-4 rounded-pill border border-cocoa-900 text-cocoa-900 text-[13px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-sand-100 transition-colors"
-                          >
-                            <Play size={14} strokeWidth={1.75} />
-                            <span>Replay animation</span>
-                          </button>
-                        )}
-                      {section.id === "gift-shop" &&
-                        group === "Animation" && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              window.dispatchEvent(
-                                new CustomEvent("cm-gift-replay")
-                              )
-                            }
-                            className="w-full min-h-[44px] px-4 rounded-pill border border-cocoa-900 text-cocoa-900 text-[13px] font-semibold inline-flex items-center justify-center gap-2 hover:bg-sand-100 transition-colors"
-                          >
-                            <Play size={14} strokeWidth={1.75} />
-                            <span>Replay unwrap</span>
-                          </button>
-                        )}
                     </div>
                   )}
                 </div>

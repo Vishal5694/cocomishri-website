@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { asset } from "@/lib/asset";
 import imageLoader from "@/lib/image-loader";
-import { useSectionConfig } from "@/lib/customizer/CustomizerContext";
 import { images, type ImageEntry } from "@/lib/images";
 import {
   DEPT_BG_TOKENS,
@@ -22,13 +21,11 @@ function resolveEntrySrc(entry: ImageEntry | undefined): string | null {
 
 export function DepartmentSection({
   defaultConfig,
-  useCustomizerConfig = false,
 }: {
   defaultConfig: DepartmentSectionConfig;
   useCustomizerConfig?: boolean;
 }) {
-  const customCfg = useSectionConfig<DepartmentSectionConfig>(defaultConfig.id);
-  const cfg = (useCustomizerConfig ? customCfg : null) ?? defaultConfig;
+  const cfg = defaultConfig;
 
   const sectionRef = React.useRef<HTMLElement>(null);
   const videoRef = React.useRef<HTMLVideoElement>(null);

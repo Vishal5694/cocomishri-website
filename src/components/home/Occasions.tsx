@@ -3,12 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import imageLoader from "@/lib/image-loader";
-import { useSectionConfig } from "@/lib/customizer/CustomizerContext";
 import { images, type ImageEntry, type ImageKey } from "@/lib/images";
 import {
-  DEFAULT_OCCASIONS_CONFIG,
+  OCCASIONS_CONFIG,
   type OccasionsBg,
-  type OccasionsConfig,
   type OccasionsCornerStyle,
 } from "@/lib/occasions-config";
 import { cn } from "@/lib/utils";
@@ -43,8 +41,7 @@ interface TileData {
 }
 
 export function Occasions() {
-  const customCfg = useSectionConfig<OccasionsConfig>("occasions");
-  const cfg = customCfg ?? DEFAULT_OCCASIONS_CONFIG;
+  const cfg = OCCASIONS_CONFIG;
 
   const sectionRef = React.useRef<HTMLElement>(null);
   const trackRef = React.useRef<HTMLDivElement>(null);

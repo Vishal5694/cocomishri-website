@@ -41,7 +41,8 @@ export interface OccasionsConfig {
   tile4FocusY: number;
 }
 
-export const DEFAULT_OCCASIONS_CONFIG: OccasionsConfig = {
+// LOCKED by owner on 2026-12-01. Do not change without written approval.
+export const OCCASIONS_CONFIG: OccasionsConfig = Object.freeze({
   title: "What's the little occasion?",
   background: "sage-700",
   titleSizeDesktop: 40,
@@ -70,7 +71,9 @@ export const DEFAULT_OCCASIONS_CONFIG: OccasionsConfig = {
   tile4ImageKey: "occasion-everyday-comfort",
   tile4FocusX: 50,
   tile4FocusY: 40,
-};
+});
+
+export const DEFAULT_OCCASIONS_CONFIG = OCCASIONS_CONFIG;
 
 export const OCCASIONS_BG_CONTRAST: Record<
   OccasionsBg,

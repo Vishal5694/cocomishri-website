@@ -10,5 +10,22 @@
   "src/lib/baby-toddler-config.ts": "9af85d8fe551845cf4db1016528f438658550ae1bacc13f7c4f171bf4e8cc689",
   "src/lib/girls-boys-config.ts": "860c5d9394bdfdd62becdbdb85e28767602cbd13edd20b9ed39b1ebdfe4944c2",
   "src/lib/story-video-config.ts": "7e1332d01e4052462b254d7b2b5cc8df325c846b8f5c4d55d52b3fa275b75dab",
-  "src/components/home/StoryVideo.tsx": "cb7c02fb7ebd920ed3649b11e69b3c708c54f6240255d1d2999754c831fde9c1"
+  "src/components/home/StoryVideo.tsx": "cb7c02fb7ebd920ed3649b11e69b3c708c54f6240255d1d2999754c831fde9c1",
+  "src/lib/world-config.ts": "273a9670b3668cf106266870c65331bcc5a7b6e948d092bb50093442764d0796",
+  "src/lib/clothesline-config.ts": "d9e77ba0a5c68106375a565089f674edf651c2b564d0e6066db0070d1ca84f8f",
+  "src/lib/occasions-config.ts": "457540d8ca91365c5347ab0dd491293c9986700a100269f32d0c5bed17ef491b",
+  "src/lib/good-news-config.ts": "8854f40a33ab5b5e2a2fb67264347b14e0c65e3f04bf63038648be59b46d6d73",
+  "src/lib/gifting-config.ts": "929d8f2b08edb7b323798fbfe184ae81015f5250cf1b4769f646a2e997dab18f",
+  "src/components/home/WorldOfCocomishri.tsx": "af9793d5fb254f88c178194cb303b59d09810c6c6635517ae2feca7f7b3d26bf",
+  "src/components/home/DepartmentSection.tsx": "de455e9b0b53f683c112d0b9a1912d23971991b416e243a9b6e6ad96b8efafab",
+  "src/components/home/PhotoPair.tsx": "9e75a07e02a2438bf702d955ff1a23bc43c8ab1decc93d0c8598459fbe01459e",
+  "src/components/home/Clothesline.tsx": "bc6a6337861d0877b2b24ff5f4308c54a39b1c4c0af1a0e1328794624e8916db",
+  "src/components/home/Occasions.tsx": "579fd354ab0761aa069e315bbd13f40cf3712fd26d998415482daa3834b44ca6",
+  "src/components/home/GoodNews.tsx": "479b7404c5b759d6965b48b1fda4a8e4b8e00e42693017df9cd07228338a6042",
+  "src/components/home/GiftUnwrap.tsx": "cb5bdc7f67a68ede0c975ba66e0961ff4ad6a4b8ee0448b6530f57582ba86778",
+  "public/videos/story.mp4": "9a25b9baf0c5a52c57105739eecfa54fce41e6d9a9487f9f07c2480a77a903c6",
+  "public/images/home/story-poster.jpg": "43367881aac59d27189b18c83a6cee8a87797d56f7f3fe6fdfc4445b8d0644f4",
+  "public/images/home/good-news.webp": "e33b2959ce94de532cf6f6da4314b7992831b97a83eab01293ab73e6ead5e343",
+  "public/brand/wordmark.svg": "4640c05d3129927fd79cdf12428d0e776fc583a35fc9b4370fe2747011551072",
+  "public/brand/mascot.svg": "a80cb2c23098f652cfec4c36a17cd9b9f1fc17c165c15f79d328f3e196caade0"
 }

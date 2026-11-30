@@ -54,7 +54,8 @@ export interface ClotheslineConfig {
   item4Outline: ClotheslineOutline;
 }
 
-export const DEFAULT_CLOTHESLINE_CONFIG: ClotheslineConfig = {
+// LOCKED by owner on 2026-12-01. Do not change without written approval.
+export const CLOTHESLINE_CONFIG: ClotheslineConfig = Object.freeze({
   background: "sage-100",
   sectionPaddingPx: 80,
   lineText: "Hung out with love, ready for little adventures.",
@@ -79,7 +80,9 @@ export const DEFAULT_CLOTHESLINE_CONFIG: ClotheslineConfig = {
   item4Shape: "shirt",
   item4Fill: "sage-100",
   item4Outline: "sage-700",
-};
+});
+
+export const DEFAULT_CLOTHESLINE_CONFIG = CLOTHESLINE_CONFIG;
 
 function clampInt(
   val: unknown,

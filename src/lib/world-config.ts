@@ -44,19 +44,19 @@ export interface WorldConfig {
   mascotBreathing: boolean;
 }
 
-// LOCKED by owner, updated 2026-11-29. Do not change without written approval.
+// LOCKED by owner on 2026-12-01. Do not change without written approval.
 export const WORLD_CONFIG: WorldConfig = Object.freeze({
   title: "THE WORLD OF",
   subtitle: "Little Ones. Thoughtfully Dressed.",
   paragraph:
     "At Cocomishri, we believe childhood deserves a little extra thought. Inspired by life's little moments, we create comfortable, timeless clothing with carefully chosen fabrics, considered details, and playful designs. After all, childhood isn't about dressing up. It's about feeling free to explore, play, dream, and grow.",
   highlightWords: "explore, play, dream, grow",
-  highlightStyles: [
-    { text: "#94521F", marker: "rgba(209,143,90,.45)" },
-    { text: "#9A4F45", marker: "rgba(212,145,127,.50)" },
-    { text: "#56633A", marker: "rgba(152,168,101,.45)" },
-    { text: "#6B4A35", marker: "rgba(210,120,33,.35)" },
-  ],
+  highlightStyles: Object.freeze([
+    Object.freeze({ text: "#94521F", marker: "rgba(209,143,90,.45)" }),
+    Object.freeze({ text: "#9A4F45", marker: "rgba(212,145,127,.50)" }),
+    Object.freeze({ text: "#56633A", marker: "rgba(152,168,101,.45)" }),
+    Object.freeze({ text: "#6B4A35", marker: "rgba(210,120,33,.35)" }),
+  ]),
   closing: "Made with care. Created for little adventures.",
   eyebrowSizeDesktop: 30,
   eyebrowSizeMobile: 18,

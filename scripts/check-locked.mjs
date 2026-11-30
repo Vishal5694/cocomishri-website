@@ -15,7 +15,7 @@ for (const [file, expectedHash] of Object.entries(locked)) {
   const fullPath = path.resolve(process.cwd(), file);
   if (!fs.existsSync(fullPath)) {
     console.error(
-      `LOCKED: ${file} changed. Header/Hero is locked. Ask the owner, then run npm run lock:approve.`
+      `LOCKED: ${file} changed. This section is locked. Ask the owner, then run npm run lock:approve.`
     );
     failed = true;
     continue;
@@ -26,9 +26,42 @@ for (const [file, expectedHash] of Object.entries(locked)) {
     .digest("hex");
   if (actualHash !== expectedHash) {
     console.error(
-      `LOCKED: ${file} changed. Header/Hero is locked. Ask the owner, then run npm run lock:approve.`
+      `LOCKED: ${file} changed. This section is locked. Ask the owner, then run npm run lock:approve.`
     );
     failed = true;
+  }
+}
+
+const pagePath = path.resolve(process.cwd(), "src/app/page.tsx");
+if (!fs.existsSync(pagePath)) {
+  console.error(
+    "LOCKED: home section order changed. Ask the owner, then run npm run lock:approve."
+  );
+  failed = true;
+} else {
+  const pageSrc = fs.readFileSync(pagePath, "utf8");
+  const expectedOrder = [
+    "<HeroSliderV2",
+    "<WorldOfCocomishri",
+    "<DepartmentSection",
+    "<PhotoPair",
+    "<StoryVideo",
+    "<Clothesline",
+    "<Occasions",
+    "<GoodNews",
+    "<GiftUnwrap",
+  ];
+  let prevIdx = -1;
+  for (const tag of expectedOrder) {
+    const idx = pageSrc.indexOf(tag);
+    if (idx === -1 || idx < prevIdx) {
+      console.error(
+        "LOCKED: home section order changed. Ask the owner, then run npm run lock:approve."
+      );
+      failed = true;
+      break;
+    }
+    prevIdx = idx;
   }
 }
 

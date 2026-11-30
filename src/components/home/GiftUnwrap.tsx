@@ -3,13 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import imageLoader from "@/lib/image-loader";
-import { useSectionConfig } from "@/lib/customizer/CustomizerContext";
 import { images, type ImageEntry } from "@/lib/images";
 import {
-  DEFAULT_GIFT_SHOP_CONFIG,
+  GIFT_SHOP_CONFIG,
   type GiftCoverColor,
   type GiftRibbonColor,
-  type GiftShopConfig,
   type GiftUnwrapSpeed,
 } from "@/lib/gifting-config";
 import { cn } from "@/lib/utils";
@@ -60,8 +58,7 @@ const SPEED_MULT: Record<GiftUnwrapSpeed, number> = {
 };
 
 export function GiftUnwrap() {
-  const customCfg = useSectionConfig<GiftShopConfig>("gift-shop");
-  const cfg = customCfg ?? DEFAULT_GIFT_SHOP_CONFIG;
+  const cfg = GIFT_SHOP_CONFIG;
 
   const sectionRef = React.useRef<HTMLElement>(null);
   const hasPlayedRef = React.useRef(false);

@@ -1,11 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { useSectionConfig } from "@/lib/customizer/CustomizerContext";
 import {
-  DEFAULT_CLOTHESLINE_CONFIG,
+  CLOTHESLINE_CONFIG,
   type ClotheslineBg,
-  type ClotheslineConfig,
   type ClotheslineFill,
   type ClotheslineOutline,
   type ClotheslineShape,
@@ -167,8 +165,7 @@ function OutfitSvg({
 }
 
 export function Clothesline() {
-  const customCfg = useSectionConfig<ClotheslineConfig>("clothesline");
-  const cfg = customCfg ?? DEFAULT_CLOTHESLINE_CONFIG;
+  const cfg = CLOTHESLINE_CONFIG;
 
   const sectionRef = React.useRef<HTMLElement>(null);
   const hasPlayedRef = React.useRef(false);
