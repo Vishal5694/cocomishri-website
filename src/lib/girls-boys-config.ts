@@ -1,6 +1,6 @@
 import type { PhotoPairConfig } from "@/components/home/PhotoPair";
 
-// LOCKED by owner on 2026-11-29. Do not change without written approval.
+// LOCKED by owner, updated 2026-11-30. Do not change without written approval.
 export const GIRLS_BOYS_CONFIG = Object.freeze({
   id: "girls-boys",
   srTitle: "Shop girls and boys",
@@ -30,7 +30,12 @@ export const GIRLS_BOYS_CONFIG = Object.freeze({
   tile2FocusY: 55,
   gradientStrength: 90,
   cornerRadius: 24,
+  cornerStyle: "arch",
   phoneLayout: "side-by-side",
   gap: 40,
+  stampOn: true,
+  stampText: "LITTLE ONES ✦ THOUGHTFULLY DRESSED ✦",
+  bigWordsOn: true,
+  bigWordsOpacity: 0.12,
   animationOn: true,
 }) as PhotoPairConfig;

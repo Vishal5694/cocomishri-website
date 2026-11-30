@@ -44,8 +44,13 @@ export interface PhotoPairConfig {
   tile2FocusY: number;
   gradientStrength: number;
   cornerRadius: number;
+  cornerStyle?: "arch" | "rounded";
   phoneLayout: PhotoPairPhoneLayout;
   gap: number;
+  stampOn?: boolean;
+  stampText?: string;
+  bigWordsOn?: boolean;
+  bigWordsOpacity?: number;
   animationOn: boolean;
 }
 
@@ -91,6 +96,7 @@ export function PhotoPair({
   const [phase, setPhase] = React.useState<"done" | "armed" | "playing">(
     "done"
   );
+  const [isInView, setIsInView] = React.useState(false);
   const [reducedMotion, setReducedMotion] = React.useState(false);
 
   React.useEffect(() => {
@@ -135,18 +141,19 @@ export function PhotoPair({
     if (!el) return;
     if (!cfg.animationOn || reducedMotion) {
       setPhase("done");
-      return;
     }
     const observer = new IntersectionObserver(
       ([entry]) => {
+        setIsInView(entry.isIntersecting);
         if (
+          cfg.animationOn &&
+          !reducedMotion &&
           entry.isIntersecting &&
           entry.intersectionRatio >= 0.25 &&
           !hasPlayedRef.current
         ) {
           hasPlayedRef.current = true;
           triggerPlay();
-          observer.disconnect();
         }
       },
       { threshold: [0, 0.25] }
@@ -191,6 +198,14 @@ export function PhotoPair({
   ];
 
   const isSideBySidePhone = cfg.phoneLayout === "side-by-side";
+  const isArch = cfg.cornerStyle === "arch";
+  const bigWordsOpacity = Math.max(
+    0.06,
+    Math.min(0.2, cfg.bigWordsOpacity ?? 0.12)
+  );
+  const stampText = `${(cfg.stampText ?? "").slice(0, 40)} `;
+  const stampCircleId = `${cfg.id}-stamp-circle`;
+  const stampRunning = isInView && !reducedMotion && !isArmed;
 
   return (
     <section
@@ -201,156 +216,267 @@ export function PhotoPair({
           backgroundColor: PHOTO_PAIR_BG_HEX[cfg.background],
           "--pp-gap-d": `${cfg.gap}px`,
           "--pp-gap-m": isSideBySidePhone ? "12px" : "16px",
+          "--pp-bw-op-d": isArmed ? 0 : bigWordsOpacity,
+          "--pp-bw-op-m": isArmed ? 0 : 0.1,
         } as React.CSSProperties
       }
-      className="w-full px-[16px] md:px-6 pt-[32px] pb-[40px] md:pt-[48px] md:pb-[64px]"
+      className="relative w-full overflow-hidden px-[16px] md:px-6 pt-[56px] pb-[64px] md:pt-[96px] md:pb-[104px]"
     >
-      <div className="mx-auto max-w-[1200px]">
+      {/* Big Faint Decorative Words */}
+      {cfg.bigWordsOn && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-[1] pointer-events-none select-none overflow-hidden"
+        >
+          <span
+            className="absolute top-2 left-[-1%] md:top-4 md:left-[2%] font-heading [font-variation-settings:'SOFT'_75] font-medium leading-none text-[64px] md:text-[clamp(80px,13vw,200px)] opacity-[var(--pp-bw-op-m)] md:opacity-[var(--pp-bw-op-d)]"
+            style={{
+              color: PHOTO_PAIR_LABEL_HEX[cfg.background],
+              transition:
+                isPlaying && !reducedMotion ? "opacity 1s ease 0ms" : undefined,
+            }}
+          >
+            {cfg.tile1Label || "Girls"}
+          </span>
+          <span
+            className="absolute bottom-2 right-[-1%] md:bottom-4 md:right-[2%] font-heading [font-variation-settings:'SOFT'_75] font-medium leading-none text-[64px] md:text-[clamp(80px,13vw,200px)] opacity-[var(--pp-bw-op-m)] md:opacity-[var(--pp-bw-op-d)]"
+            style={{
+              color: PHOTO_PAIR_LABEL_HEX[cfg.background],
+              transition:
+                isPlaying && !reducedMotion ? "opacity 1s ease 0ms" : undefined,
+            }}
+          >
+            {cfg.tile2Label || "Boys"}
+          </span>
+        </div>
+      )}
+
+      <div className="relative z-[2] mx-auto max-w-[1100px]">
         <h2 id={headingId} className="sr-only">
           {cfg.srTitle}
         </h2>
 
-        <div
-          className={cn(
-            "grid gap-[var(--pp-gap-m)] md:gap-[var(--pp-gap-d)]",
-            cfg.phoneLayout === "stacked"
-              ? "grid-cols-1 md:grid-cols-2"
-              : "grid-cols-2"
-          )}
-        >
-          {tiles.map((tile) => {
-            const desktopEntry = images[tile.imageKey] as ImageEntry | undefined;
-            const phoneEntry = images[tile.phoneImageKey] as
-              | ImageEntry
-              | undefined;
-            const desktopRaw = resolveEntrySrc(desktopEntry);
-            const phoneRaw = resolveEntrySrc(phoneEntry) ?? desktopRaw;
-            const desktopUrl = desktopRaw
-              ? imageLoader({ src: desktopRaw, width: 900, quality: 60 })
-              : null;
-            const phoneUrl = phoneRaw
-              ? imageLoader({ src: phoneRaw, width: 480, quality: 60 })
-              : null;
+        <div className="relative">
+          <div
+            className={cn(
+              "grid gap-[var(--pp-gap-m)] md:gap-[var(--pp-gap-d)]",
+              cfg.phoneLayout === "stacked"
+                ? "grid-cols-1 md:grid-cols-2"
+                : "grid-cols-2"
+            )}
+          >
+            {tiles.map((tile) => {
+              const desktopEntry = images[tile.imageKey] as
+                | ImageEntry
+                | undefined;
+              const phoneEntry = images[tile.phoneImageKey] as
+                | ImageEntry
+                | undefined;
+              const desktopRaw = resolveEntrySrc(desktopEntry);
+              const phoneRaw = resolveEntrySrc(phoneEntry) ?? desktopRaw;
+              const desktopUrl = desktopRaw
+                ? imageLoader({ src: desktopRaw, width: 900, quality: 60 })
+                : null;
+              const phoneUrl = phoneRaw
+                ? imageLoader({ src: phoneRaw, width: 480, quality: 60 })
+                : null;
 
-            const isOverlay = cfg.textPosition === "over";
-            const stop0 = cfg.gradientStrength / 100;
-            const stop28 = isOverlay
-              ? Math.min(0.88, (cfg.gradientStrength * (70 / 82)) / 100)
-              : 0;
+              const isOverlay = cfg.textPosition === "over";
+              const stop0 = cfg.gradientStrength / 100;
+              const stop28 = isOverlay
+                ? Math.min(0.88, (cfg.gradientStrength * (70 / 82)) / 100)
+                : 0;
 
-            return (
+              return (
+                <div
+                  key={tile.key}
+                  style={{
+                    opacity: isArmed ? 0 : 1,
+                    transform: isArmed ? "translateY(24px)" : "translateY(0)",
+                    transition:
+                      isPlaying && !reducedMotion
+                        ? `opacity 0.9s ease ${tile.delayMs}ms, transform 0.9s ease ${tile.delayMs}ms`
+                        : undefined,
+                  }}
+                >
+                  <Link
+                    href={tile.href}
+                    aria-label={tile.ariaLabel}
+                    className="group relative block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-900 focus-visible:ring-offset-4"
+                  >
+                    <div
+                      className={cn(
+                        "relative w-full overflow-hidden bg-caramel-100",
+                        isArch ? "aspect-[3/4]" : "aspect-[4/5]"
+                      )}
+                      style={{
+                        borderRadius: isArch
+                          ? "999px 999px 24px 24px"
+                          : `${cfg.cornerRadius}px`,
+                      }}
+                    >
+                      {desktopUrl ? (
+                        <picture className="block w-full h-full">
+                          {phoneUrl && (
+                            <source
+                              media="(max-width: 767px)"
+                              srcSet={phoneUrl}
+                            />
+                          )}
+                          <img
+                            src={desktopUrl}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.2,0.7,0.2,1)] md:group-hover:scale-[1.07]"
+                            style={{
+                              objectPosition: `${tile.focusX}% ${tile.focusY}%`,
+                            }}
+                          />
+                        </picture>
+                      ) : null}
+
+                      {/* Bottom Scrim */}
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 pointer-events-none"
+                        style={{
+                          background: isOverlay
+                            ? `linear-gradient(to top, rgba(69, 33, 4, ${stop0.toFixed(2)}) 0%, rgba(69, 33, 4, ${stop28.toFixed(2)}) 28%, rgba(69, 33, 4, 0) 60%)`
+                            : `linear-gradient(to top, rgba(69, 33, 4, ${stop0.toFixed(2)}) 0%, rgba(69, 33, 4, 0) 40%)`,
+                        }}
+                      />
+
+                      {/* Overlay Text Block (Over Photo) */}
+                      {isOverlay ? (
+                        <div className="absolute bottom-0 inset-x-0 px-3 pb-4 md:px-7 md:pb-8 text-center text-cream-50 pointer-events-none">
+                          {tile.label && (
+                            <p className="font-body font-semibold text-[10px] md:text-[12px] uppercase tracking-[0.18em] text-blush-100 mb-1.5 md:mb-[10px]">
+                              {tile.label}
+                            </p>
+                          )}
+                          {tile.title && (
+                            <h3 className="font-heading [font-variation-settings:'SOFT'_75] font-medium text-[18px] md:text-[30px] leading-[1.15] text-cream-50 mb-2 md:mb-[10px]">
+                              {tile.title}
+                            </h3>
+                          )}
+                          {tile.line && (
+                            <p className="hidden md:block font-body font-normal text-[15px] leading-[1.6] text-cream-50 max-w-[22rem] mx-auto mb-[18px]">
+                              {tile.line}
+                            </p>
+                          )}
+                          <span className="inline-block font-body font-semibold text-[12px] md:text-[15px] uppercase tracking-[0.12em] text-cream-50 underline underline-offset-[5px] decoration-1 md:group-hover:decoration-2 transition-all">
+                            {tile.linkText}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="absolute bottom-[20px] md:bottom-[32px] inset-x-0 text-center pointer-events-none">
+                          <span className="inline-block font-body font-semibold text-[12px] md:text-[15px] uppercase tracking-[0.12em] text-cream-50 underline underline-offset-[5px] decoration-1 md:group-hover:decoration-2 transition-all">
+                            {tile.linkText}
+                          </span>
+                        </span>
+                      )}
+                    </div>
+                  </Link>
+
+                  {/* Text Block Below Photo (only when textPosition === "under") */}
+                  {!isOverlay && (tile.label || tile.title || tile.line) && (
+                    <div className="pt-4 md:pt-7 px-1 text-center flex flex-col items-center">
+                      {tile.label && (
+                        <p
+                          className="font-body font-semibold text-[12px] uppercase tracking-[0.18em] mb-[10px]"
+                          style={{ color: PHOTO_PAIR_LABEL_HEX[cfg.background] }}
+                        >
+                          {tile.label}
+                        </p>
+                      )}
+                      {tile.title && (
+                        <h3 className="font-heading [font-variation-settings:'SOFT'_75] font-medium text-cocoa-900 text-[20px] md:text-[30px] leading-[1.15] mb-[10px]">
+                          {tile.title}
+                        </h3>
+                      )}
+                      {tile.line && (
+                        <p className="font-body font-normal text-cocoa-700 text-[13px] md:text-[15px] leading-[1.7] max-w-[24rem] mx-auto">
+                          {tile.line}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Spinning Stamp (centre between the two arches) */}
+          {cfg.stampOn && (
+            <div
+              aria-hidden="true"
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-10 pointer-events-none select-none"
+            >
               <div
-                key={tile.key}
                 style={{
                   opacity: isArmed ? 0 : 1,
-                  transform: isArmed ? "translateY(12px)" : "translateY(0)",
+                  transform: isArmed ? "scale(0.8)" : "scale(1)",
                   transition:
                     isPlaying && !reducedMotion
-                      ? `opacity 0.7s ease ${tile.delayMs}ms, transform 0.7s ease ${tile.delayMs}ms`
+                      ? "opacity 0.6s ease 450ms, transform 0.6s ease 450ms"
                       : undefined,
                 }}
               >
-                <Link
-                  href={tile.href}
-                  aria-label={tile.ariaLabel}
-                  className="group relative block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-900 focus-visible:ring-offset-4"
-                >
-                  <div
-                    className="relative w-full aspect-[4/5] overflow-hidden bg-caramel-100"
-                    style={{ borderRadius: `${cfg.cornerRadius}px` }}
+                <div className="relative size-[72px] md:size-[120px] rounded-full bg-cream-50 shadow-[0_8px_24px_rgba(69,33,4,0.12)] flex items-center justify-center">
+                  <svg
+                    viewBox="0 0 100 100"
+                    className="w-full h-full"
+                    style={{
+                      animation: !reducedMotion
+                        ? "cm-pair-stamp-spin 16s linear infinite"
+                        : undefined,
+                      animationPlayState: stampRunning ? "running" : "paused",
+                    }}
                   >
-                    {desktopUrl ? (
-                      <picture className="block w-full h-full">
-                        {phoneUrl && (
-                          <source
-                            media="(max-width: 767px)"
-                            srcSet={phoneUrl}
-                          />
-                        )}
-                        <img
-                          src={desktopUrl}
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover transition-transform duration-[600ms] ease-out md:group-hover:scale-[1.03]"
-                          style={{
-                            objectPosition: `${tile.focusX}% ${tile.focusY}%`,
-                          }}
-                        />
-                      </picture>
-                    ) : null}
+                    <defs>
+                      <path
+                        id={stampCircleId}
+                        d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0"
+                      />
+                    </defs>
+                    <text
+                      fill="#452104"
+                      fontSize="8.2"
+                      fontWeight="600"
+                      letterSpacing="2"
+                      className="font-body uppercase"
+                    >
+                      <textPath href={`#${stampCircleId}`} startOffset="0%">
+                        {stampText}
+                      </textPath>
+                    </text>
+                  </svg>
 
-                    {/* Bottom Scrim */}
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 pointer-events-none"
-                      style={{
-                        background: isOverlay
-                          ? `linear-gradient(to top, rgba(69, 33, 4, ${stop0.toFixed(2)}) 0%, rgba(69, 33, 4, ${stop28.toFixed(2)}) 28%, rgba(69, 33, 4, 0) 60%)`
-                          : `linear-gradient(to top, rgba(69, 33, 4, ${stop0.toFixed(2)}) 0%, rgba(69, 33, 4, 0) 40%)`,
-                      }}
+                  {/* Centre 4-point sparkle */}
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className="absolute size-[14px] md:size-[22px]"
+                  >
+                    <path
+                      d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2Z"
+                      fill="#D27821"
                     />
-
-                    {/* Overlay Text Block (Over Photo) */}
-                    {isOverlay ? (
-                      <div className="absolute bottom-0 inset-x-0 px-3 pb-4 md:px-7 md:pb-8 text-center text-cream-50 pointer-events-none">
-                        {tile.label && (
-                          <p className="font-body font-semibold text-[10px] md:text-[12px] uppercase tracking-[0.18em] text-blush-100 mb-1.5 md:mb-[10px]">
-                            {tile.label}
-                          </p>
-                        )}
-                        {tile.title && (
-                          <h3 className="font-heading [font-variation-settings:'SOFT'_75] font-medium text-[18px] md:text-[30px] leading-[1.15] text-cream-50 mb-2 md:mb-[10px]">
-                            {tile.title}
-                          </h3>
-                        )}
-                        {tile.line && (
-                          <p className="hidden md:block font-body font-normal text-[15px] leading-[1.6] text-cream-50 max-w-[22rem] mx-auto mb-[18px]">
-                            {tile.line}
-                          </p>
-                        )}
-                        <span className="inline-block font-body font-semibold text-[12px] md:text-[15px] uppercase tracking-[0.12em] text-cream-50 underline underline-offset-[5px] decoration-1 md:group-hover:decoration-2 transition-all">
-                          {tile.linkText}
-                        </span>
-                      </div>
-                    ) : (
-                      <span className="absolute bottom-[20px] md:bottom-[32px] inset-x-0 text-center pointer-events-none">
-                        <span className="inline-block font-body font-semibold text-[12px] md:text-[15px] uppercase tracking-[0.12em] text-cream-50 underline underline-offset-[5px] decoration-1 md:group-hover:decoration-2 transition-all">
-                          {tile.linkText}
-                        </span>
-                      </span>
-                    )}
-                  </div>
-                </Link>
-
-                {/* Text Block Below Photo (only when textPosition === "under") */}
-                {!isOverlay && (tile.label || tile.title || tile.line) && (
-                  <div className="pt-4 md:pt-7 px-1 text-center flex flex-col items-center">
-                    {tile.label && (
-                      <p
-                        className="font-body font-semibold text-[12px] uppercase tracking-[0.18em] mb-[10px]"
-                        style={{ color: PHOTO_PAIR_LABEL_HEX[cfg.background] }}
-                      >
-                        {tile.label}
-                      </p>
-                    )}
-                    {tile.title && (
-                      <h3 className="font-heading [font-variation-settings:'SOFT'_75] font-medium text-cocoa-900 text-[20px] md:text-[30px] leading-[1.15] mb-[10px]">
-                        {tile.title}
-                      </h3>
-                    )}
-                    {tile.line && (
-                      <p className="font-body font-normal text-cocoa-700 text-[13px] md:text-[15px] leading-[1.7] max-w-[24rem] mx-auto">
-                        {tile.line}
-                      </p>
-                    )}
-                  </div>
-                )}
+                  </svg>
+                </div>
               </div>
-            );
-          })}
+            </div>
+          )}
         </div>
       </div>
+
+      <style>{`
+        @keyframes cm-pair-stamp-spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+      `}</style>
     </section>
   );
 }

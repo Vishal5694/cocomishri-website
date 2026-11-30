@@ -8,5 +8,5 @@
   "src/components/brand/BrandLogo.tsx": "5072ae1f939b21007e55de6636fc7c1775229d03ce6a6da089666c75ad70dddb",
   "src/components/v2/HeroSliderV2.tsx": "cc8f9df3fec2700378986bc0ca5334287ad9fffc4d14f03d93c84c5dc9a6e10a",
   "src/lib/baby-toddler-config.ts": "9af85d8fe551845cf4db1016528f438658550ae1bacc13f7c4f171bf4e8cc689",
-  "src/lib/girls-boys-config.ts": "6079212d964d74e2dd8b7f547c93f7d564c40d39fc3b8d59b1d06d1dedb948dc"
+  "src/lib/girls-boys-config.ts": "2b35865214d2f6841373ec3294f61d8f069387e93794d595ebcb3b2a576997bc"
 }
