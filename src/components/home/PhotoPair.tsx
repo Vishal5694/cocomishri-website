@@ -51,8 +51,18 @@ export interface PhotoPairConfig {
   stampText?: string;
   bigWordsOn?: boolean;
   bigWordsOpacity?: number;
+  bigWordsColorGirls?: string;
+  bigWordsColorBoys?: string;
   animationOn: boolean;
 }
+
+const BIG_WORD_HEX: Record<string, string> = {
+  "blush-700": "#9A4F45",
+  "caramel-700": "#94521F",
+  "sage-700": "#56633A",
+  "cocoa-700": "#6B4A35",
+  "cream-50": "#FCF8F2",
+};
 
 export const PHOTO_PAIR_BG_HEX: Record<PhotoPairBg, string> = {
   "sand-100": "#F4EADD",
@@ -201,8 +211,14 @@ export function PhotoPair({
   const isArch = cfg.cornerStyle === "arch";
   const bigWordsOpacity = Math.max(
     0.06,
-    Math.min(0.2, cfg.bigWordsOpacity ?? 0.12)
+    Math.min(1, cfg.bigWordsOpacity ?? 0.35)
   );
+  const girlsWordHex =
+    (cfg.bigWordsColorGirls && BIG_WORD_HEX[cfg.bigWordsColorGirls]) ||
+    PHOTO_PAIR_LABEL_HEX[cfg.background];
+  const boysWordHex =
+    (cfg.bigWordsColorBoys && BIG_WORD_HEX[cfg.bigWordsColorBoys]) ||
+    PHOTO_PAIR_LABEL_HEX[cfg.background];
   const stampText = `${(cfg.stampText ?? "").slice(0, 40)} `;
   const stampCircleId = `${cfg.id}-stamp-circle`;
   const stampRunning = isInView && !reducedMotion && !isArmed;
@@ -217,21 +233,21 @@ export function PhotoPair({
           "--pp-gap-d": `${cfg.gap}px`,
           "--pp-gap-m": isSideBySidePhone ? "12px" : "16px",
           "--pp-bw-op-d": isArmed ? 0 : bigWordsOpacity,
-          "--pp-bw-op-m": isArmed ? 0 : 0.1,
+          "--pp-bw-op-m": isArmed ? 0 : 0.3,
         } as React.CSSProperties
       }
       className="relative w-full overflow-hidden px-[16px] md:px-6 pt-[56px] pb-[64px] md:pt-[96px] md:pb-[104px]"
     >
-      {/* Big Faint Decorative Words */}
+      {/* Big Decorative Words */}
       {cfg.bigWordsOn && (
         <div
           aria-hidden="true"
           className="absolute inset-0 z-[1] pointer-events-none select-none overflow-hidden"
         >
           <span
-            className="absolute top-2 left-[-1%] md:top-4 md:left-[2%] font-heading [font-variation-settings:'SOFT'_75] font-medium leading-none text-[64px] md:text-[clamp(80px,13vw,200px)] opacity-[var(--pp-bw-op-m)] md:opacity-[var(--pp-bw-op-d)]"
+            className="absolute top-3 left-3 md:top-5 md:left-[2%] font-heading [font-variation-settings:'SOFT'_75] font-medium leading-none text-[64px] md:text-[clamp(80px,13vw,200px)] opacity-[var(--pp-bw-op-m)] md:opacity-[var(--pp-bw-op-d)]"
             style={{
-              color: PHOTO_PAIR_LABEL_HEX[cfg.background],
+              color: girlsWordHex,
               transition:
                 isPlaying && !reducedMotion ? "opacity 1s ease 0ms" : undefined,
             }}
@@ -239,9 +255,9 @@ export function PhotoPair({
             {cfg.tile1Label || "Girls"}
           </span>
           <span
-            className="absolute bottom-2 right-[-1%] md:bottom-4 md:right-[2%] font-heading [font-variation-settings:'SOFT'_75] font-medium leading-none text-[64px] md:text-[clamp(80px,13vw,200px)] opacity-[var(--pp-bw-op-m)] md:opacity-[var(--pp-bw-op-d)]"
+            className="absolute bottom-[12px] right-3 md:bottom-[24px] md:right-[2%] font-heading [font-variation-settings:'SOFT'_75] font-medium leading-[1.1] pb-[0.06em] text-[64px] md:text-[clamp(80px,13vw,200px)] opacity-[var(--pp-bw-op-m)] md:opacity-[var(--pp-bw-op-d)]"
             style={{
-              color: PHOTO_PAIR_LABEL_HEX[cfg.background],
+              color: boysWordHex,
               transition:
                 isPlaying && !reducedMotion ? "opacity 1s ease 0ms" : undefined,
             }}

@@ -36,6 +36,8 @@ export const GIRLS_BOYS_CONFIG = Object.freeze({
   stampOn: true,
   stampText: "LITTLE ONES ✦ THOUGHTFULLY DRESSED ✦",
   bigWordsOn: true,
-  bigWordsOpacity: 0.12,
+  bigWordsOpacity: 0.35,
+  bigWordsColorGirls: "blush-700",
+  bigWordsColorBoys: "caramel-700",
   animationOn: true,
 }) as PhotoPairConfig;
