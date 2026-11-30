@@ -1,9 +1,79 @@
 import {
+  DEFAULT_STORY_VIDEO_CONFIG,
+  validateStoryVideoConfig,
+  type StoryVideoConfig,
+} from "@/lib/story-video-config";
+import {
   DEFAULT_TRIAL_DEPARTMENTS_CONFIG,
   validateTrialDepartmentsConfig,
   type TrialDepartmentsConfig,
 } from "@/lib/trial-departments-config";
 import type { Section } from "./types";
+
+export const storyVideoSection: Section<StoryVideoConfig> = {
+  id: "story-video",
+  title: "Our story video",
+  defaults: DEFAULT_STORY_VIDEO_CONFIG,
+  validate: validateStoryVideoConfig,
+  options: [
+    // Copy
+    { kind: "text", key: "label", label: "Label", group: "Copy", maxLength: 30 },
+    { kind: "text", key: "title", label: "Title", group: "Copy", maxLength: 60 },
+    { kind: "text", key: "body", label: "Body", group: "Copy", maxLength: 400 },
+    { kind: "text", key: "quote", label: "Quote", group: "Copy", maxLength: 80 },
+    { kind: "text", key: "quoteBy", label: "Quote by", group: "Copy", maxLength: 40 },
+    { kind: "text", key: "linkText", label: "Link text", group: "Copy", maxLength: 30 },
+    {
+      kind: "choice",
+      key: "href",
+      label: "Link",
+      group: "Copy",
+      choices: [
+        { value: "/our-story", label: "Our story" },
+        { value: "/shop", label: "Shop all" },
+        { value: "/collections/baby-toddler", label: "Baby + Toddler" },
+        { value: "/collections/naming-ceremony", label: "Naming ceremony" },
+        { value: "/fabric-care", label: "Fabric & care" },
+        { value: "/gifting", label: "Gifting" },
+      ],
+    },
+
+    // Photo & layout
+    { kind: "text", key: "videoSrc", label: "Video URL (dev preview)", group: "Photo & layout", placeholder: "/videos/story.mp4", maxLength: 240 },
+    {
+      kind: "choice",
+      key: "posterKey",
+      label: "Poster image",
+      group: "Photo & layout",
+      choices: [
+        { value: "story-video-poster", label: "Story poster (default)" },
+        { value: "story-video-poster-phone", label: "Story poster phone" },
+        { value: "story-hero", label: "Story hero" },
+        { value: "story", label: "Our story" },
+        { value: "dept-baby-toddler", label: "Baby + Toddler" },
+        { value: "hero-baby-toddler", label: "Hero Baby + Toddler" },
+        { value: "occasion-naming-ceremony", label: "Naming ceremony" },
+      ],
+    },
+    { kind: "range", key: "blurPx", label: "Background blur", group: "Photo & layout", min: 0, max: 30, step: 2, unit: "px" },
+    { kind: "range", key: "overlayStrength", label: "Overlay strength", group: "Photo & layout", min: 20, max: 70, step: 5, unit: "%" },
+    {
+      kind: "choice",
+      key: "videoSide",
+      label: "Card side",
+      group: "Photo & layout",
+      choices: [
+        { value: "left", label: "Video left" },
+        { value: "right", label: "Video right" },
+      ],
+    },
+    { kind: "range", key: "sectionHeightVh", label: "Section height", group: "Photo & layout", min: 70, max: 100, step: 5, unit: "vh" },
+
+    // Animation
+    { kind: "toggle", key: "kenBurnsOn", label: "Ken Burns zoom", group: "Animation" },
+    { kind: "toggle", key: "animationOn", label: "Reveal animation", group: "Animation" },
+  ],
+};
 
 const BG_CHOICES = [
   { value: "sage-100", label: "Sage (#EEF0DF)" },
@@ -104,5 +174,8 @@ export const trialDepartmentsSection: Section<TrialDepartmentsConfig> = {
   ],
 };
 
-export const customizerSections = [trialDepartmentsSection] as const;
+export const customizerSections = [
+  storyVideoSection,
+  trialDepartmentsSection,
+] as const;
 export type SectionId = (typeof customizerSections)[number]["id"];

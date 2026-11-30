@@ -387,6 +387,20 @@ export const images = {
     shot: "Girls outfit flat-lay or portrait",
     ratio: "3/4",
   },
+  "story-video-poster": {
+    src: "",
+    sampleSrc: u("1641867943064-51eb03c560b8"),
+    alt: "",
+    shot: "Mother smiling at her baby (story video poster)",
+    ratio: "3/4",
+  },
+  "story-video-poster-phone": {
+    src: "",
+    sampleSrc: u("1641867943064-51eb03c560b8"),
+    alt: "",
+    shot: "Mother smiling at her baby (phone story video poster)",
+    ratio: "4/5",
+  },
 } as const satisfies Record<string, ImageEntry>;
 
 export type ImageKey = keyof typeof images;

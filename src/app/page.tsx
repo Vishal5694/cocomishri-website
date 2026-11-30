@@ -10,6 +10,7 @@ import { DepartmentSection } from "@/components/home/DepartmentSection";
 import { BABY_TODDLER_CONFIG } from "@/lib/baby-toddler-config";
 import { PhotoPair } from "@/components/home/PhotoPair";
 import { GIRLS_BOYS_CONFIG } from "@/lib/girls-boys-config";
+import { StoryVideo } from "@/components/home/StoryVideo";
 import { Carousel } from "@/components/ui/Carousel";
 import { Section } from "@/components/ui/Section";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -174,6 +175,9 @@ export default function HomePage() {
 
       {/* 2.1d Girls + Boys Photo Pair */}
       <PhotoPair defaultConfig={GIRLS_BOYS_CONFIG} />
+
+      {/* 2.1e Our Story Video */}
+      <StoryVideo />
 
       {/* 2.2 New in — product carousel (bg cream-50) */}
       <Section bg="cream-50">
