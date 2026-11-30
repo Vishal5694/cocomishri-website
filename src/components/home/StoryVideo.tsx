@@ -2,14 +2,9 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { asset } from "@/lib/asset";
 import imageLoader from "@/lib/image-loader";
-import { useSectionConfig } from "@/lib/customizer/CustomizerContext";
 import { images, type ImageEntry } from "@/lib/images";
-import {
-  DEFAULT_STORY_VIDEO_CONFIG,
-  type StoryVideoConfig,
-} from "@/lib/story-video-config";
+import { STORY_VIDEO_CONFIG } from "@/lib/story-video-config";
 import { Sparkle } from "@/components/ui/sparkle";
 import { cn } from "@/lib/utils";
 
@@ -22,8 +17,7 @@ function resolveEntrySrc(entry: ImageEntry | undefined): string | null {
 }
 
 export function StoryVideo() {
-  const customCfg = useSectionConfig<StoryVideoConfig>("story-video");
-  const cfg = customCfg ?? DEFAULT_STORY_VIDEO_CONFIG;
+  const cfg = STORY_VIDEO_CONFIG;
 
   const sectionRef = React.useRef<HTMLElement>(null);
   const bgVideoRef = React.useRef<HTMLVideoElement>(null);
@@ -136,12 +130,12 @@ export function StoryVideo() {
     (Boolean(trimmedVideo) || Boolean(trimmedWebm)) &&
     !videoFailed &&
     !reducedMotion;
-  const resolvedVideoSrc = showVideo && trimmedVideo ? asset(trimmedVideo) : null;
-  const resolvedWebmSrc = showVideo && trimmedWebm ? asset(trimmedWebm) : null;
+  const resolvedVideoSrc = showVideo && trimmedVideo ? trimmedVideo : null;
+  const resolvedWebmSrc = showVideo && trimmedWebm ? trimmedWebm : null;
 
   const isArmed = phase === "armed";
   const isPlaying = phase === "playing";
-  const isVideoRight = cfg.videoSide === "right";
+  const isVideoRight = (cfg.videoSide as string) === "right";
 
   return (
     <section
