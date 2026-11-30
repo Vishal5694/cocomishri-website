@@ -9,6 +9,11 @@ import {
   type GiftShopConfig,
 } from "@/lib/gifting-config";
 import {
+  DEFAULT_CLOTHESLINE_CONFIG,
+  validateClotheslineConfig,
+  type ClotheslineConfig,
+} from "@/lib/clothesline-config";
+import {
   DEFAULT_TRIAL_DEPARTMENTS_CONFIG,
   validateTrialDepartmentsConfig,
   type TrialDepartmentsConfig,
@@ -313,7 +318,83 @@ export const giftShopSection: Section<GiftShopConfig> = {
   ],
 };
 
+const CLOTHESLINE_SHAPE_CHOICES = [
+  { value: "t-shirt", label: "T-shirt" },
+  { value: "dress", label: "Dress" },
+  { value: "romper", label: "Romper" },
+  { value: "shirt", label: "Shirt (buttons)" },
+  { value: "frock", label: "Frock" },
+  { value: "jhabla", label: "Jhabla" },
+];
+
+const CLOTHESLINE_FILL_CHOICES = [
+  { value: "blush-100", label: "Blush (#F8E6DF)" },
+  { value: "caramel-100", label: "Caramel (#F7E8D8)" },
+  { value: "cream-50", label: "Cream (#FCF8F2)" },
+  { value: "sage-100", label: "Sage (#EEF0DF)" },
+  { value: "sand-100", label: "Sand (#F4EADD)" },
+];
+
+const CLOTHESLINE_OUTLINE_CHOICES = [
+  { value: "blush-700", label: "Blush (#9A4F45)" },
+  { value: "caramel-700", label: "Caramel (#94521F)" },
+  { value: "sage-700", label: "Sage (#56633A)" },
+  { value: "cocoa-900", label: "Cocoa (#452104)" },
+  { value: "cocoa-500", label: "Cocoa soft (#8C6B55)" },
+];
+
+export const clotheslineSection: Section<ClotheslineConfig> = {
+  id: "clothesline",
+  title: "Clothesline",
+  defaults: DEFAULT_CLOTHESLINE_CONFIG,
+  validate: validateClotheslineConfig,
+  options: [
+    // Global / Layout
+    {
+      kind: "choice",
+      key: "background",
+      label: "Background",
+      group: "Typography & layout",
+      choices: CLOTHESLINE_FILL_CHOICES,
+    },
+    { kind: "range", key: "sectionPaddingPx", label: "Section padding", group: "Typography & layout", min: 40, max: 120, step: 4, unit: "px" },
+    { kind: "text", key: "lineText", label: "Tagline", group: "Typography & layout", maxLength: 100 },
+    { kind: "range", key: "lineSizeDesktop", label: "Tagline size (desktop)", group: "Typography & layout", min: 18, max: 32, step: 1, unit: "px" },
+    { kind: "range", key: "lineSizePhone", label: "Tagline size (phone)", group: "Typography & layout", min: 16, max: 24, step: 1, unit: "px" },
+
+    // Item 1
+    { kind: "text", key: "item1Label", label: "Label", group: "Item 1", maxLength: 24 },
+    { kind: "choice", key: "item1Shape", label: "Outfit shape", group: "Item 1", choices: CLOTHESLINE_SHAPE_CHOICES },
+    { kind: "choice", key: "item1Fill", label: "Fill colour", group: "Item 1", choices: CLOTHESLINE_FILL_CHOICES },
+    { kind: "choice", key: "item1Outline", label: "Outline colour", group: "Item 1", choices: CLOTHESLINE_OUTLINE_CHOICES },
+
+    // Item 2
+    { kind: "text", key: "item2Label", label: "Label", group: "Item 2", maxLength: 24 },
+    { kind: "choice", key: "item2Shape", label: "Outfit shape", group: "Item 2", choices: CLOTHESLINE_SHAPE_CHOICES },
+    { kind: "choice", key: "item2Fill", label: "Fill colour", group: "Item 2", choices: CLOTHESLINE_FILL_CHOICES },
+    { kind: "choice", key: "item2Outline", label: "Outline colour", group: "Item 2", choices: CLOTHESLINE_OUTLINE_CHOICES },
+
+    // Item 3
+    { kind: "text", key: "item3Label", label: "Label", group: "Item 3", maxLength: 24 },
+    { kind: "choice", key: "item3Shape", label: "Outfit shape", group: "Item 3", choices: CLOTHESLINE_SHAPE_CHOICES },
+    { kind: "choice", key: "item3Fill", label: "Fill colour", group: "Item 3", choices: CLOTHESLINE_FILL_CHOICES },
+    { kind: "choice", key: "item3Outline", label: "Outline colour", group: "Item 3", choices: CLOTHESLINE_OUTLINE_CHOICES },
+
+    // Item 4
+    { kind: "text", key: "item4Label", label: "Label", group: "Item 4", maxLength: 24 },
+    { kind: "choice", key: "item4Shape", label: "Outfit shape", group: "Item 4", choices: CLOTHESLINE_SHAPE_CHOICES },
+    { kind: "choice", key: "item4Fill", label: "Fill colour", group: "Item 4", choices: CLOTHESLINE_FILL_CHOICES },
+    { kind: "choice", key: "item4Outline", label: "Outline colour", group: "Item 4", choices: CLOTHESLINE_OUTLINE_CHOICES },
+
+    // Animation
+    { kind: "range", key: "swayDeg", label: "Sway strength", group: "Animation", min: 0, max: 8, step: 1, unit: "°" },
+    { kind: "range", key: "swaySpeedSec", label: "Sway speed", group: "Animation", min: 2, max: 6, step: 0.5, unit: "s" },
+    { kind: "toggle", key: "dropInOn", label: "Drop-in animation", group: "Animation" },
+  ],
+};
+
 export const customizerSections = [
+  clotheslineSection,
   occasionsSection,
   giftShopSection,
   trialDepartmentsSection,

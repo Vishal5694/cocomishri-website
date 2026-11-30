@@ -11,6 +11,7 @@ import { BABY_TODDLER_CONFIG } from "@/lib/baby-toddler-config";
 import { PhotoPair } from "@/components/home/PhotoPair";
 import { GIRLS_BOYS_CONFIG } from "@/lib/girls-boys-config";
 import { StoryVideo } from "@/components/home/StoryVideo";
+import { Clothesline } from "@/components/home/Clothesline";
 import { Occasions } from "@/components/home/Occasions";
 import { GiftUnwrap } from "@/components/home/GiftUnwrap";
 import { Section } from "@/components/ui/Section";
@@ -144,6 +145,8 @@ export default function HomePage() {
 
       {/* 2.1e Our Story Video */}
       <StoryVideo />
+
+      <Clothesline />
 
       <Occasions />
 
