@@ -52,7 +52,7 @@ function OutfitSvg({
   const strokeProps = {
     fill,
     stroke: outline,
-    strokeWidth: 1.5,
+    strokeWidth: 1.8,
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
   };
@@ -61,7 +61,7 @@ function OutfitSvg({
     <svg
       viewBox="0 0 72 72"
       aria-hidden="true"
-      className="w-[52px] h-[52px] md:w-[72px] md:h-[72px] md:transition-transform md:duration-300 md:ease-out md:group-hover:-translate-y-1"
+      className="w-[64px] h-[64px] md:w-[110px] md:h-[110px] md:transition-transform md:duration-300 md:ease-out md:group-hover:-translate-y-1"
     >
       {shape === "t-shirt" && (
         <>
@@ -274,8 +274,8 @@ export function Clothesline() {
 
   const isArmed = phase === "armed";
   const isPlaying = phase === "playing";
-  const padPhoneTop = Math.round((cfg.sectionPaddingPx * 48) / 72);
-  const padPhoneBottom = Math.round((cfg.sectionPaddingPx * 52) / 72);
+  const padPhoneTop = Math.round((cfg.sectionPaddingPx * 48) / 80);
+  const padPhoneBottom = Math.round((cfg.sectionPaddingPx * 52) / 80);
 
   return (
     <section
@@ -369,7 +369,7 @@ export function Clothesline() {
                   </div>
 
                   {/* Label */}
-                  <p className="mt-[10px] font-body font-semibold text-[10px] md:text-[12px] uppercase tracking-[0.14em] text-cocoa-900 leading-[1.35] md:transition-colors md:group-hover:text-blush-700">
+                  <p className="mt-[10px] font-body font-semibold text-[10px] md:text-[13px] uppercase tracking-[0.14em] text-cocoa-900 leading-[1.35] md:transition-colors md:group-hover:text-blush-700">
                     {item.label}
                   </p>
                 </div>

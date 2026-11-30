@@ -56,9 +56,9 @@ export interface ClotheslineConfig {
 
 export const DEFAULT_CLOTHESLINE_CONFIG: ClotheslineConfig = {
   background: "sage-100",
-  sectionPaddingPx: 72,
+  sectionPaddingPx: 80,
   lineText: "Hung out with love, ready for little adventures.",
-  lineSizeDesktop: 24,
+  lineSizeDesktop: 26,
   lineSizePhone: 18,
   swayDeg: 4,
   swaySpeedSec: 3.6,
