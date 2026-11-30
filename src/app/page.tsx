@@ -12,6 +12,7 @@ import { PhotoPair } from "@/components/home/PhotoPair";
 import { GIRLS_BOYS_CONFIG } from "@/lib/girls-boys-config";
 import { StoryVideo } from "@/components/home/StoryVideo";
 import { Occasions } from "@/components/home/Occasions";
+import { GiftUnwrap } from "@/components/home/GiftUnwrap";
 import { Carousel } from "@/components/ui/Carousel";
 import { Section } from "@/components/ui/Section";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -180,47 +181,7 @@ export default function HomePage() {
         </Carousel>
       </Section>
 
-      {/* 2.4 Gifting — split block (bg sand-100) */}
-      <Section bg="sand-100">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
-          {/* Mobile: image first, Desktop: image right */}
-          <div className="order-1 lg:order-2">
-            <BrandImage
-              imageKey="gifting"
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="w-full shadow-sm"
-            />
-          </div>
-
-          {/* Mobile: text below, Desktop: text left */}
-          <div className="order-2 lg:order-1 max-w-[440px] mx-auto text-center space-y-4 flex flex-col justify-center">
-            <span className="eyebrow block">Gift Shop</span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-medium text-cocoa-900 leading-tight">
-              Gifts for little celebrations
-            </h2>
-            <p className="text-base text-cocoa-700 leading-relaxed">
-              Outfits for naming ceremonies, first birthdays and baby showers. Soft, comfortable and made under our own watch.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Link href="/collections/gifts-naming-ceremony">
-                <Button variant="secondary" size="sm">
-                  Naming ceremony gifts
-                </Button>
-              </Link>
-              <Link href="/collections/gifts-baby-shower">
-                <Button variant="secondary" size="sm">
-                  Baby shower gifts
-                </Button>
-              </Link>
-              <Link href="/gifting">
-                <Button variant="secondary" size="sm">
-                  Shop the gift guide
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </Section>
+      <GiftUnwrap />
 
       {/* 2.7 Why Cocomishri (bg cream-50) */}
       <Section bg="cream-50">

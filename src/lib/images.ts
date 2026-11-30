@@ -65,6 +65,20 @@ export const images = {
     shot: "Flat lay: folded outfit, handwritten note",
     ratio: "4/5",
   },
+  "gift-hero": {
+    src: null,
+    sampleSrc: u("1751450236048-aa1981f7bc2d"),
+    alt: "A gift box tied with a soft ribbon",
+    shot: "Wrapped gift box hero",
+    ratio: "16/9",
+  },
+  "gift-hero-phone": {
+    src: null,
+    sampleSrc: u("1751450236048-aa1981f7bc2d"),
+    alt: "A gift box tied with a soft ribbon",
+    shot: "Wrapped gift box hero (phone)",
+    ratio: "4/5",
+  },
   "story": {
     src: null,
     sampleSrc: u("1530047625168-4b29bfbbe1fc"),

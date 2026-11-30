@@ -4,6 +4,11 @@ import {
   type OccasionsConfig,
 } from "@/lib/occasions-config";
 import {
+  DEFAULT_GIFT_SHOP_CONFIG,
+  validateGiftShopConfig,
+  type GiftShopConfig,
+} from "@/lib/gifting-config";
+import {
   DEFAULT_TRIAL_DEPARTMENTS_CONFIG,
   validateTrialDepartmentsConfig,
   type TrialDepartmentsConfig,
@@ -220,8 +225,97 @@ export const occasionsSection: Section<OccasionsConfig> = {
   ],
 };
 
+const GIFT_LINK_CHOICES = [
+  { value: "/collections/gifts-naming-ceremony", label: "Naming ceremony gifts" },
+  { value: "/collections/gifts-baby-shower", label: "Baby shower gifts" },
+  { value: "/collections/gifts-girls", label: "Gifts for girls" },
+  { value: "/collections/gifts-boys", label: "Gifts for boys" },
+  { value: "/gifting", label: "Shop all gifts" },
+  { value: "/collections/naming-ceremony", label: "Naming ceremony" },
+  { value: "/collections/first-birthday", label: "First birthday" },
+  { value: "/shop", label: "Shop all" },
+];
+
+const GIFT_IMAGE_CHOICES = [
+  { value: "gift-hero", label: "Gift hero (default)" },
+  { value: "gift-hero-phone", label: "Gift hero phone" },
+  { value: "gifting", label: "Gifting flat lay" },
+  { value: "occasion-naming-ceremony", label: "Naming ceremony" },
+  { value: "occasion-first-birthday", label: "First birthday" },
+  { value: "occasion-festive", label: "Festive" },
+  { value: "dept-baby-toddler", label: "Baby + Toddler" },
+  { value: "story", label: "Our story" },
+];
+
+export const giftShopSection: Section<GiftShopConfig> = {
+  id: "gift-shop",
+  title: "Gift Shop",
+  defaults: DEFAULT_GIFT_SHOP_CONFIG,
+  validate: validateGiftShopConfig,
+  options: [
+    // Copy
+    { kind: "text", key: "label", label: "Label", group: "Copy", maxLength: 30 },
+    { kind: "text", key: "title", label: "Title", group: "Copy", maxLength: 60 },
+    { kind: "text", key: "line", label: "Line", group: "Copy", maxLength: 200 },
+    { kind: "text", key: "link1Text", label: "Link 1 text", group: "Copy", maxLength: 30 },
+    { kind: "choice", key: "link1Href", label: "Link 1", group: "Copy", choices: GIFT_LINK_CHOICES },
+    { kind: "text", key: "link2Text", label: "Link 2 text", group: "Copy", maxLength: 30 },
+    { kind: "choice", key: "link2Href", label: "Link 2", group: "Copy", choices: GIFT_LINK_CHOICES },
+    { kind: "text", key: "buttonText", label: "Button text", group: "Copy", maxLength: 30 },
+    { kind: "choice", key: "buttonHref", label: "Button link", group: "Copy", choices: GIFT_LINK_CHOICES },
+
+    // Photo & layout
+    { kind: "choice", key: "imageKey", label: "Photo", group: "Photo & layout", choices: GIFT_IMAGE_CHOICES },
+    { kind: "choice", key: "phoneImageKey", label: "Phone photo", group: "Photo & layout", choices: GIFT_IMAGE_CHOICES },
+    { kind: "range", key: "focusX", label: "Focus X", group: "Photo & layout", min: 0, max: 100, step: 5, unit: "%" },
+    { kind: "range", key: "focusY", label: "Focus Y", group: "Photo & layout", min: 0, max: 100, step: 5, unit: "%" },
+    { kind: "range", key: "sectionHeightVh", label: "Section height", group: "Photo & layout", min: 60, max: 100, step: 2, unit: "vh" },
+    { kind: "range", key: "titleSizeDesktop", label: "Title size (desktop)", group: "Photo & layout", min: 36, max: 64, step: 2, unit: "px" },
+    { kind: "range", key: "titleSizePhone", label: "Title size (phone)", group: "Photo & layout", min: 26, max: 40, step: 2, unit: "px" },
+    { kind: "range", key: "overlayStrength", label: "Overlay strength", group: "Photo & layout", min: 40, max: 85, step: 5, unit: "%" },
+    {
+      kind: "choice",
+      key: "ribbonColor",
+      label: "Ribbon colour",
+      group: "Photo & layout",
+      choices: [
+        { value: "blush-500", label: "Blush (#D4917F)" },
+        { value: "caramel-500", label: "Caramel (#C47D44)" },
+        { value: "sage-500", label: "Sage (#8A9A68)" },
+      ],
+    },
+    {
+      kind: "choice",
+      key: "coverColor",
+      label: "Cover colour",
+      group: "Photo & layout",
+      choices: [
+        { value: "caramel-100", label: "Caramel (#F7E8D8)" },
+        { value: "blush-100", label: "Blush (#F8E6DF)" },
+        { value: "cream-50", label: "Cream (#FCF8F2)" },
+        { value: "sand-100", label: "Sand (#F4EADD)" },
+      ],
+    },
+
+    // Animation
+    {
+      kind: "choice",
+      key: "unwrapSpeed",
+      label: "Unwrap speed",
+      group: "Animation",
+      choices: [
+        { value: "slow", label: "Slow" },
+        { value: "normal", label: "Normal" },
+        { value: "fast", label: "Fast" },
+      ],
+    },
+    { kind: "toggle", key: "wrappingOn", label: "Wrapping animation", group: "Animation" },
+  ],
+};
+
 export const customizerSections = [
   occasionsSection,
+  giftShopSection,
   trialDepartmentsSection,
 ] as const;
 export type SectionId = (typeof customizerSections)[number]["id"];
