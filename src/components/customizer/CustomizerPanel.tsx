@@ -20,6 +20,8 @@ import {
 } from "@/lib/customizer/CustomizerContext";
 import { PhonePreview } from "./PhonePreview";
 import { cn } from "@/lib/utils";
+import { siteConfig } from "@/lib/site-config";
+import { HEADER_CONFIG } from "@/lib/header-config";
 
 function buildSummary(
   sectionId: SectionId,
@@ -247,6 +249,12 @@ export function CustomizerPanel() {
     return null;
   };
 
+  const isWhatsAppHidden = !(
+    HEADER_CONFIG.whatsappOn &&
+    siteConfig.whatsapp &&
+    !siteConfig.whatsapp.startsWith("PLACEHOLDER")
+  );
+
   return (
     <>
       {!isOpen && (
@@ -254,10 +262,18 @@ export function CustomizerPanel() {
           ref={triggerRef}
           type="button"
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-4 left-4 z-50 h-11 min-h-[44px] px-5 rounded-pill bg-cocoa-900 text-cream-50 font-body text-sm font-semibold shadow-lg inline-flex items-center gap-2 hover:bg-cocoa-700 transition-colors"
+          aria-label="Customize"
+          className={cn(
+            "fixed bottom-4 z-50 h-11 min-h-[44px] rounded-pill bg-cocoa-900 text-cream-50 font-body text-sm font-semibold shadow-lg inline-flex items-center justify-center hover:bg-cocoa-700 transition-colors",
+            isWhatsAppHidden
+              ? "right-4 md:right-auto md:left-4 px-5 gap-2"
+              : "left-4 w-11 p-0 md:w-auto md:px-5 md:gap-2"
+          )}
         >
           <SlidersHorizontal size={16} strokeWidth={1.75} />
-          <span>Customize</span>
+          <span className={isWhatsAppHidden ? undefined : "hidden md:inline"}>
+            Customize
+          </span>
         </button>
       )}
 

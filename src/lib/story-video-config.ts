@@ -34,7 +34,7 @@ export const DEFAULT_STORY_VIDEO_CONFIG: StoryVideoConfig = {
   linkText: "Read our story",
   href: "/our-story",
   videoSrc: "/videos/story.mp4",
-  videoSrcWebm: "",
+  videoSrcWebm: "/videos/story.webm",
   posterKey: "story-video-poster",
   phonePosterKey: "story-video-poster-phone",
   blurPx: 18,
