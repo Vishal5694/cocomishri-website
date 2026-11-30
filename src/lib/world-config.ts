@@ -3,11 +3,17 @@ export type WorldTint = "caramel-100" | "sand-100" | "blush-100" | "cream-50";
 export type WorldSpeed = "slow" | "normal" | "fast";
 export type WorldLoopScope = "whole" | "text";
 
+export interface WorldHighlightStyle {
+  text: string;
+  marker: string;
+}
+
 export interface WorldConfig {
   title: string;
   subtitle: string;
   paragraph: string;
   highlightWords: string;
+  highlightStyles: readonly WorldHighlightStyle[];
   closing: string;
   eyebrowSizeDesktop: number;
   eyebrowSizeMobile: number;
@@ -45,6 +51,12 @@ export const WORLD_CONFIG: WorldConfig = Object.freeze({
   paragraph:
     "At Cocomishri, we believe childhood deserves a little extra thought. Inspired by life's little moments, we create comfortable, timeless clothing with carefully chosen fabrics, considered details, and playful designs. After all, childhood isn't about dressing up. It's about feeling free to explore, play, dream, and grow.",
   highlightWords: "explore, play, dream, grow",
+  highlightStyles: [
+    { text: "#94521F", marker: "rgba(209,143,90,.45)" },
+    { text: "#9A4F45", marker: "rgba(212,145,127,.50)" },
+    { text: "#56633A", marker: "rgba(152,168,101,.45)" },
+    { text: "#6B4A35", marker: "rgba(210,120,33,.35)" },
+  ],
   closing: "Made with care. Created for little adventures.",
   eyebrowSizeDesktop: 30,
   eyebrowSizeMobile: 18,
@@ -126,6 +138,7 @@ export function validateWorldConfig(raw: unknown): WorldConfig {
     subtitle: clampText(obj.subtitle, def.subtitle, 100),
     paragraph: clampText(obj.paragraph, def.paragraph, 500),
     highlightWords: clampText(obj.highlightWords, def.highlightWords, 120),
+    highlightStyles: def.highlightStyles,
     closing: clampText(obj.closing, def.closing, 80),
     eyebrowSizeDesktop: clampInt(obj.eyebrowSizeDesktop, 20, 40, def.eyebrowSizeDesktop),
     eyebrowSizeMobile: clampInt(obj.eyebrowSizeMobile, 14, 24, def.eyebrowSizeMobile),

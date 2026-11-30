@@ -187,7 +187,7 @@ export function WorldOfCocomishri() {
   const stepsRef = React.useRef(steps);
   stepsRef.current = steps;
 
-  const startCycleRef = React.useRef<(nextCycle: number) => void>(() => {});
+  const startCycleRef = React.useRef<(nextCycle: number) => void>(() => { });
 
   const scheduleNextStep = React.useCallback(() => {
     if (isPausedRef.current || userPausedRef.current) return;
@@ -803,18 +803,18 @@ export function WorldOfCocomishri() {
             const highlightTransition =
               isResetting && !reducedMotion
                 ? [
-                    cfg.inkOn ? "color 800ms ease 0ms" : "",
-                    "background-size 800ms ease 0ms",
+                  cfg.inkOn ? "color 800ms ease 0ms" : "",
+                  "background-size 800ms ease 0ms",
+                ]
+                  .filter(Boolean)
+                  .join(", ")
+                : isPlaying && !reducedMotion
+                  ? [
+                    cfg.inkOn ? `color ${ms(400)} ease` : "",
+                    `background-size ${ms(500)} ease`,
                   ]
                     .filter(Boolean)
                     .join(", ")
-                : isPlaying && !reducedMotion
-                  ? [
-                      cfg.inkOn ? `color ${ms(400)} ease` : "",
-                      `background-size ${ms(500)} ease`,
-                    ]
-                      .filter(Boolean)
-                      .join(", ")
                   : undefined;
 
             return (
@@ -825,26 +825,29 @@ export function WorldOfCocomishri() {
                     transition: wordTransition,
                   }}
                 >
-                  {isHighlighted ? (
-                    <>
-                      <span
-                        className="text-cocoa-900 font-semibold px-[1px]"
-                        style={{
-                          color: wordColor,
-                          backgroundImage:
-                            "linear-gradient(to top, #F8E6DF 45%, transparent 45%)",
-                          backgroundRepeat: "no-repeat",
-                          backgroundSize: isMarkerShown
-                            ? "100% 100%"
-                            : "0% 100%",
-                          transition: highlightTransition,
-                        }}
-                      >
-                        {core}
-                      </span>
-                      {trail}
-                    </>
-                  ) : (
+                  {isHighlighted ? (() => {
+                    const hStyle =
+                      cfg.highlightStyles[hIdx % cfg.highlightStyles.length];
+                    return (
+                      <>
+                        <span
+                          className="font-heading italic font-semibold [font-variation-settings:'SOFT'_75] text-[1.12em] px-[2px] tracking-normal"
+                          style={{
+                            color: isWordInked ? hStyle.text : "#E3CFB6",
+                            backgroundImage: `linear-gradient(to top, ${hStyle.marker} 38%, transparent 38%)`,
+                            backgroundRepeat: "no-repeat",
+                            backgroundSize: isMarkerShown
+                              ? "100% 100%"
+                              : "0% 100%",
+                            transition: highlightTransition,
+                          }}
+                        >
+                          {core}
+                        </span>
+                        {trail}
+                      </>
+                    );
+                  })() : (
                     token
                   )}
                 </span>
