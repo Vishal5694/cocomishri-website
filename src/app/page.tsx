@@ -25,16 +25,6 @@ export const metadata: Metadata = {
     "Soft, comfortable kidswear for little moments, made under our own watch. Free shipping on all prepaid orders.",
 };
 
-const ageSlugMap: Record<string, string> = {
-  "0–6M": "age-0-6m",
-  "6–12M": "age-6-12m",
-  "1–2Y": "age-1-2y",
-  "2–4Y": "age-2-4y",
-  "4–6Y": "age-4-6y",
-  "6–8Y": "age-6-8y",
-  "8–12Y": "age-8-12y",
-};
-
 const instagramKeys: ImageKey[] = [
   "instagram-1",
   "instagram-2",
@@ -226,61 +216,6 @@ export default function HomePage() {
                 <Button variant="secondary" size="sm">
                   Shop the gift guide
                 </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </Section>
-
-      {/* 2.5 Shop by age (bg cream-50) */}
-      <Section bg="cream-50">
-        <div className="space-y-6">
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-medium text-cocoa-900 text-left">
-            Shop by age
-          </h2>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 pt-2">
-            {siteConfig.ageGroups.map((age) => {
-              const slug = ageSlugMap[age] || "shop";
-              return (
-                <Link
-                  key={age}
-                  href={`/collections/${slug}`}
-                  className="min-h-[48px] h-12 px-6 rounded-pill border border-sand-300 text-cocoa-900 hover:bg-blush-100 hover:border-blush-500 inline-flex items-center justify-center text-sm sm:text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2 select-none"
-                >
-                  {age}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      </Section>
-
-      {/* 2.6 Story teaser (bg blush-100) */}
-      <Section bg="blush-100">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
-          <div>
-            <BrandImage
-              imageKey="story"
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="w-full shadow-sm"
-            />
-          </div>
-
-          <div className="space-y-4 max-w-lg flex flex-col justify-center">
-            <span className="eyebrow block">Our story</span>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-medium text-cocoa-900 leading-tight">
-              Named after our little Mishri
-            </h2>
-            <p className="text-base sm:text-lg text-cocoa-700 leading-relaxed">
-              Named after our daughter, our little Mishri, Cocomishri began with a simple wish: soft, beautiful clothes for her special day, without the scratchy shimmer or the unfair price tag. Today, every piece is made under our own watch, with the same love we have for her.
-            </p>
-            <div className="pt-2">
-              <Link
-                href="/our-story"
-                className="min-h-[44px] inline-flex items-center text-base font-semibold text-cocoa-900 hover:text-blush-700 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2 rounded-pill"
-              >
-                Read our story &rarr;
               </Link>
             </div>
           </div>
