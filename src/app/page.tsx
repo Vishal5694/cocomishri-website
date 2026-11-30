@@ -13,10 +13,7 @@ import { GIRLS_BOYS_CONFIG } from "@/lib/girls-boys-config";
 import { StoryVideo } from "@/components/home/StoryVideo";
 import { Occasions } from "@/components/home/Occasions";
 import { GiftUnwrap } from "@/components/home/GiftUnwrap";
-import { Carousel } from "@/components/ui/Carousel";
 import { Section } from "@/components/ui/Section";
-import { ProductCard } from "@/components/product/ProductCard";
-import { mockProducts } from "@/lib/mock/products";
 import { siteConfig } from "@/lib/site-config";
 import { images, type ImageEntry, type ImageKey } from "@/lib/images";
 
@@ -150,36 +147,7 @@ export default function HomePage() {
 
       <Occasions />
 
-      {/* 2.2 New in — product carousel (bg cream-50) */}
-      <Section bg="cream-50">
-        <Carousel
-          itemCount={mockProducts.length}
-          trackLabel="New in products"
-          prevLabel="Previous products"
-          nextLabel="Next products"
-          headerSlot={
-            <div className="space-y-3">
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-medium text-cocoa-900">
-                New in
-              </h2>
-              <Link href="/shop" className="inline-block">
-                <Button variant="secondary" size="sm">
-                  Shop now &rarr;
-                </Button>
-              </Link>
-            </div>
-          }
-        >
-          {mockProducts.map((product) => (
-            <div
-              key={product.id}
-              className="w-[72vw] sm:w-[260px] lg:w-[260px] shrink-0 snap-start"
-            >
-              <ProductCard product={product} />
-            </div>
-          ))}
-        </Carousel>
-      </Section>
+      {/* "New in" hidden until real products exist (owner, 2026-12-01). */}
 
       <GiftUnwrap />
 
