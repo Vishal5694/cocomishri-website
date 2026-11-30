@@ -59,6 +59,9 @@ export function WorldOfCocomishri() {
 
   const [isInView, setIsInView] = React.useState(false);
   const [reducedMotion, setReducedMotion] = React.useState(false);
+  const [userPaused, setUserPaused] = React.useState(false);
+  const userPausedRef = React.useRef(userPaused);
+  userPausedRef.current = userPaused;
   const [shouldLoadFabric, setShouldLoadFabric] = React.useState(false);
   const [fabricDecoded, setFabricDecoded] = React.useState(false);
   const [isPhoneViewport, setIsPhoneViewport] = React.useState(false);
@@ -66,10 +69,6 @@ export function WorldOfCocomishri() {
   const [revealedWords, setRevealedWords] = React.useState(0);
   const [revealedHighlights, setRevealedHighlights] = React.useState(0);
   const [closingRevealed, setClosingRevealed] = React.useState(true);
-
-  const [userPaused, setUserPaused] = React.useState(false);
-  const userPausedRef = React.useRef(userPaused);
-  userPausedRef.current = userPaused;
 
   const timerRef = React.useRef<number | null>(null);
   const raf1Ref = React.useRef<number | null>(null);
@@ -283,28 +282,34 @@ export function WorldOfCocomishri() {
     setPhase("done");
   }, [clearTimers, totalBodyWords, totalHighlights]);
 
-  // Play continuously while in view; pause when < 20%; reset when fully off screen
+  // Play once when >= 35% visible; pause when < 20%; resume when >= 35%
   React.useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
 
-    if (!cfg.animationOn || reducedMotion || userPaused) {
+    if (!cfg.animationOn || reducedMotion) {
       showFinishedState();
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         setIsInView(entry.isIntersecting);
-        if (!cfg.animationOn || reducedMotion || userPausedRef.current) return;
+        if (!cfg.animationOn || reducedMotion) return;
 
         const ratio = entry.intersectionRatio;
         isVisibleForLoopRef.current = ratio >= 0.35;
+
+        if (userPausedRef.current) return;
 
         if (ratio >= 0.35) {
           if (!hasPlayedRef.current) {
             hasPlayedRef.current = true;
             startCycle(0);
-          } else if (phaseRef.current !== "done" && isPausedRef.current) {
+          } else if (
+            phaseRef.current !== "done" &&
+            isPausedRef.current &&
+            document.visibilityState !== "hidden"
+          ) {
             isPausedRef.current = false;
             scheduleNextStep();
           }
@@ -334,7 +339,6 @@ export function WorldOfCocomishri() {
     cfg.animationOn,
     clearTimers,
     reducedMotion,
-    userPaused,
     showFinishedState,
     startCycle,
     scheduleNextStep,
@@ -342,14 +346,8 @@ export function WorldOfCocomishri() {
 
   // Pause timers when browser tab is hidden; resume when visible again
   React.useEffect(() => {
-    const handleVisibility = () => {
-      if (
-        !cfg.animationOn ||
-        reducedMotion ||
-        userPausedRef.current
-      ) {
-        return;
-      }
+    const handleVisibilityChange = () => {
+      if (!cfg.animationOn || reducedMotion || userPausedRef.current) return;
       if (document.visibilityState === "hidden") {
         if (phaseRef.current !== "done" && !isPausedRef.current) {
           isPausedRef.current = true;
@@ -369,9 +367,9 @@ export function WorldOfCocomishri() {
         }
       }
     };
-    document.addEventListener("visibilitychange", handleVisibility);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
     return () =>
-      document.removeEventListener("visibilitychange", handleVisibility);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
   }, [cfg.animationOn, reducedMotion, scheduleNextStep]);
 
   // Customizer Replay button listener
@@ -385,7 +383,7 @@ export function WorldOfCocomishri() {
     return () => window.removeEventListener("cm-world-replay", handleReplay);
   }, [startCycle]);
 
-  const handleTogglePause = () => {
+  const handleToggleUserPause = () => {
     if (userPaused) {
       setUserPaused(false);
       hasPlayedRef.current = true;
@@ -403,10 +401,11 @@ export function WorldOfCocomishri() {
     phase === "done" ||
     phase === "holding" ||
     !cfg.animationOn ||
-    reducedMotion;
+    reducedMotion ||
+    userPaused;
   const hideWhole = (isArmed || isResetting) && cycleAnimateWhole;
   const hideText = isArmed || isResetting;
-  const loopsRunning = isInView && !reducedMotion;
+  const loopsRunning = isInView && !reducedMotion && !userPaused;
 
   let runningHighlightIdx = 0;
 
@@ -900,16 +899,14 @@ export function WorldOfCocomishri() {
         )}
       </div>
 
-      {/* Accessible Pause / Play toggle for continuous loop */}
-      {cfg.animationOn && cfg.loopOn && !reducedMotion && (
+      {cfg.animationOn && !reducedMotion && (
         <button
           type="button"
-          onClick={handleTogglePause}
+          onClick={handleToggleUserPause}
           aria-label={userPaused ? "Play animation" : "Pause animation"}
-          aria-pressed={userPaused}
-          className="absolute bottom-3 right-3 md:bottom-4 md:right-4 z-20 size-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-900"
+          className="absolute bottom-3 right-3 z-20 size-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-900 focus-visible:ring-offset-2"
         >
-          <span className="size-8 rounded-full bg-cream-50/80 text-cocoa-700 flex items-center justify-center shadow-sm hover:bg-cream-50 transition-colors">
+          <span className="size-8 rounded-pill bg-cream-50/80 text-cocoa-700 inline-flex items-center justify-center shadow-sm hover:bg-cream-50 transition-colors">
             {userPaused ? (
               <Play size={14} strokeWidth={1.75} />
             ) : (
