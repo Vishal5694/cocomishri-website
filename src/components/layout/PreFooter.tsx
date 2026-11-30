@@ -203,12 +203,7 @@ export function PreFooter() {
           className="font-body font-semibold text-[15px] text-cocoa-700 flex items-center justify-center gap-2.5"
         >
           <span className="text-blush-500 shrink-0">♥</span>
-          <span>
-            {displayedLine}
-            {!reducedMotion && (
-              <span className="cm-prefooter-caret inline-block w-[2px] h-[1.05em] bg-blush-700 align-middle ml-0.5" />
-            )}
-          </span>
+          <span>{displayedLine}</span>
           <span className="text-blush-500 shrink-0">♥</span>
         </p>
       </section>
@@ -292,16 +287,6 @@ export function PreFooter() {
           </div>
         </div>
       </section>
-
-      <style>{`
-        @keyframes cm-caret-blink {
-          0%, 49% { opacity: 1; }
-          50%, 100% { opacity: 0; }
-        }
-        .cm-prefooter-caret {
-          animation: cm-caret-blink 1s step-end infinite;
-        }
-      `}</style>
     </div>
   );
 }
