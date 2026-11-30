@@ -22,6 +22,10 @@ import { PhonePreview } from "./PhonePreview";
 import { cn } from "@/lib/utils";
 import { siteConfig } from "@/lib/site-config";
 import { HEADER_CONFIG } from "@/lib/header-config";
+import {
+  OCCASIONS_BG_CONTRAST,
+  type OccasionsBg,
+} from "@/lib/occasions-config";
 
 function buildSummary(
   sectionId: SectionId,
@@ -174,6 +178,17 @@ export function CustomizerPanel() {
               </option>
             ))}
           </select>
+          {section.id === "occasions" && opt.key === "background" && (() => {
+            const bgVal = String(currentConfig[opt.key] ?? "sage-700") as OccasionsBg;
+            const info = OCCASIONS_BG_CONTRAST[bgVal] ?? OCCASIONS_BG_CONTRAST["sage-700"];
+            return (
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-pill bg-sage-700/15 text-sage-700 text-[11px] font-semibold">
+                <span>Cream-50 contrast: {info.ratio}</span>
+                <span>·</span>
+                <span>{info.grade} ≥ 4.5:1</span>
+              </div>
+            );
+          })()}
         </div>
       );
     }

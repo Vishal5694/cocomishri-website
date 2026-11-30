@@ -1,4 +1,9 @@
 import {
+  DEFAULT_OCCASIONS_CONFIG,
+  validateOccasionsConfig,
+  type OccasionsConfig,
+} from "@/lib/occasions-config";
+import {
   DEFAULT_TRIAL_DEPARTMENTS_CONFIG,
   validateTrialDepartmentsConfig,
   type TrialDepartmentsConfig,
@@ -104,7 +109,119 @@ export const trialDepartmentsSection: Section<TrialDepartmentsConfig> = {
   ],
 };
 
+const OCCASION_LINK_CHOICES = [
+  { value: "/collections/naming-ceremony", label: "Naming ceremony" },
+  { value: "/collections/first-birthday", label: "First birthday" },
+  { value: "/collections/festive", label: "Festive" },
+  { value: "/collections/everyday-comfort", label: "Everyday comfort" },
+  { value: "/collections/baby-toddler", label: "Baby + Toddler" },
+  { value: "/collections/girls", label: "Girls" },
+  { value: "/collections/boys", label: "Boys" },
+  { value: "/shop", label: "Shop all" },
+  { value: "/gifting", label: "Gifting" },
+];
+
+const OCCASION_IMAGE_CHOICES = [
+  { value: "occasion-naming-ceremony", label: "Naming ceremony" },
+  { value: "occasion-first-birthday", label: "First birthday" },
+  { value: "occasion-festive", label: "Festive" },
+  { value: "occasion-everyday-comfort", label: "Everyday comfort" },
+  { value: "dept-baby-toddler", label: "Baby + Toddler" },
+  { value: "pair-girls", label: "Girls" },
+  { value: "pair-boys", label: "Boys" },
+  { value: "gifting", label: "Gifting" },
+  { value: "story", label: "Our story" },
+];
+
+export const occasionsSection: Section<OccasionsConfig> = {
+  id: "occasions",
+  title: "Occasions",
+  defaults: DEFAULT_OCCASIONS_CONFIG,
+  validate: validateOccasionsConfig,
+  options: [
+    // Copy & appearance
+    { kind: "text", key: "title", label: "Title", group: "Copy", maxLength: 60 },
+    {
+      kind: "choice",
+      key: "background",
+      label: "Background",
+      group: "Typography & layout",
+      choices: [
+        { value: "sage-700", label: "Sage (#56633A)" },
+        { value: "cocoa-900", label: "Cocoa (#452104)" },
+        { value: "caramel-700", label: "Caramel (#94521F)" },
+        { value: "blush-700", label: "Blush (#9A4F45)" },
+      ],
+    },
+    { kind: "range", key: "titleSizeDesktop", label: "Title size (desktop)", group: "Typography & layout", min: 28, max: 56, step: 2, unit: "px" },
+    { kind: "range", key: "titleSizePhone", label: "Title size (phone)", group: "Typography & layout", min: 22, max: 36, step: 2, unit: "px" },
+    {
+      kind: "choice",
+      key: "cornerStyle",
+      label: "Corner style",
+      group: "Photo & layout",
+      choices: [
+        { value: "rounded", label: "Rounded (24px)" },
+        { value: "arch", label: "Arch" },
+        { value: "square", label: "Square" },
+      ],
+    },
+    {
+      kind: "choice",
+      key: "desktopAspect",
+      label: "Desktop tile aspect",
+      group: "Photo & layout",
+      choices: [
+        { value: "2/3", label: "2:3 (Tall)" },
+        { value: "3/4", label: "3:4" },
+      ],
+    },
+    {
+      kind: "choice",
+      key: "phoneLayout",
+      label: "Phone layout",
+      group: "Photo & layout",
+      choices: [
+        { value: "carousel", label: "One at a time (default)" },
+        { value: "grid", label: "2x2 grid" },
+      ],
+    },
+
+    // Tile 1
+    { kind: "text", key: "tile1Label", label: "Label", group: "Tile 1", maxLength: 30 },
+    { kind: "choice", key: "tile1Href", label: "Link", group: "Tile 1", choices: OCCASION_LINK_CHOICES },
+    { kind: "choice", key: "tile1ImageKey", label: "Photo", group: "Tile 1", choices: OCCASION_IMAGE_CHOICES },
+    { kind: "range", key: "tile1FocusX", label: "Focus X", group: "Tile 1", min: 0, max: 100, step: 5, unit: "%" },
+    { kind: "range", key: "tile1FocusY", label: "Focus Y", group: "Tile 1", min: 0, max: 100, step: 5, unit: "%" },
+
+    // Tile 2
+    { kind: "text", key: "tile2Label", label: "Label", group: "Tile 2", maxLength: 30 },
+    { kind: "choice", key: "tile2Href", label: "Link", group: "Tile 2", choices: OCCASION_LINK_CHOICES },
+    { kind: "choice", key: "tile2ImageKey", label: "Photo", group: "Tile 2", choices: OCCASION_IMAGE_CHOICES },
+    { kind: "range", key: "tile2FocusX", label: "Focus X", group: "Tile 2", min: 0, max: 100, step: 5, unit: "%" },
+    { kind: "range", key: "tile2FocusY", label: "Focus Y", group: "Tile 2", min: 0, max: 100, step: 5, unit: "%" },
+
+    // Tile 3
+    { kind: "text", key: "tile3Label", label: "Label", group: "Tile 3", maxLength: 30 },
+    { kind: "choice", key: "tile3Href", label: "Link", group: "Tile 3", choices: OCCASION_LINK_CHOICES },
+    { kind: "choice", key: "tile3ImageKey", label: "Photo", group: "Tile 3", choices: OCCASION_IMAGE_CHOICES },
+    { kind: "range", key: "tile3FocusX", label: "Focus X", group: "Tile 3", min: 0, max: 100, step: 5, unit: "%" },
+    { kind: "range", key: "tile3FocusY", label: "Focus Y", group: "Tile 3", min: 0, max: 100, step: 5, unit: "%" },
+
+    // Tile 4
+    { kind: "text", key: "tile4Label", label: "Label", group: "Tile 4", maxLength: 30 },
+    { kind: "choice", key: "tile4Href", label: "Link", group: "Tile 4", choices: OCCASION_LINK_CHOICES },
+    { kind: "choice", key: "tile4ImageKey", label: "Photo", group: "Tile 4", choices: OCCASION_IMAGE_CHOICES },
+    { kind: "range", key: "tile4FocusX", label: "Focus X", group: "Tile 4", min: 0, max: 100, step: 5, unit: "%" },
+    { kind: "range", key: "tile4FocusY", label: "Focus Y", group: "Tile 4", min: 0, max: 100, step: 5, unit: "%" },
+
+    // Animation
+    { kind: "toggle", key: "animationOn", label: "Reveal animation", group: "Animation" },
+  ],
+};
+
 export const customizerSections = [
+  occasionsSection,
   trialDepartmentsSection,
 ] as const;
 export type SectionId = (typeof customizerSections)[number]["id"];

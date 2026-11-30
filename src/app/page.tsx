@@ -11,6 +11,7 @@ import { BABY_TODDLER_CONFIG } from "@/lib/baby-toddler-config";
 import { PhotoPair } from "@/components/home/PhotoPair";
 import { GIRLS_BOYS_CONFIG } from "@/lib/girls-boys-config";
 import { StoryVideo } from "@/components/home/StoryVideo";
+import { Occasions } from "@/components/home/Occasions";
 import { Carousel } from "@/components/ui/Carousel";
 import { Section } from "@/components/ui/Section";
 import { ProductCard } from "@/components/product/ProductCard";
@@ -23,29 +24,6 @@ export const metadata: Metadata = {
   description:
     "Soft, comfortable kidswear for little moments, made under our own watch. Free shipping on all prepaid orders.",
 };
-
-const occasions = [
-  {
-    title: "Naming ceremony",
-    href: "/collections/naming-ceremony",
-    imageKey: "occasion-naming-ceremony" as ImageKey,
-  },
-  {
-    title: "First birthday",
-    href: "/collections/first-birthday",
-    imageKey: "occasion-first-birthday" as ImageKey,
-  },
-  {
-    title: "Festive",
-    href: "/collections/festive",
-    imageKey: "occasion-festive" as ImageKey,
-  },
-  {
-    title: "Everyday comfort",
-    href: "/collections/everyday-comfort",
-    imageKey: "occasion-everyday-comfort" as ImageKey,
-  },
-];
 
 const ageSlugMap: Record<string, string> = {
   "0–6M": "age-0-6m",
@@ -179,6 +157,8 @@ export default function HomePage() {
       {/* 2.1e Our Story Video */}
       <StoryVideo />
 
+      <Occasions />
+
       {/* 2.2 New in — product carousel (bg cream-50) */}
       <Section bg="cream-50">
         <Carousel
@@ -208,89 +188,6 @@ export default function HomePage() {
             </div>
           ))}
         </Carousel>
-      </Section>
-
-      {/* 2.3 Shop by occasion — grid on desktop (>=1024px), swipe carousel on mobile (<1024px) */}
-      <Section bg="cream-50">
-        {/* Desktop View (>=1024px): Plain 4-column grid, no arrows, no dots, 24px gap */}
-        <div className="hidden lg:block space-y-6">
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-medium text-cocoa-900">
-            Shop by occasion
-          </h2>
-          <div className="grid grid-cols-4 gap-6">
-            {occasions.map((occasion) => (
-              <div key={occasion.href} className="space-y-3">
-                <Link
-                  href={occasion.href}
-                  className="group block rounded-[24px] overflow-hidden focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-                >
-                  <BrandImage
-                    imageKey={occasion.imageKey}
-                    ratioOverride="3/4"
-                    sizes="(min-width: 1024px) 25vw, 80vw"
-                    className="w-full transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </Link>
-                <div className="space-y-2">
-                  <h3 className="font-heading text-xl font-medium text-cocoa-900">
-                    {occasion.title}
-                  </h3>
-                  <Link href={occasion.href} className="inline-block">
-                    <Button variant="secondary" size="sm">
-                      Shop now
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Mobile View (<1024px): Swipe carousel using shared Carousel (tile width 80vw) */}
-        <div className="lg:hidden">
-          <Carousel
-            itemCount={occasions.length}
-            trackLabel="Shop by occasion"
-            prevLabel="Previous occasions"
-            nextLabel="Next occasions"
-            headerSlot={
-              <div className="space-y-1">
-                <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-medium text-cocoa-900">
-                  Shop by occasion
-                </h2>
-              </div>
-            }
-          >
-            {occasions.map((occasion) => (
-              <div
-                key={occasion.href}
-                className="w-[80vw] shrink-0 snap-start space-y-3"
-              >
-                <Link
-                  href={occasion.href}
-                  className="group block rounded-[24px] overflow-hidden focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-                >
-                  <BrandImage
-                    imageKey={occasion.imageKey}
-                    ratioOverride="3/4"
-                    sizes="(min-width: 1024px) 25vw, 80vw"
-                    className="w-full transition-transform duration-300 group-hover:scale-[1.02]"
-                  />
-                </Link>
-                <div className="space-y-2">
-                  <h3 className="font-heading text-xl font-medium text-cocoa-900">
-                    {occasion.title}
-                  </h3>
-                  <Link href={occasion.href} className="inline-block">
-                    <Button variant="secondary" size="sm">
-                      Shop now
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            ))}
-          </Carousel>
-        </div>
       </Section>
 
       {/* 2.4 Gifting — split block (bg sand-100) */}

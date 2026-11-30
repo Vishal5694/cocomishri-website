@@ -32,6 +32,7 @@ export const images = {
     alt: "Naming ceremony outfit",
     shot: "Baby in ceremony outfit in a parent's arms",
     ratio: "3/4",
+    position: "50% 40%",
   },
   "occasion-first-birthday": {
     src: null,
@@ -39,6 +40,7 @@ export const images = {
     alt: "First birthday outfit",
     shot: "One-year-old in a celebration outfit",
     ratio: "3/4",
+    position: "50% 40%",
   },
   "occasion-festive": {
     src: null,
@@ -46,7 +48,7 @@ export const images = {
     alt: "Festive outfit",
     shot: "Child in festive wear, marigolds, warm light",
     ratio: "3/4",
-    position: "75% center",
+    position: "50% 40%",
   },
   "occasion-everyday-comfort": {
     src: null,
@@ -54,6 +56,7 @@ export const images = {
     alt: "Everyday comfort outfit",
     shot: "Child playing at home in everyday wear",
     ratio: "3/4",
+    position: "50% 40%",
   },
   "gifting": {
     src: null,
