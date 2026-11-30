@@ -131,8 +131,13 @@ export function StoryVideo() {
     : null;
 
   const trimmedVideo = cfg.videoSrc.trim();
-  const showVideo = Boolean(trimmedVideo) && !videoFailed && !reducedMotion;
-  const resolvedVideoSrc = showVideo ? asset(trimmedVideo) : null;
+  const trimmedWebm = cfg.videoSrcWebm.trim();
+  const showVideo =
+    (Boolean(trimmedVideo) || Boolean(trimmedWebm)) &&
+    !videoFailed &&
+    !reducedMotion;
+  const resolvedVideoSrc = showVideo && trimmedVideo ? asset(trimmedVideo) : null;
+  const resolvedWebmSrc = showVideo && trimmedWebm ? asset(trimmedWebm) : null;
 
   const isArmed = phase === "armed";
   const isPlaying = phase === "playing";
@@ -157,10 +162,9 @@ export function StoryVideo() {
             isPlaying && !reducedMotion ? "opacity 1s ease 0ms" : undefined,
         }}
       >
-        {showVideo && resolvedVideoSrc ? (
+        {showVideo && (resolvedWebmSrc || resolvedVideoSrc) ? (
           <video
             ref={bgVideoRef}
-            src={resolvedVideoSrc}
             poster={bgPosterUrl ?? undefined}
             muted
             loop
@@ -173,7 +177,14 @@ export function StoryVideo() {
               filter: `blur(${cfg.blurPx}px)`,
               transform: "scale(1.1)",
             }}
-          />
+          >
+            {resolvedWebmSrc && (
+              <source src={resolvedWebmSrc} type="video/webm" />
+            )}
+            {resolvedVideoSrc && (
+              <source src={resolvedVideoSrc} type="video/mp4" />
+            )}
+          </video>
         ) : bgPosterUrl ? (
           <img
             src={bgPosterUrl}
@@ -217,10 +228,9 @@ export function StoryVideo() {
           >
             <div className="bg-cream-50 p-3 md:p-4 h-full flex">
               <div className="relative w-full aspect-[4/5] md:aspect-[3/4] overflow-hidden bg-cocoa-900">
-                {showVideo && resolvedVideoSrc ? (
+                {showVideo && (resolvedWebmSrc || resolvedVideoSrc) ? (
                   <video
                     ref={fgVideoRef}
-                    src={resolvedVideoSrc}
                     poster={fgPosterUrl ?? undefined}
                     muted
                     loop
@@ -230,7 +240,15 @@ export function StoryVideo() {
                     aria-hidden="true"
                     onError={() => setVideoFailed(true)}
                     className="w-full h-full object-cover"
-                  />
+                    style={{ objectPosition: "60% 50%" }}
+                  >
+                    {resolvedWebmSrc && (
+                      <source src={resolvedWebmSrc} type="video/webm" />
+                    )}
+                    {resolvedVideoSrc && (
+                      <source src={resolvedVideoSrc} type="video/mp4" />
+                    )}
+                  </video>
                 ) : fgPosterUrl ? (
                   <picture className="block w-full h-full">
                     {phonePosterUrl && (
@@ -246,6 +264,7 @@ export function StoryVideo() {
                       decoding="async"
                       className="w-full h-full object-cover"
                       style={{
+                        objectPosition: "60% 50%",
                         animation:
                           cfg.kenBurnsOn && !reducedMotion
                             ? "cm-story-kenburns 14s ease-in-out infinite alternate"

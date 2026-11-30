@@ -14,6 +14,7 @@ export interface StoryVideoConfig {
   linkText: string;
   href: string;
   videoSrc: string;
+  videoSrcWebm: string;
   posterKey: ImageKey;
   phonePosterKey: ImageKey;
   blurPx: number;
@@ -32,7 +33,8 @@ export const DEFAULT_STORY_VIDEO_CONFIG: StoryVideoConfig = {
   quoteBy: "— Mishri's parents",
   linkText: "Read our story",
   href: "/our-story",
-  videoSrc: "",
+  videoSrc: "/videos/story.mp4",
+  videoSrcWebm: "",
   posterKey: "story-video-poster",
   phonePosterKey: "story-video-poster-phone",
   blurPx: 18,
@@ -107,6 +109,7 @@ export function validateStoryVideoConfig(raw: unknown): StoryVideoConfig {
     linkText: clampText(obj.linkText, def.linkText, 30),
     href: pickChoice(obj.href, ALLOWED_HREFS, def.href as (typeof ALLOWED_HREFS)[number]),
     videoSrc: clampText(obj.videoSrc, def.videoSrc, 240),
+    videoSrcWebm: clampText(obj.videoSrcWebm, def.videoSrcWebm, 240),
     posterKey: pickChoice(obj.posterKey, ALLOWED_POSTER_KEYS, def.posterKey),
     phonePosterKey: pickChoice(
       obj.phonePosterKey,

@@ -388,14 +388,14 @@ export const images = {
     ratio: "3/4",
   },
   "story-video-poster": {
-    src: "",
+    src: "/images/home/story-poster.jpg",
     sampleSrc: u("1641867943064-51eb03c560b8"),
     alt: "",
     shot: "Mother smiling at her baby (story video poster)",
     ratio: "3/4",
   },
   "story-video-poster-phone": {
-    src: "",
+    src: "/images/home/story-poster.jpg",
     sampleSrc: u("1641867943064-51eb03c560b8"),
     alt: "",
     shot: "Mother smiling at her baby (phone story video poster)",
