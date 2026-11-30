@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -87,7 +89,7 @@ export function FooterV2() {
     },
   ].filter(
     (item): item is { key: string; url: string; label: string; icon: React.ReactElement } =>
-      Boolean(item.url) && !item.url!.startsWith("PLACEHOLDER")
+      Boolean(item.url)
   );
 
   return (
@@ -145,21 +147,31 @@ export function FooterV2() {
           </div>
 
           {/* Right column: social icons */}
-          <div className="md:col-span-2 flex flex-row md:justify-end items-start gap-2">
-            {socialItems.map((item) => (
-              <a
-                key={item.key}
-                href={item.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={item.label}
-                className="group size-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blush-700 focus-visible:ring-offset-2"
-              >
-                <span className="size-10 rounded-pill bg-cream-50 border border-sand-300 text-cocoa-700 inline-flex items-center justify-center transition-colors group-hover:bg-blush-100 group-hover:text-blush-700 group-focus-visible:bg-blush-100 group-focus-visible:text-blush-700">
-                  {item.icon}
-                </span>
-              </a>
-            ))}
+          <div className="md:col-span-2 flex flex-row md:justify-end items-start gap-[6px]">
+            {socialItems.map((item) => {
+              const isDummy = item.url === "#";
+              return (
+                <a
+                  key={item.key}
+                  href={item.url}
+                  target={isDummy ? undefined : "_blank"}
+                  rel={isDummy ? undefined : "noopener noreferrer"}
+                  aria-label={item.label}
+                  onClick={
+                    isDummy
+                      ? (e) => {
+                          e.preventDefault();
+                        }
+                      : undefined
+                  }
+                  className="group size-11 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-pill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blush-700 focus-visible:ring-offset-2"
+                >
+                  <span className="size-10 rounded-pill bg-cream-50 border border-sand-300 text-cocoa-700 inline-flex items-center justify-center transition-colors group-hover:bg-blush-100 group-hover:text-blush-700 group-focus-visible:bg-blush-100 group-focus-visible:text-blush-700">
+                    {item.icon}
+                  </span>
+                </a>
+              );
+            })}
           </div>
         </div>
 

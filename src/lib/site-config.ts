@@ -93,10 +93,10 @@ export const siteConfig: SiteConfig = {
       url: "https://instagram.com/cocomishri",
     },
     facebook: {
-      url: "PLACEHOLDER_FACEBOOK_URL",
+      url: "#", // TODO: replace with real Facebook URL before launch
     },
     x: {
-      url: "PLACEHOLDER_X_URL",
+      url: "#", // TODO: replace with real X URL before launch
     },
   },
   phone: "PLACEHOLDER_PHONE",
