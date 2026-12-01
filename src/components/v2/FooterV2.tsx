@@ -150,17 +150,6 @@ export function FooterV2() {
       }}
     >
       <div className="relative max-w-[1400px] mx-auto bg-cream-50 rounded-none border border-sand-300">
-        {/* Mascot on the 25% divider (desktop only) */}
-        <img
-          src={asset("/brand/mascot.svg")}
-          alt=""
-          aria-hidden="true"
-          width={140}
-          height={110}
-          loading="lazy"
-          className="hidden lg:block absolute left-[25%] top-[286px] -translate-x-1/2 -translate-y-1/2 h-[110px] w-auto object-contain pointer-events-none select-none z-10"
-        />
-
         <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* LEFT PANEL (25% desktop, full width top on tablet/phone) */}
           <div className="lg:col-span-3 bg-sand-100 px-6 py-8 md:px-10 md:py-10 lg:px-[44px] lg:py-[56px] flex flex-col md:flex-row md:items-center md:justify-between lg:flex-col lg:items-start lg:justify-start">
@@ -408,44 +397,12 @@ export function FooterV2() {
               </div>
             </div>
 
-            {/* Bottom Row: Journal teaser · Copyright · Mascot + Promise */}
-            <div className="mt-10 lg:mt-[56px] pt-6 md:pt-0 border-t border-sand-300 md:border-t-0 grid grid-cols-1 md:grid-cols-3 gap-8 items-end">
-              {/* Under Quick links: Journal teaser */}
-              <div className="order-1">
-                <Link
-                  href="/journal"
-                  className="group inline-block focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-4"
-                >
-                  <p className="font-heading text-[26px] tracking-[0.08em] text-cocoa-900 group-hover:text-blush-700 transition-colors">
-                    The Journal
-                  </p>
-                  <p className="font-body text-[13px] text-cocoa-500 mt-0.5">
-                    Little stories from our studio
-                  </p>
-                </Link>
-              </div>
-
-              {/* Under About us: Copyright */}
-              <div className="order-3 md:order-2 text-center md:text-left">
+            {/* Bottom Row: Copyright aligned under About us */}
+            <div className="mt-8 lg:mt-[40px] pt-6 md:pt-0 border-t border-sand-300 md:border-t-0 grid grid-cols-1 md:grid-cols-3">
+              <div className="md:col-start-2 md:px-6 lg:px-8 text-center md:text-left">
                 <p className="font-body text-[13px] text-cocoa-500">
                   &copy; <CurrentYear /> {siteConfig.name} All Rights Reserved
                 </p>
-              </div>
-
-              {/* Under Address: Promise + Mascot */}
-              <div className="order-2 md:order-3 flex items-center justify-between gap-4">
-                <p className="font-body text-[12px] tracking-[0.08em] uppercase text-cocoa-500 leading-[1.6] max-w-[200px]">
-                  EVERY PIECE PASSES ONE TEST: WOULD WE PUT THIS ON OUR MISHRI?
-                </p>
-                <img
-                  src={asset("/brand/mascot.svg")}
-                  alt=""
-                  aria-hidden="true"
-                  width={150}
-                  height={120}
-                  loading="lazy"
-                  className="h-[96px] lg:h-[120px] w-auto object-contain shrink-0"
-                />
               </div>
             </div>
           </div>
