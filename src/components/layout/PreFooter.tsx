@@ -97,7 +97,7 @@ export function PreFooter() {
       {/* A. Newsletter Band */}
       <section
         aria-labelledby="prefooter-newsletter-heading"
-        className="relative w-full bg-sand-100 py-[40px] px-[20px] md:py-0 md:h-[196px] flex items-center justify-center overflow-hidden"
+        className="relative w-full bg-sand-100 py-[40px] px-[20px] md:py-5 md:min-h-[196px] flex items-center justify-center overflow-hidden"
       >
         <div className="relative w-full max-w-[640px] mx-auto text-center">
           {/* 4 Decorative Palette Sparkles (two each side) */}
@@ -134,7 +134,12 @@ export function PreFooter() {
           </h2>
 
           <p className="font-body text-[14px] text-cocoa-700 mt-1.5 mb-4">
-            {PRE_FOOTER_CONFIG.newsletter.line}
+            Get{" "}
+            <strong className="font-bold text-cocoa-900">
+              {PRE_FOOTER_CONFIG.newsletter.offerPercent}% off
+            </strong>{" "}
+            your first order, and be the first to know about new collections,
+            little stories and restocks.
           </p>
 
           {isSubscribed ? (

@@ -21,17 +21,17 @@ interface PolaroidPlacement {
 }
 
 const POLAROID_PLACEMENTS: readonly PolaroidPlacement[] = [
-  { posClass: "lg:left-[6%] lg:top-[8%]", desktopDeg: -6, compactDeg: -3 },
+  { posClass: "lg:left-[6%] lg:top-[7%]", desktopDeg: -6, compactDeg: -3 },
   {
-    posClass: "lg:left-[20%] xl:left-[24%] lg:top-[46%]",
+    posClass: "lg:left-[20%] xl:left-[24%] lg:top-[40%]",
     desktopDeg: 4,
     compactDeg: 3,
   },
-  { posClass: "lg:left-[8%] lg:top-[62%]", desktopDeg: 5, compactDeg: -3 },
-  { posClass: "lg:left-[70%] lg:top-[6%]", desktopDeg: 6, compactDeg: 3 },
-  { posClass: "lg:left-[80%] lg:top-[48%]", desktopDeg: -5, compactDeg: -3 },
+  { posClass: "lg:left-[8%] lg:top-[54%]", desktopDeg: 5, compactDeg: -3 },
+  { posClass: "lg:left-[70%] lg:top-[5%]", desktopDeg: 6, compactDeg: 3 },
+  { posClass: "lg:left-[80%] lg:top-[40%]", desktopDeg: -5, compactDeg: -3 },
   {
-    posClass: "lg:left-[66%] xl:left-[62%] lg:top-[60%]",
+    posClass: "lg:left-[66%] xl:left-[62%] lg:top-[52%]",
     desktopDeg: -3,
     compactDeg: 3,
   },
@@ -133,7 +133,7 @@ export function Community() {
       aria-labelledby="community-heading"
       className="w-full bg-cream-50 py-[32px] px-[16px] md:py-[48px] md:px-[3.5%]"
     >
-      <div className="bg-sand-100 rounded-none relative overflow-hidden lg:h-[560px] xl:h-[640px]">
+      <div className="bg-sand-100 rounded-none relative overflow-hidden lg:h-[560px] xl:h-[670px]">
         {/* Centre text block (top on phone/tablet, centred on desktop) */}
         <div
           className={cn(

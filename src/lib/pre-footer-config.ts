@@ -1,11 +1,14 @@
+const OFFER_PERCENT = 10; // TODO: must match a real working code before launch
+
 export const PRE_FOOTER_CONFIG = Object.freeze({
   newsletter: Object.freeze({
     title: "Join our little world",
-    line: "Be the first to know about new collections, little stories from our studio and restocks.",
+    offerPercent: OFFER_PERCENT,
     placeholder: "Email address",
     buttonText: "Sign me up",
-    successText:
-      "Thank you for joining our little world. We'll be in touch soon.",
+    // TODO (Phase 7): generate the code + send the welcome email; until then
+    // this flow is a placeholder — do not launch without it.
+    successText: `Thank you for joining our little world! Your ${OFFER_PERCENT}% welcome code is on its way to your inbox.`,
   }),
   cultureLines: Object.freeze([
     "Every piece passes one test: would we put this on our Mishri?",
