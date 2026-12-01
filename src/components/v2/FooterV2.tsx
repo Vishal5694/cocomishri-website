@@ -150,9 +150,9 @@ export function FooterV2() {
       }}
     >
       <div className="max-w-[1400px] mx-auto bg-cream-50 rounded-none border border-sand-300">
-        <div className="grid grid-cols-1 lg:grid-cols-[372px_1fr]">
-          {/* LEFT PANEL (fixed 372px on desktop, full width top on tablet/phone) */}
-          <div className="bg-sand-100 px-6 py-[30px] md:px-[36px] lg:px-[36px] lg:py-[30px] flex flex-col md:flex-row md:items-center md:justify-between lg:flex-col lg:items-start lg:justify-start">
+        <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] min-[1400px]:grid-cols-[372px_1fr]">
+          {/* LEFT PANEL (320px at 1024-1399px, 372px at >=1400px) */}
+          <div className="bg-sand-100 px-6 py-[30px] md:px-[36px] lg:px-[28px] min-[1400px]:px-[36px] lg:py-[30px] flex flex-col md:flex-row md:items-center md:justify-between lg:flex-col lg:items-start lg:justify-start">
             <Link
               href="/"
               className="inline-flex items-center min-h-[44px] lg:min-h-0 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
@@ -243,11 +243,10 @@ export function FooterV2() {
           </div>
 
           {/* RIGHT AREA */}
-          <div className="min-w-0 px-6 py-6 md:px-9 md:pt-[30px] md:pb-[24px] lg:px-[8px] lg:pt-[30px] lg:pb-[24px] flex flex-col justify-between">
-            {/* Top Columns: 2 cols at 1024-1199px (address below), 3 cols at >=1200px */}
-            <div className="grid grid-cols-1 md:grid-cols-2 min-[1200px]:grid-cols-[1fr_1fr_minmax(360px,auto)] md:divide-x md:divide-sand-300">
+          <div className="min-w-0 px-6 py-6 md:px-9 md:pt-[30px] md:pb-[24px] lg:px-[16px] min-[1200px]:px-[24px] lg:pt-[30px] lg:pb-[24px]">
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-[max-content_1px_max-content_1px_max-content] lg:justify-between">
               {/* Col 1: Quick links */}
-              <div className="md:px-[36px] border-b border-sand-300 md:border-b-0 pb-3 md:pb-0">
+              <div className="lg:row-start-1 lg:col-start-1 md:pr-6 lg:px-[14px] min-[1200px]:px-[28px] border-b border-sand-300 md:border-b-0 pb-3 md:pb-0">
                 <button
                   type="button"
                   onClick={() =>
@@ -284,7 +283,7 @@ export function FooterV2() {
                     <li key={link.href} className="md:leading-[18px]">
                       <Link
                         href={link.href}
-                        className="inline-flex items-center min-h-[44px] md:min-h-0 md:inline font-body text-[14px] leading-[18px] text-cocoa-900 hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                        className="inline-flex items-center min-h-[44px] md:min-h-0 md:inline font-body text-[14px] leading-[18px] text-cocoa-900 hover:text-blush-700 hover:underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                       >
                         {link.label}
                       </Link>
@@ -293,8 +292,14 @@ export function FooterV2() {
                 </ul>
               </div>
 
+              {/* Divider 1 (desktop >= 1024px) */}
+              <div
+                aria-hidden="true"
+                className="hidden lg:block lg:row-start-1 lg:col-start-2 w-px bg-sand-300 self-stretch"
+              />
+
               {/* Col 2: About us + @cocomishri + 4 social icons */}
-              <div className="md:px-[36px] border-b border-sand-300 md:border-b-0 py-3 md:py-0">
+              <div className="lg:row-start-1 lg:col-start-3 md:px-6 lg:px-[14px] min-[1200px]:px-[28px] border-b border-sand-300 md:border-b-0 md:border-l md:border-sand-300 lg:border-l-0 py-3 md:py-0">
                 <button
                   type="button"
                   onClick={() =>
@@ -331,7 +336,7 @@ export function FooterV2() {
                     <li key={link.href} className="md:leading-[18px]">
                       <Link
                         href={link.href}
-                        className="inline-flex items-center min-h-[44px] md:min-h-0 md:inline font-body text-[14px] leading-[18px] text-cocoa-900 hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                        className="inline-flex items-center min-h-[44px] md:min-h-0 md:inline font-body text-[14px] leading-[18px] text-cocoa-900 hover:text-blush-700 hover:underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                       >
                         {link.label}
                       </Link>
@@ -342,7 +347,7 @@ export function FooterV2() {
                       href={siteConfig.social.instagram.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center min-h-[44px] md:min-h-0 md:inline font-body text-[14px] leading-[18px] text-cocoa-900 hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                      className="inline-flex items-center min-h-[44px] md:min-h-0 md:inline font-body text-[14px] leading-[18px] text-cocoa-900 hover:text-blush-700 hover:underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                     >
                       {siteConfig.social.instagram.handle}
                     </a>
@@ -366,8 +371,14 @@ export function FooterV2() {
                 </div>
               </div>
 
-              {/* Col 3: Address Block (full-width row at 1024-1199px, 3rd col at >=1200px) */}
-              <div className="md:col-span-2 min-[1200px]:col-span-1 md:px-[36px] pt-5 md:pt-6 min-[1200px]:pt-0 md:mt-6 min-[1200px]:mt-0 md:border-t min-[1200px]:border-t-0 md:border-sand-300 font-body text-[14px] leading-[23px] text-cocoa-900">
+              {/* Divider 2 (desktop >= 1024px) */}
+              <div
+                aria-hidden="true"
+                className="hidden lg:block lg:row-start-1 lg:col-start-4 w-px bg-sand-300 self-stretch"
+              />
+
+              {/* Col 3: Address Block (always 3rd column on >= 768px / >= 1024px) */}
+              <div className="lg:row-start-1 lg:col-start-5 md:pl-6 lg:px-[14px] min-[1200px]:px-[28px] md:border-l md:border-sand-300 lg:border-l-0 pt-5 md:pt-0 font-body text-[clamp(12px,0.95vw,14px)] leading-[1.65] text-cocoa-900">
                 <p className="font-semibold sm:whitespace-nowrap">
                   Registered &amp; Corporate Office:
                 </p>
@@ -403,12 +414,10 @@ export function FooterV2() {
                   </span>
                 </p>
               </div>
-            </div>
 
-            {/* Bottom Row: Copyright aligned to left edge of About us links */}
-            <div className="mt-[28px] pt-5 md:pt-0 border-t border-sand-300 md:border-t-0 grid grid-cols-1 md:grid-cols-2 min-[1200px]:grid-cols-[1fr_1fr_minmax(360px,auto)]">
-              <div className="md:col-start-2 md:px-[36px] text-center md:text-left">
-                <p className="font-body text-[12px] text-cocoa-500">
+              {/* Copyright aligned to left edge of About us column */}
+              <div className="md:col-start-2 lg:row-start-2 lg:col-start-3 md:px-6 lg:px-[14px] min-[1200px]:px-[28px] mt-[28px] pt-5 md:pt-0 border-t border-sand-300 md:border-t-0 text-center md:text-left">
+                <p className="font-body text-[12px] text-cocoa-500 whitespace-nowrap">
                   &copy; <CurrentYear /> {siteConfig.name} All Rights Reserved
                 </p>
               </div>
