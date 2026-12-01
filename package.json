@@ -6,6 +6,7 @@
     "dev": "next dev",
     "prebuild": "node scripts/check-locked.mjs",
     "build": "next build",
+    "postbuild": "node scripts/check-css.mjs",
     "start": "next start",
     "lint": "eslint",
     "lock:check": "node scripts/check-locked.mjs",
@@ -21,6 +22,7 @@
     "tailwind-merge": "^3.7.1"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
