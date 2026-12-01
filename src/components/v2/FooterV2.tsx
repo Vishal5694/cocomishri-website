@@ -14,7 +14,7 @@ function WhatsAppLineIcon({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className={className ?? "size-[22px]"}
+      className={className ?? "size-[18px]"}
       fill="none"
       stroke="currentColor"
       strokeWidth={1.5}
@@ -32,7 +32,7 @@ function InstagramIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="size-6"
+      className="size-[20px]"
       fill="none"
       stroke="currentColor"
       strokeWidth={1.6}
@@ -51,7 +51,7 @@ function FacebookIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="size-6"
+      className="size-[20px]"
       fill="none"
       stroke="currentColor"
       strokeWidth={1.6}
@@ -68,7 +68,7 @@ function XLogoIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="size-6"
+      className="size-[20px]"
       fill="none"
       stroke="currentColor"
       strokeWidth={1.6}
@@ -85,7 +85,7 @@ function LinkedInIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="size-6"
+      className="size-[20px]"
       fill="none"
       stroke="currentColor"
       strokeWidth={1.6}
@@ -149,10 +149,10 @@ export function FooterV2() {
           "repeating-linear-gradient(45deg, var(--color-sand-100), var(--color-sand-100) 16px, var(--color-sand-300) 16px, var(--color-sand-300) 32px)",
       }}
     >
-      <div className="relative max-w-[1400px] mx-auto bg-cream-50 rounded-none border border-sand-300">
-        <div className="grid grid-cols-1 lg:grid-cols-12">
-          {/* LEFT PANEL (25% desktop, full width top on tablet/phone) */}
-          <div className="lg:col-span-3 bg-sand-100 px-6 py-8 md:px-10 md:py-10 lg:px-[44px] lg:py-[56px] flex flex-col md:flex-row md:items-center md:justify-between lg:flex-col lg:items-start lg:justify-start">
+      <div className="max-w-[1400px] mx-auto bg-cream-50 rounded-none border border-sand-300">
+        <div className="flex flex-col lg:flex-row">
+          {/* LEFT PANEL (fixed 372px on desktop, full width top on tablet/phone) */}
+          <div className="w-full lg:w-[372px] shrink-0 bg-sand-100 px-6 py-[30px] md:px-[36px] lg:px-[36px] lg:py-[30px] flex flex-col md:flex-row md:items-center md:justify-between lg:flex-col lg:items-start lg:justify-start">
             <Link
               href="/"
               className="inline-flex items-center min-h-[44px] focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
@@ -160,23 +160,23 @@ export function FooterV2() {
               <Image
                 src={asset("/brand/full-logo.svg")}
                 alt="Cocomishri — Where little dreams wear love"
-                width={380}
-                height={140}
-                className="h-[110px] lg:h-[140px] w-auto object-contain"
+                width={260}
+                height={96}
+                className="h-[96px] w-auto object-contain"
                 loading="lazy"
               />
             </Link>
 
-            <div className="mt-8 md:mt-0 lg:mt-[48px] space-y-8 md:space-y-6 lg:space-y-[48px]">
+            <div className="mt-[26px] md:mt-0 lg:mt-[26px] space-y-6 lg:space-y-[40px]">
               {/* Emails block */}
               <div className="flex items-start gap-3">
                 <Mail
-                  size={26}
+                  size={22}
                   strokeWidth={1.5}
                   className="text-cocoa-700 shrink-0 mt-0.5"
                   aria-hidden="true"
                 />
-                <div className="flex flex-col space-y-[8px] font-body text-[16px] text-cocoa-900">
+                <div className="flex flex-col font-body text-[13px] leading-[21px] text-cocoa-900">
                   <a
                     href={`mailto:${siteConfig.emails.general}`}
                     className="hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
@@ -200,42 +200,44 @@ export function FooterV2() {
 
               {/* Phone + WhatsApp CHAT + Hours */}
               <div>
-                <div className="flex items-center gap-3 font-body text-[16px] text-cocoa-900">
-                  <Phone
-                    size={22}
-                    strokeWidth={1.5}
-                    className="text-cocoa-700 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <a
-                    href={siteConfig.phoneHref}
-                    className="hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-                  >
-                    {siteConfig.phone}
-                  </a>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-body text-[13px] leading-[21px] text-cocoa-900">
+                  <span className="inline-flex items-center gap-2.5">
+                    <Phone
+                      size={18}
+                      strokeWidth={1.5}
+                      className="text-cocoa-700 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <a
+                      href={siteConfig.phoneHref}
+                      className="hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                    >
+                      {siteConfig.phone}
+                    </a>
+                  </span>
+
+                  <span className="inline-flex items-center gap-2">
+                    <WhatsAppLineIcon className="size-[18px] text-cocoa-700 shrink-0" />
+                    <a
+                      href={`https://wa.me/${siteConfig.whatsapp}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-body font-semibold text-[13px] uppercase tracking-[0.06em] text-cocoa-900 underline underline-offset-4 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                    >
+                      CHAT
+                    </a>
+                  </span>
                 </div>
 
-                <div className="mt-[20px] flex items-center gap-3">
-                  <WhatsAppLineIcon className="size-[22px] text-cocoa-700 shrink-0" />
-                  <a
-                    href={`https://wa.me/${siteConfig.whatsapp}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-body font-semibold text-[15px] uppercase tracking-[0.08em] text-cocoa-900 underline underline-offset-4 hover:text-blush-700 min-h-[44px] inline-flex items-center focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-                  >
-                    CHAT
-                  </a>
-                </div>
-
-                <p className="pl-[34px] mt-1 font-body text-[14px] text-cocoa-700">
+                <p className="pl-[28px] mt-1 font-body text-[13px] leading-[21px] text-cocoa-700">
                   {siteConfig.supportHours}
                 </p>
               </div>
             </div>
           </div>
 
-          {/* RIGHT AREA (75% desktop) */}
-          <div className="lg:col-span-9 px-6 py-8 md:px-10 md:py-10 lg:pt-[56px] lg:px-[48px] lg:pb-[44px] flex flex-col justify-between">
+          {/* RIGHT AREA */}
+          <div className="flex-1 min-w-0 px-6 py-6 md:px-[44px] md:pt-[30px] md:pb-[24px] flex flex-col justify-between">
             {/* Top 3 Columns with vertical dividers on tablet/desktop */}
             <div className="grid grid-cols-1 md:grid-cols-3 md:divide-x md:divide-sand-300">
               {/* Col 1: Quick links */}
@@ -248,11 +250,11 @@ export function FooterV2() {
                     )
                   }
                   aria-expanded={openCol === quickCol.title}
-                  className="md:hidden w-full min-h-[44px] flex items-center justify-between font-heading [font-variation-settings:'SOFT'_75] font-medium text-[20px] text-cocoa-900 text-left focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                  className="md:hidden w-full min-h-[44px] flex items-center justify-between font-heading [font-variation-settings:'SOFT'_75] font-medium text-[16px] text-cocoa-900 text-left focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                 >
                   <span>{quickCol.title}</span>
                   <ChevronDown
-                    size={18}
+                    size={16}
                     strokeWidth={1.5}
                     className={cn(
                       "transition-transform duration-200",
@@ -262,13 +264,13 @@ export function FooterV2() {
                   />
                 </button>
 
-                <h3 className="hidden md:block font-heading [font-variation-settings:'SOFT'_75] font-medium text-[24px] text-cocoa-900 mb-[32px]">
+                <h3 className="hidden md:block font-heading [font-variation-settings:'SOFT'_75] font-medium text-[16px] leading-tight text-cocoa-900 mb-[26px]">
                   {quickCol.title}
                 </h3>
 
                 <ul
                   className={cn(
-                    "space-y-1 md:space-y-[22px] pt-2 md:pt-0",
+                    "space-y-0 md:space-y-[15px] pt-1 md:pt-0",
                     openCol === quickCol.title ? "block" : "hidden md:block"
                   )}
                 >
@@ -276,7 +278,7 @@ export function FooterV2() {
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="inline-flex items-center min-h-[44px] md:min-h-0 font-body text-[16px] md:text-[17px] text-cocoa-900 hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                        className="inline-flex items-center min-h-[44px] md:min-h-0 font-body text-[14px] leading-[18px] text-cocoa-900 hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                       >
                         {link.label}
                       </Link>
@@ -295,11 +297,11 @@ export function FooterV2() {
                     )
                   }
                   aria-expanded={openCol === aboutCol.title}
-                  className="md:hidden w-full min-h-[44px] flex items-center justify-between font-heading [font-variation-settings:'SOFT'_75] font-medium text-[20px] text-cocoa-900 text-left focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                  className="md:hidden w-full min-h-[44px] flex items-center justify-between font-heading [font-variation-settings:'SOFT'_75] font-medium text-[16px] text-cocoa-900 text-left focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                 >
                   <span>{aboutCol.title}</span>
                   <ChevronDown
-                    size={18}
+                    size={16}
                     strokeWidth={1.5}
                     className={cn(
                       "transition-transform duration-200",
@@ -309,13 +311,13 @@ export function FooterV2() {
                   />
                 </button>
 
-                <h3 className="hidden md:block font-heading [font-variation-settings:'SOFT'_75] font-medium text-[24px] text-cocoa-900 mb-[32px]">
+                <h3 className="hidden md:block font-heading [font-variation-settings:'SOFT'_75] font-medium text-[16px] leading-tight text-cocoa-900 mb-[26px]">
                   {aboutCol.title}
                 </h3>
 
                 <ul
                   className={cn(
-                    "space-y-1 md:space-y-[22px] pt-2 md:pt-0",
+                    "space-y-0 md:space-y-[15px] pt-1 md:pt-0",
                     openCol === aboutCol.title ? "block" : "hidden md:block"
                   )}
                 >
@@ -323,7 +325,7 @@ export function FooterV2() {
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="inline-flex items-center min-h-[44px] md:min-h-0 font-body text-[16px] md:text-[17px] text-cocoa-900 hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                        className="inline-flex items-center min-h-[44px] md:min-h-0 font-body text-[14px] leading-[18px] text-cocoa-900 hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                       >
                         {link.label}
                       </Link>
@@ -334,7 +336,7 @@ export function FooterV2() {
                       href={siteConfig.social.instagram.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center min-h-[44px] md:min-h-0 font-body text-[16px] md:text-[17px] text-cocoa-900 hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                      className="inline-flex items-center min-h-[44px] md:min-h-0 font-body text-[14px] leading-[18px] text-cocoa-900 hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                     >
                       {siteConfig.social.instagram.handle}
                     </a>
@@ -342,7 +344,7 @@ export function FooterV2() {
                 </ul>
 
                 {/* 4 Social Icons — always visible on phone, tablet, and desktop */}
-                <div className="mt-4 md:mt-6 flex items-center gap-[28px]">
+                <div className="mt-[16px] flex items-center gap-[22px]">
                   {socialItems.map((item) => (
                     <a
                       key={item.key}
@@ -350,7 +352,7 @@ export function FooterV2() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={item.label}
-                      className="min-h-[44px] min-w-[24px] inline-flex items-center justify-center text-cocoa-900 hover:text-blush-700 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                      className="min-h-[44px] md:min-h-0 inline-flex items-center justify-center text-cocoa-900 hover:text-blush-700 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                     >
                       {item.icon}
                     </a>
@@ -359,7 +361,7 @@ export function FooterV2() {
               </div>
 
               {/* Col 3: Address Block (no column title) */}
-              <div className="md:pl-6 lg:pl-8 pt-6 md:pt-0 font-body text-[15px] leading-[1.75] text-cocoa-900">
+              <div className="md:pl-6 lg:pl-8 pt-5 md:pt-0 font-body text-[14px] leading-[23px] text-cocoa-900">
                 <p className="font-semibold">
                   Registered &amp; Corporate Office:
                 </p>
@@ -368,7 +370,7 @@ export function FooterV2() {
                 </p>
                 <p>House No. 20, Lane No. 3, Near Pitanjali Store,</p>
                 <p>Faridabad, Haryana - 121005, India.</p>
-                <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1">
                   <span>
                     CIN:{" "}
                     <span
@@ -398,9 +400,9 @@ export function FooterV2() {
             </div>
 
             {/* Bottom Row: Copyright aligned under About us */}
-            <div className="mt-8 lg:mt-[40px] pt-6 md:pt-0 border-t border-sand-300 md:border-t-0 grid grid-cols-1 md:grid-cols-3">
+            <div className="mt-[24px] pt-5 md:pt-0 border-t border-sand-300 md:border-t-0 grid grid-cols-1 md:grid-cols-3">
               <div className="md:col-start-2 md:px-6 lg:px-8 text-center md:text-left">
-                <p className="font-body text-[13px] text-cocoa-500">
+                <p className="font-body text-[12px] text-cocoa-500">
                   &copy; <CurrentYear /> {siteConfig.name} All Rights Reserved
                 </p>
               </div>
