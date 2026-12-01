@@ -251,7 +251,7 @@ export function FooterV2() {
                 className="hidden lg:block lg:row-start-1 lg:col-start-2 w-px bg-sand-300 self-stretch"
               />
 
-              {/* Col 2: About us + @cocomishri + 4 social icons */}
+              {/* Col 2: About us + 4 social icons */}
               <div className="lg:row-start-1 lg:col-start-3 md:px-6 lg:px-[14px] min-[1200px]:px-[28px] border-b border-sand-300 md:border-b-0 md:border-l md:border-sand-300 lg:border-l-0 py-3 md:py-0">
                 <button
                   type="button"
@@ -295,16 +295,6 @@ export function FooterV2() {
                       </Link>
                     </li>
                   ))}
-                  <li className="md:leading-[18px]">
-                    <a
-                      href={siteConfig.social.instagram.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center min-h-[44px] md:min-h-0 md:inline font-body text-[14px] leading-[18px] text-cocoa-900 hover:text-blush-700 hover:underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-                    >
-                      {siteConfig.social.instagram.handle}
-                    </a>
-                  </li>
                 </ul>
 
                 {/* 4 Social Icons — always visible on phone, tablet, and desktop */}
