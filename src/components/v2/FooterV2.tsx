@@ -151,95 +151,48 @@ export function FooterV2() {
     >
       <div className="max-w-[1400px] mx-auto bg-cream-50 rounded-none border border-sand-300">
         <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] min-[1400px]:grid-cols-[372px_1fr]">
-          {/* LEFT PANEL (320px at 1024-1399px, 372px at >=1400px) */}
-          <div className="bg-sand-100 px-6 py-[30px] md:px-[36px] lg:px-[28px] min-[1400px]:px-[36px] lg:py-[30px] flex flex-col md:flex-row md:items-center md:justify-between lg:flex-col lg:items-start lg:justify-start">
+          {/* LEFT PANEL — everything centred */}
+          <div className="bg-sand-100 px-6 py-[30px] lg:px-[28px] min-[1400px]:px-[36px] flex flex-col items-center justify-center text-center">
             <Link
               href="/"
-              className="inline-flex items-center min-h-[44px] lg:min-h-0 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+              className="inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
             >
               <Image
                 src={asset("/brand/full-logo.svg")}
                 alt="Cocomishri — Where little dreams wear love"
                 width={260}
                 height={96}
-                className="h-[96px] w-auto object-contain block"
+                className="h-[96px] w-auto object-contain block mx-auto"
                 loading="lazy"
               />
             </Link>
 
-            <div className="mt-[26px] md:mt-0 lg:mt-[26px] space-y-6 lg:space-y-[40px]">
-              {/* Emails row: [22px icon box] + 12px gap + 3 emails */}
-              <div className="flex items-start gap-[12px]">
-                <span className="w-[22px] shrink-0 flex items-start justify-center pt-0.5">
-                  <Mail
-                    size={22}
-                    strokeWidth={1.5}
-                    className="text-cocoa-700"
-                    aria-hidden="true"
-                  />
-                </span>
-                <div className="flex flex-col font-body text-[13px] leading-[21px] text-cocoa-900">
-                  <a
-                    href={`mailto:${siteConfig.emails.general}`}
-                    className="hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-                  >
-                    {siteConfig.emails.general}
-                  </a>
-                  <a
-                    href={`mailto:${siteConfig.emails.care}`}
-                    className="hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-                  >
-                    {siteConfig.emails.care}
-                  </a>
-                  <a
-                    href={`mailto:${siteConfig.emails.corporate}`}
-                    className="hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-                  >
-                    {siteConfig.emails.corporate}
-                  </a>
-                </div>
-              </div>
-
-              {/* Phone + CHAT row, and Hours row aligned via shared 22px icon box */}
-              <div>
-                <div className="flex items-center gap-[12px] font-body text-[13px] leading-[21px] text-cocoa-900">
-                  <span className="w-[22px] shrink-0 flex items-center justify-center">
-                    <Phone
-                      size={18}
-                      strokeWidth={1.5}
-                      className="text-cocoa-700"
-                      aria-hidden="true"
-                    />
-                  </span>
-                  <div className="flex flex-wrap items-center">
-                    <a
-                      href={siteConfig.phoneHref}
-                      className="hover:text-blush-700 hover:underline whitespace-nowrap focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-                    >
-                      {siteConfig.phone}
-                    </a>
-                    <span className="ml-[24px] inline-flex items-center gap-2 whitespace-nowrap">
-                      <WhatsAppLineIcon className="size-[18px] text-cocoa-700 shrink-0" />
-                      <a
-                        href={`https://wa.me/${siteConfig.whatsapp}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-body font-semibold text-[13px] uppercase tracking-[0.06em] text-cocoa-900 underline underline-offset-4 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-                      >
-                        CHAT
-                      </a>
-                    </span>
-                  </div>
-                </div>
-
-                <div className="mt-1 flex items-start gap-[12px]">
-                  <span className="w-[22px] shrink-0" aria-hidden="true" />
-                  <p className="font-body text-[13px] leading-[21px] text-cocoa-700">
-                    {siteConfig.supportHours}
-                  </p>
-                </div>
+            {/* Emails: icon on its own line, emails centred below */}
+            <div className="mt-[28px] flex flex-col items-center">
+              <Mail size={22} strokeWidth={1.5} className="text-cocoa-700" aria-hidden="true" />
+              <div className="mt-2 flex flex-col items-center font-body text-[13px] leading-[21px] text-cocoa-900">
+                <a href={`mailto:${siteConfig.emails.general}`} className="hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2">{siteConfig.emails.general}</a>
+                <a href={`mailto:${siteConfig.emails.care}`} className="hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2">{siteConfig.emails.care}</a>
+                <a href={`mailto:${siteConfig.emails.corporate}`} className="hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2">{siteConfig.emails.corporate}</a>
               </div>
             </div>
+
+            {/* Phone + CHAT row, centred */}
+            <div className="mt-[28px] flex items-center justify-center gap-[20px] font-body text-[13px] leading-[21px] text-cocoa-900 whitespace-nowrap">
+              <span className="inline-flex items-center gap-2">
+                <Phone size={18} strokeWidth={1.5} className="text-cocoa-700" aria-hidden="true" />
+                <a href={siteConfig.phoneHref} className="hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2">{siteConfig.phone}</a>
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <WhatsAppLineIcon className="size-[18px] text-cocoa-700 shrink-0" />
+                <a href={`https://wa.me/${siteConfig.whatsapp}`} target="_blank" rel="noopener noreferrer" className="font-semibold uppercase tracking-[0.06em] underline underline-offset-4 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2">CHAT</a>
+              </span>
+            </div>
+
+            {/* Hours, centred */}
+            <p className="mt-1 font-body text-[13px] leading-[21px] text-cocoa-700">
+              {siteConfig.supportHours}
+            </p>
           </div>
 
           {/* RIGHT AREA */}
