@@ -369,7 +369,7 @@ export function FooterV2() {
               </div>
 
               {/* Copyright aligned to left edge of About us column */}
-              <div className="md:col-start-2 lg:row-start-2 lg:col-start-3 md:px-6 lg:px-[14px] min-[1200px]:px-[28px] mt-[28px] pt-5 md:pt-0 border-t border-sand-300 md:border-t-0 text-center md:text-left">
+              <div className="md:col-start-2 lg:row-start-2 lg:col-start-3 lg:col-end-6 md:px-6 lg:px-[14px] min-[1200px]:px-[28px] mt-[28px] pt-5 md:pt-0 border-t border-sand-300 md:border-t-0 text-center md:text-left">
                 <p className="font-body text-[12px] text-cocoa-500 whitespace-nowrap">
                   &copy; <CurrentYear /> {siteConfig.name} All Rights Reserved
                 </p>
