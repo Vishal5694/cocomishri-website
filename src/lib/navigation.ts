@@ -214,30 +214,28 @@ export interface FooterColumn {
 
 export const footerColumns: FooterColumn[] = [
   {
-    title: "SHOP",
+    title: "Quick links",
     links: [
-      col("Baby + Toddler", "baby-toddler"),
-      col("Baby girls", "baby-girls"),
-      col("Baby boys", "baby-boys"),
-      col("Girls", "girls"),
-      col("Boys", "boys"),
-      col("Occasions", "occasions"),
-      col("New in", "baby-new-in"),
-      { label: "Gift shop", href: "/gifting" },
+      { label: "Track your order", href: "/track-order" },
+      { label: "Start a return", href: "/returns/start" },
+      { label: "Shipping & returns", href: "/shipping" },
+      { label: "Size guide", href: "/size-guide" },
+      { label: "FAQs", href: "/faq" },
+      { label: "Terms & conditions", href: "/terms" },
+      { label: "Privacy policy", href: "/privacy" },
     ],
   },
   {
-    title: "ABOUT",
+    title: "About us",
     links: [
       { label: "Our story", href: "/our-story" },
-      { label: "Made under our own watch", href: "/our-story#made-under-our-watch" },
+      {
+        label: "Made under our own watch",
+        href: "/our-story#made-under-our-watch",
+      },
       { label: "Fabric & care", href: "/fabric-care" },
-      { label: "Journal", href: "/journal" },
+      { label: "Contact us", href: "/contact" },
     ],
-  },
-  {
-    title: "SUPPORT",
-    links: supportLinks,
   },
 ];
 

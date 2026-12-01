@@ -9,6 +9,9 @@ export interface SocialLinks {
   x?: {
     url: string;
   };
+  linkedin?: {
+    url: string;
+  };
   pinterest?: {
     url: string;
   };
@@ -23,17 +26,26 @@ export interface SiteConfig {
   tagline: string;
   logoTagline: string;
   email: string;
+  emails: {
+    general: string;
+    care: string;
+    corporate: string;
+  };
   instagram: {
     handle: string;
     url: string;
   };
   social: SocialLinks;
   phone: string;
+  phoneHref: string;
   whatsapp: string;
+  supportHours: string;
   legal: {
     entityName: string;
+    cin: string;
     gstin: string;
     address: string;
+    corporateAddress: string;
   };
   shipping: {
     prepaidFree: boolean;
@@ -77,12 +89,20 @@ const returnsConfig = {
   reviewTimeText: "within 24–48 hours",
 };
 
+const registeredAddress =
+  "House No. 20, Lane No. 3, Near Pitanjali Store, Faridabad, Haryana 121005, India";
+
 export const siteConfig: SiteConfig = {
   name: "Cocomishri",
   domain: "cocomishri.com",
   tagline: "Sweet like Mishri. Soft like a hug.",
   logoTagline: "Where little dreams wear love",
-  email: "info@cocomishri.com",
+  email: "connect@cocomishri.com",
+  emails: {
+    general: "connect@cocomishri.com",
+    care: "care@cocomishri.com",
+    corporate: "corporate@cocomishri.com",
+  },
   instagram: {
     handle: "@cocomishri",
     url: "https://instagram.com/cocomishri",
@@ -93,18 +113,25 @@ export const siteConfig: SiteConfig = {
       url: "https://instagram.com/cocomishri",
     },
     facebook: {
-      url: "#", // TODO: replace with real Facebook URL before launch
+      url: "https://www.facebook.com/cocomishri", // TODO verify before launch
     },
     x: {
-      url: "#", // TODO: replace with real X URL before launch
+      url: "https://x.com/cocomishri", // TODO verify before launch
+    },
+    linkedin: {
+      url: "https://www.linkedin.com/company/cocomishri", // TODO verify before launch
     },
   },
-  phone: "PLACEHOLDER_PHONE",
-  whatsapp: "PLACEHOLDER_WHATSAPP",
+  phone: "+91 98715 55951",
+  phoneHref: "tel:+919871555951",
+  whatsapp: "919871555951",
+  supportHours: "Mon–Sat 9:00 AM to 6:00 PM (IST)",
   legal: {
-    entityName: "PLACEHOLDER_LEGAL_ENTITY",
+    entityName: "Swarnagaurav Ventures Private Limited",
+    cin: "PLACEHOLDER_CIN",
     gstin: "PLACEHOLDER_GSTIN",
-    address: "PLACEHOLDER_FULL_ADDRESS",
+    address: registeredAddress,
+    corporateAddress: registeredAddress,
   },
   shipping: shippingConfig,
   returns: returnsConfig,
@@ -127,5 +154,5 @@ export const siteConfig: SiteConfig = {
       enabled: false,
       note: "International shipping is coming soon. Write to us at care@cocomishri.com.",
     },
-  } as const,
+  },
 };

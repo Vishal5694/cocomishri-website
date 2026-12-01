@@ -7,7 +7,7 @@ import { TopBar } from "@/components/header/TopBar";
 import { SiteHeader } from "@/components/header/SiteHeader";
 import { PreFooter } from "@/components/layout/PreFooter";
 import { FooterV2 } from "@/components/v2/FooterV2";
-import { WhatsAppButton } from "./WhatsAppButton";
+import { WhatsAppFloat } from "./WhatsAppFloat";
 import {
   CustomizerProvider,
   isCustomizerEnabled,
@@ -48,7 +48,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       </main>
       <PreFooter />
       <FooterV2 />
-      <WhatsAppButton />
+      <WhatsAppFloat />
       {CustomizerPanel ? <CustomizerPanel /> : null}
     </>
   );
