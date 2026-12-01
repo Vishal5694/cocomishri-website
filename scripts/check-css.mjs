@@ -30,3 +30,14 @@ if (!hasTailwind) {
   console.error("CSS CHECK FAILED: Tailwind classes missing");
   process.exit(1);
 }
+
+if (process.env.NEXT_PUBLIC_SHOW_SAMPLE_IMAGES === "true") {
+  const indexPath = path.resolve(process.cwd(), "out/index.html");
+  const indexHtml = fs.existsSync(indexPath)
+    ? fs.readFileSync(indexPath, "utf8")
+    : "";
+  if (!indexHtml.includes("images.unsplash.com")) {
+    console.error("PREVIEW CHECK FAILED: sample images missing");
+    process.exit(1);
+  }
+}
