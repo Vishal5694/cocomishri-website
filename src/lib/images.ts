@@ -426,6 +426,49 @@ export const images = {
     shot: "Mother smiling at her baby (phone story video poster)",
     ratio: "4/5",
   },
+  // Community section (real files later: /images/home/community-1.webp … community-6.webp)
+  "community-1": {
+    src: null,
+    sampleSrc: u("1608365151231-7dbed3034787"),
+    alt: "",
+    shot: "Community photo 1",
+    ratio: "3/4",
+  },
+  "community-2": {
+    src: null,
+    sampleSrc: u("1578178107900-e8ef3855b9cf"),
+    alt: "",
+    shot: "Community photo 2",
+    ratio: "3/4",
+  },
+  "community-3": {
+    src: null,
+    sampleSrc: u("1662916269397-3c1a71515735"),
+    alt: "",
+    shot: "Community photo 3",
+    ratio: "3/4",
+  },
+  "community-4": {
+    src: null,
+    sampleSrc: u("1700751616070-f7ed13448630"),
+    alt: "",
+    shot: "Community photo 4",
+    ratio: "3/4",
+  },
+  "community-5": {
+    src: null,
+    sampleSrc: u("1583710457367-47de0ea21fef"),
+    alt: "",
+    shot: "Community photo 5",
+    ratio: "3/4",
+  },
+  "community-6": {
+    src: null,
+    sampleSrc: u("1627297713549-4a630282c760"),
+    alt: "",
+    shot: "Community photo 6",
+    ratio: "3/4",
+  },
 } as const satisfies Record<string, ImageEntry>;
 
 export type ImageKey = keyof typeof images;

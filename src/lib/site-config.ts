@@ -18,6 +18,7 @@ export interface SocialLinks {
   youtube?: {
     url: string;
   };
+  whatsappCommunity: string;
 }
 
 export interface SiteConfig {
@@ -121,6 +122,7 @@ export const siteConfig: SiteConfig = {
     linkedin: {
       url: "https://www.linkedin.com/company/cocomishri", // TODO verify before launch
     },
+    whatsappCommunity: "#", // TODO: replace with https://chat.whatsapp.com/... invite link
   },
   phone: "+91 98715 55951",
   phoneHref: "tel:+919871555951",

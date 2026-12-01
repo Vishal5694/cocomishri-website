@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { getImageProps } from "next/image";
-import { Truck, Eye, RotateCcw, Feather } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { BrandImage } from "@/components/ui/BrandImage";
 import { HeroSliderV2, type HeroSlideData } from "@/components/v2/HeroSliderV2";
 import { WorldOfCocomishri } from "@/components/home/WorldOfCocomishri";
 import { DepartmentSection } from "@/components/home/DepartmentSection";
@@ -15,8 +11,7 @@ import { Clothesline } from "@/components/home/Clothesline";
 import { Occasions } from "@/components/home/Occasions";
 import { GoodNews } from "@/components/home/GoodNews";
 import { GiftUnwrap } from "@/components/home/GiftUnwrap";
-import { Section } from "@/components/ui/Section";
-import { siteConfig } from "@/lib/site-config";
+import { Community } from "@/components/home/Community";
 import { images, type ImageEntry, type ImageKey } from "@/lib/images";
 
 export const metadata: Metadata = {
@@ -24,19 +19,6 @@ export const metadata: Metadata = {
   description:
     "Soft, comfortable kidswear for little moments, made under our own watch. Free shipping on all prepaid orders.",
 };
-
-const instagramKeys: ImageKey[] = [
-  "instagram-1",
-  "instagram-2",
-  "instagram-3",
-  "instagram-4",
-  "instagram-5",
-  "instagram-6",
-  "instagram-7",
-  "instagram-8",
-  "instagram-9",
-  "instagram-10",
-];
 
 function resolveHeroSrc(entry: ImageEntry): string | null {
   const isDev = process.env.NODE_ENV !== "production";
@@ -157,106 +139,7 @@ export default function HomePage() {
 
       <GiftUnwrap />
 
-      {/* 2.7 Why Cocomishri (bg cream-50) */}
-      <Section bg="cream-50">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
-          <div>
-            <BrandImage
-              imageKey="why-cocomishri"
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="w-full shadow-sm"
-            />
-          </div>
-
-          <div className="space-y-6 max-w-xl lg:max-w-none flex flex-col justify-center">
-            <div>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-medium text-cocoa-900 leading-tight">
-                Why Cocomishri
-              </h2>
-              <p className="text-base text-cocoa-700 mt-3 leading-relaxed">
-                Every piece is made under our own watch. We ask one question each time: would we put this on our Mishri?
-              </p>
-            </div>
-
-            {/* 4 Items: ONE row of 4 on desktop (>=1024px), 2x2 below */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 pt-2">
-              <div className="space-y-2">
-                <Truck className="size-8 text-caramel-700 shrink-0" strokeWidth={1.5} />
-                <p className="text-sm font-medium text-cocoa-900 leading-snug">
-                  Free shipping on prepaid
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Eye className="size-8 text-caramel-700 shrink-0" strokeWidth={1.5} />
-                <p className="text-sm font-medium text-cocoa-900 leading-snug">
-                  Made under our own watch
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <RotateCcw className="size-8 text-caramel-700 shrink-0" strokeWidth={1.5} />
-                <p className="text-sm font-medium text-cocoa-900 leading-snug">
-                  Easy {siteConfig.returns.windowDays}-day returns
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Feather className="size-8 text-caramel-700 shrink-0" strokeWidth={1.5} />
-                <p className="text-sm font-medium text-cocoa-900 leading-snug">
-                  Gentle on little skin
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3 pt-4">
-              <Link href="/our-story">
-                <Button variant="secondary">Our story</Button>
-              </Link>
-              <Link href="/shipping">
-                <Button variant="secondary">Shipping & returns</Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </Section>
-
-      {/* 2.8 Instagram grid (bg cream-50) */}
-      <Section bg="cream-50">
-        <div className="text-center space-y-2 mb-8">
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-heading font-medium text-cocoa-900">
-            Follow our little world
-          </h2>
-          <a
-            href={siteConfig.instagram.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[44px] inline-flex items-center justify-center text-base font-semibold text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2 rounded-pill px-2"
-          >
-            {siteConfig.instagram.handle} on Instagram
-          </a>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
-          {instagramKeys.map((key) => (
-            <a
-              key={key}
-              href={siteConfig.instagram.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="View on Instagram"
-              className="group block rounded-[24px] overflow-hidden focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2 transition-transform"
-            >
-              <BrandImage
-                imageKey={key}
-                ratioOverride="1/1"
-                sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
-                className="w-full transition-transform duration-300 group-hover:scale-105"
-              />
-            </a>
-          ))}
-        </div>
-      </Section>
+      <Community />
     </div>
   );
 }
