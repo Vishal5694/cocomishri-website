@@ -1,31 +1,29 @@
 import { siteConfig } from "@/lib/site-config";
 import type { ImageKey } from "@/lib/images";
 
-// Customer photos show children: add only with the parent's written permission.
+// Customer photos show children — written parent permission first.
 
 export interface CommunityPhotoSlot {
   imageKey: ImageKey;
   /** Describe the outfit/moment when real photos are added; never a child's name. */
   alt: string;
-  /** Optional external link; empty means static photo (no link). */
-  href: string;
-  focusX: number;
-  focusY: number;
+  /** Optional caption for the polaroid strip; empty = no caption. */
+  caption: string;
 }
 
 export const COMMUNITY_CONFIG = {
-  eyebrow: "THE COCOMISHRI FAMILY",
   heading: "Little ones, big family",
-  body: "Share little moments, swap tips and hear about new collections first, with parents just like you.",
-  button: {
+  primaryLink: {
     text: "JOIN THE COMMUNITY",
     href: siteConfig.social.whatsappCommunity,
   },
+  primaryNote: "Our WhatsApp community for parents",
   photos: [
-    { imageKey: "community-1", alt: "", href: "", focusX: 50, focusY: 50 },
-    { imageKey: "community-2", alt: "", href: "", focusX: 50, focusY: 50 },
-    { imageKey: "community-3", alt: "", href: "", focusX: 50, focusY: 50 },
-    { imageKey: "community-4", alt: "", href: "", focusX: 50, focusY: 50 },
-    { imageKey: "community-5", alt: "", href: "", focusX: 50, focusY: 50 },
+    { imageKey: "community-1", alt: "", caption: "" },
+    { imageKey: "community-2", alt: "", caption: "" },
+    { imageKey: "community-3", alt: "", caption: "" },
+    { imageKey: "community-4", alt: "", caption: "" },
+    { imageKey: "community-5", alt: "", caption: "" },
+    { imageKey: "community-6", alt: "", caption: "" },
   ] satisfies CommunityPhotoSlot[],
 } as const;

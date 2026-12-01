@@ -460,7 +460,14 @@ export const images = {
     sampleSrc: u("1627297713549-4a630282c760"),
     alt: "",
     shot: "Community photo 5",
-    ratio: "1/1",
+    ratio: "4/5",
+  },
+  "community-6": {
+    src: null,
+    sampleSrc: u("1608365151231-7dbed3034787"),
+    alt: "",
+    shot: "Community photo 6",
+    ratio: "4/5",
   },
 } as const satisfies Record<string, ImageEntry>;
 

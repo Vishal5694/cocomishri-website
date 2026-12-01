@@ -14,6 +14,29 @@ function resolveEntrySrc(entry: ImageEntry | undefined): string | null {
   return entry.src || (showSample ? entry.sampleSrc : null);
 }
 
+interface PolaroidPlacement {
+  posClass: string;
+  desktopDeg: number;
+  compactDeg: number;
+}
+
+const POLAROID_PLACEMENTS: readonly PolaroidPlacement[] = [
+  { posClass: "lg:left-[6%] lg:top-[8%]", desktopDeg: -6, compactDeg: -3 },
+  {
+    posClass: "lg:left-[20%] xl:left-[24%] lg:top-[46%]",
+    desktopDeg: 4,
+    compactDeg: 3,
+  },
+  { posClass: "lg:left-[8%] lg:top-[62%]", desktopDeg: 5, compactDeg: -3 },
+  { posClass: "lg:left-[70%] lg:top-[6%]", desktopDeg: 6, compactDeg: 3 },
+  { posClass: "lg:left-[80%] lg:top-[48%]", desktopDeg: -5, compactDeg: -3 },
+  {
+    posClass: "lg:left-[66%] xl:left-[62%] lg:top-[60%]",
+    desktopDeg: -3,
+    compactDeg: 3,
+  },
+];
+
 export function Community() {
   const cfg = COMMUNITY_CONFIG;
   const sectionRef = React.useRef<HTMLElement>(null);
@@ -26,13 +49,24 @@ export function Community() {
     "done"
   );
   const [reducedMotion, setReducedMotion] = React.useState(false);
+  const [isDesktop, setIsDesktop] = React.useState(false);
+  const [activeCard, setActiveCard] = React.useState<number | null>(null);
 
   React.useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReducedMotion(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
+    const mqMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mqMotion.matches);
+    const onMotion = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mqMotion.addEventListener("change", onMotion);
+
+    const mqDesktop = window.matchMedia("(min-width: 1024px)");
+    setIsDesktop(mqDesktop.matches);
+    const onDesktop = (e: MediaQueryListEvent) => setIsDesktop(e.matches);
+    mqDesktop.addEventListener("change", onDesktop);
+
+    return () => {
+      mqMotion.removeEventListener("change", onMotion);
+      mqDesktop.removeEventListener("change", onDesktop);
+    };
   }, []);
 
   const clearRafs = React.useCallback(() => {
@@ -90,156 +124,167 @@ export function Community() {
   }, [reducedMotion, triggerPlay]);
 
   const isArmed = phase === "armed" && !reducedMotion;
-  const isAnimating = !reducedMotion && (isArmed || phase === "playing");
-  const isDummyButton = cfg.button.href === "#";
+  const isDummyPrimary = cfg.primaryLink.href === "#";
   const [line1, line2] = cfg.heading.split(", ");
-
-  const textAnimClass = cn(
-    !reducedMotion &&
-      "transition-[opacity,transform] duration-[600ms] ease-out",
-    isArmed ? "opacity-0 translate-y-[12px]" : "opacity-100 translate-y-0"
-  );
 
   return (
     <section
       ref={sectionRef}
       aria-labelledby="community-heading"
-      className="w-full bg-cream-50 p-[16px] md:py-[48px] md:px-[3.5%]"
+      className="w-full bg-cream-50 py-[32px] px-[16px] md:py-[48px] md:px-[3.5%]"
     >
-      <div className="bg-cocoa-900 rounded-none px-[20px] py-[32px] md:py-[56px] md:px-[4%]">
-        <div className="grid grid-cols-1 lg:grid-cols-2 items-center gap-[32px] lg:gap-[48px]">
-          {/* Text: top on phone/tablet, right column on desktop */}
-          <div className="order-1 lg:order-2 lg:pl-[4%] text-left">
-            <p
-              className={cn(
-                "font-body font-semibold text-[12px] tracking-[0.2em] uppercase text-caramel-100",
-                textAnimClass
-              )}
-              style={isAnimating ? { transitionDelay: "0ms" } : undefined}
-            >
-              {cfg.eyebrow}
-            </p>
+      <div className="bg-sand-100 rounded-none relative overflow-hidden lg:h-[560px] xl:h-[640px]">
+        {/* Centre text block (top on phone/tablet, centred on desktop) */}
+        <div
+          className={cn(
+            "relative z-10 mx-auto max-w-[420px] px-6 pt-[40px] pb-[24px] md:p-[40px] text-center lg:absolute lg:left-1/2 lg:top-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:w-max lg:p-0",
+            !reducedMotion &&
+              "transition-[opacity,transform] duration-[600ms] ease-out",
+            isArmed
+              ? "opacity-0 translate-y-[12px] lg:translate-y-[calc(-50%+12px)]"
+              : "opacity-100 translate-y-0 lg:-translate-y-1/2"
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className="block text-[22px] leading-none text-amber-500"
+          >
+            ✦
+          </span>
 
-            <h2
-              id="community-heading"
-              className={cn(
-                "mt-[14px] font-heading [font-variation-settings:'SOFT'_75] font-medium text-[34px] lg:text-[52px] leading-[1.08] text-cream-50",
-                textAnimClass
-              )}
-              style={isAnimating ? { transitionDelay: "100ms" } : undefined}
-            >
-              {line2 ? (
-                <>
-                  {line1},
-                  <br />
-                  {line2}
-                </>
-              ) : (
-                cfg.heading
-              )}
-            </h2>
+          <h2
+            id="community-heading"
+            className="mt-2 font-heading [font-variation-settings:'SOFT'_75] font-medium text-[34px] lg:text-[52px] leading-[1.08] text-cocoa-900"
+          >
+            {line2 ? (
+              <>
+                {line1},
+                <br />
+                {line2}
+              </>
+            ) : (
+              cfg.heading
+            )}
+          </h2>
 
-            <p
-              className={cn(
-                "mt-[18px] font-body text-[16px] leading-[1.7] text-caramel-100 max-w-[26rem]",
-                textAnimClass
-              )}
-              style={isAnimating ? { transitionDelay: "200ms" } : undefined}
-            >
-              {cfg.body}
-            </p>
-
-            <div
-              className={cn("mt-[24px]", textAnimClass)}
-              style={isAnimating ? { transitionDelay: "300ms" } : undefined}
-            >
-              <a
-                href={cfg.button.href}
-                target={isDummyButton ? undefined : "_blank"}
-                rel={isDummyButton ? undefined : "noopener noreferrer"}
-                onClick={
-                  isDummyButton ? (e) => e.preventDefault() : undefined
-                }
-                className="inline-flex items-center justify-center min-h-[44px] rounded-pill bg-caramel-500 text-cocoa-900 font-body font-bold text-[13px] tracking-[0.12em] uppercase px-[26px] py-[14px] transition-colors hover:bg-caramel-700 hover:text-cream-50 focus-visible:bg-caramel-700 focus-visible:text-cream-50 focus-visible:outline-2 focus-visible:outline-cream-50 focus-visible:outline-offset-2"
-              >
-                {cfg.button.text}
-              </a>
-            </div>
-          </div>
-
-          {/* Mosaic: bottom on phone/tablet, left column on desktop */}
-          <div className="order-2 lg:order-1 grid grid-cols-2 gap-[8px] md:grid-cols-[2fr_1fr_1fr] md:grid-rows-2 md:gap-[10px] md:h-[440px] lg:h-[520px]">
-            {cfg.photos.map((slot, index) => {
-              const entry = images[slot.imageKey];
-              const src = resolveEntrySrc(entry);
-              const alt = slot.alt || entry?.alt || "";
-              const isBig = index === 0;
-
-              const tileClass = cn(
-                "relative block rounded-[20px] overflow-hidden bg-sand-100/10",
-                isBig
-                  ? "col-span-2 aspect-[4/5] md:col-span-1 md:row-span-2 md:aspect-auto md:h-full"
-                  : "aspect-square md:aspect-auto md:h-full",
-                isBig
-                  ? !reducedMotion &&
-                      "transition-[opacity,transform] duration-[900ms] ease-out"
-                  : !reducedMotion &&
-                      "transition-opacity duration-[600ms] ease-out",
-                isBig
-                  ? isArmed
-                    ? "opacity-0 scale-[1.04]"
-                    : "opacity-100 scale-100"
-                  : isArmed
-                    ? "opacity-0"
-                    : "opacity-100"
-              );
-
-              const tileStyle =
-                !isBig && isAnimating
-                  ? { transitionDelay: `${(index - 1) * 80}ms` }
-                  : undefined;
-
-              const imgEl = src ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={imageLoader({
-                    src,
-                    width: isBig ? 1200 : 800,
-                    quality: 75,
-                  })}
-                  alt={alt}
-                  loading="lazy"
-                  style={{ objectPosition: `${slot.focusX}% ${slot.focusY}%` }}
-                  className="w-full h-full object-cover"
-                />
-              ) : null;
-
-              if (slot.href) {
-                return (
-                  <a
-                    key={slot.imageKey}
-                    href={slot.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={alt || "Cocomishri community photo"}
-                    className={cn(
-                      tileClass,
-                      "focus-visible:outline-2 focus-visible:outline-cream-50 focus-visible:outline-offset-2"
-                    )}
-                    style={tileStyle}
-                  >
-                    {imgEl}
-                  </a>
-                );
+          <div className="mt-[24px] flex flex-col items-center">
+            <a
+              href={cfg.primaryLink.href}
+              target={isDummyPrimary ? undefined : "_blank"}
+              rel={isDummyPrimary ? undefined : "noopener noreferrer"}
+              onClick={
+                isDummyPrimary ? (e) => e.preventDefault() : undefined
               }
-
-              return (
-                <div key={slot.imageKey} className={tileClass} style={tileStyle}>
-                  {imgEl}
-                </div>
-              );
-            })}
+              className="min-h-[44px] inline-flex items-center justify-center font-body font-bold text-[14px] tracking-[0.12em] uppercase text-cocoa-900 underline underline-offset-[6px] hover:text-blush-700 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            >
+              {cfg.primaryLink.text}
+            </a>
+            <p className="mt-[12px] font-body text-[13px] text-cocoa-700">
+              {cfg.primaryNote}
+            </p>
           </div>
+        </div>
+
+        {/* Polaroids: swipe row on phone, 3x2 grid on tablet, scattered on desktop */}
+        <div
+          tabIndex={isDesktop ? undefined : 0}
+          aria-label={isDesktop ? undefined : "Community photos"}
+          className={cn(
+            "flex overflow-x-auto snap-x snap-mandatory gap-[16px] px-[24px] pt-[12px] pb-[44px]",
+            "[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
+            "md:grid md:grid-cols-3 md:gap-[24px] md:px-[40px] md:pt-0 md:pb-[40px] md:overflow-visible",
+            "lg:block lg:static lg:p-0 lg:h-full"
+          )}
+        >
+          {cfg.photos.map((slot, index) => {
+            const entry = images[slot.imageKey];
+            const src = resolveEntrySrc(entry);
+            const alt = slot.alt || entry?.alt || "";
+            const placement = POLAROID_PLACEMENTS[index];
+            const targetDeg = isDesktop
+              ? placement.desktopDeg
+              : placement.compactDeg;
+            const isLifted = isDesktop && !reducedMotion && activeCard === index;
+
+            const transform = isArmed
+              ? "translateY(-18px) rotate(0deg)"
+              : isLifted
+                ? "translateY(-6px) rotate(0deg)"
+                : `translateY(0px) rotate(${targetDeg}deg)`;
+
+            const transitionDuration = isLifted
+              ? "250ms"
+              : activeCard === null && phase === "done"
+                ? "250ms"
+                : "600ms";
+
+            const transitionDelay =
+              !reducedMotion && (isArmed || phase === "playing") && !isLifted
+                ? `${index * 90}ms`
+                : "0ms";
+
+            return (
+              <div
+                key={slot.imageKey}
+                tabIndex={isDesktop && !reducedMotion ? 0 : undefined}
+                onMouseEnter={
+                  isDesktop && !reducedMotion
+                    ? () => setActiveCard(index)
+                    : undefined
+                }
+                onMouseLeave={
+                  isDesktop && !reducedMotion
+                    ? () => setActiveCard(null)
+                    : undefined
+                }
+                onFocus={
+                  isDesktop && !reducedMotion
+                    ? () => setActiveCard(index)
+                    : undefined
+                }
+                onBlur={
+                  isDesktop && !reducedMotion
+                    ? () => setActiveCard(null)
+                    : undefined
+                }
+                className={cn(
+                  "shrink-0 w-[68vw] snap-center md:w-auto lg:absolute lg:w-[150px] xl:w-[clamp(150px,13vw,200px)]",
+                  placement.posClass,
+                  "bg-cream-50 p-[10px] pb-[34px] rounded-none select-none",
+                  "focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2",
+                  !reducedMotion && "transition-[opacity,transform,box-shadow] ease-out",
+                  isArmed ? "opacity-0" : "opacity-100",
+                  isLifted && "z-20"
+                )}
+                style={{
+                  transform,
+                  boxShadow: isLifted
+                    ? "0 18px 38px rgba(69,33,4,0.22)"
+                    : "0 12px 30px rgba(69,33,4,0.16)",
+                  transitionDuration: reducedMotion ? "0ms" : transitionDuration,
+                  transitionDelay: reducedMotion ? "0ms" : transitionDelay,
+                }}
+              >
+                <div className="aspect-[4/5] w-full overflow-hidden bg-sand-200/40">
+                  {src && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={imageLoader({ src, width: 600, quality: 75 })}
+                      alt={alt}
+                      loading="lazy"
+                      className="w-full h-full object-cover pointer-events-none"
+                    />
+                  )}
+                </div>
+
+                {slot.caption ? (
+                  <p className="mt-2 font-heading italic text-[13px] text-cocoa-700 text-center">
+                    {slot.caption}
+                  </p>
+                ) : null}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
