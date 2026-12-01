@@ -3,4 +3,4 @@
 :HL["/cocomishri-website/_next/static/media/0264c3c98799c37c-s.p.0fuf3937kiol3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"bag","h":96,"c":"$Q2"}]]
-0:{"b":"FFxs71JHyOb6Fvoj7aRvG","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"saeUBL8Xqp9y1X0Mawam7","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
