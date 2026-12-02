@@ -204,6 +204,20 @@ export function SearchClient() {
           </div>
         </form>
 
+        {hasQuery && results.ageNote && (
+          <p className="font-body text-[14px] text-cocoa-700">
+            {results.ageNote} —{" "}
+            <a
+              href={whatsAppUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-blush-700 underline underline-offset-4"
+            >
+              Chat with us on WhatsApp
+            </a>
+          </p>
+        )}
+
         {hasQuery && results.didYouMean && (
           <p className="font-body text-[14px] text-cocoa-700">
             Did you mean{" "}
@@ -324,7 +338,7 @@ export function SearchClient() {
       ) : (
         /* Empty state */
         <div className="max-w-2xl mx-auto text-center space-y-8">
-          {hasQuery && (
+          {hasQuery && !results.ageNote && (
             <p className="font-body text-[16px] text-cocoa-700">
               We couldn&apos;t find any matches for &ldquo;{trimmedInitial}&rdquo;. Try
               one of these popular searches or ask us on WhatsApp.

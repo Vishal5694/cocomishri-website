@@ -26,14 +26,17 @@ export interface SearchResults {
   occasions: SearchHit[];
   help: SearchHit[];
   didYouMean?: { label: string; href: string };
+  ageNote?: string;
   totalCount: number;
 }
 
-const AGE_BUCKETS: {
+interface AgeBucket {
   minM: number;
   maxM: number;
   slugs: Partial<Record<DepartmentId | "default", string>>;
-}[] = [
+}
+
+const AGE_BUCKETS: AgeBucket[] = [
   { minM: 0, maxM: 6, slugs: { default: "/collections/age-0-6m" } },
   { minM: 6, maxM: 12, slugs: { default: "/collections/age-6-12m" } },
   { minM: 12, maxM: 24, slugs: { default: "/collections/age-1-2y" } },
@@ -93,6 +96,7 @@ export function singulariseToken(word: string): string {
 export function normaliseText(raw: string): string {
   return raw
     .toLowerCase()
+    .replace(/\bco[-\s]?ord(?:s)?\b/g, "coord")
     .replace(/[–—\-_/.,'’!?+·]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
@@ -138,14 +142,36 @@ export function damerauLevenshtein(a: string, b: string): number {
   return dp[alen][blen];
 }
 
-function parseAgeTargetHrefs(
-  normQuery: string,
-  dept?: DepartmentId
-): Set<string> {
-  const hrefs = new Set<string>();
+interface ParsedAgeResult {
+  hasAgeIntent: boolean;
+  months: number | null;
+  primaryHrefs: Set<string>;
+  secondaryHrefs: Set<string>;
+  ageNote?: string;
+}
 
-  const monthMatch = normQuery.match(/\b(\d{1,2})\s*(months?|mos?|m)\b/);
-  const yearMatch = normQuery.match(/\b(\d{1,2})\s*(years?|yrs?|yr|y)\b/);
+function resolveBucketHrefs(
+  bucket: AgeBucket,
+  dept?: DepartmentId
+): string[] {
+  if (dept === "girls" || dept === "boys") {
+    if (bucket.slugs[dept]) return [bucket.slugs[dept]!];
+    if (bucket.slugs.default) return [bucket.slugs.default];
+  }
+  const out: string[] = [];
+  if (bucket.slugs.girls) out.push(bucket.slugs.girls);
+  if (bucket.slugs.boys) out.push(bucket.slugs.boys);
+  if (out.length === 0 && bucket.slugs.default) out.push(bucket.slugs.default);
+  return out;
+}
+
+function parseAge(normQuery: string, dept?: DepartmentId): ParsedAgeResult {
+  const monthMatch = normQuery.match(
+    /\b(\d+(?:\.\d+)?)\s*(months?|mos?|mo|m)\b/
+  );
+  const yearMatch = normQuery.match(
+    /\b(\d+(?:\.\d+)?)\s*(years?|yrs?|yr|y)\b/
+  );
 
   let months: number | null = null;
   if (monthMatch) {
@@ -154,25 +180,71 @@ function parseAgeTargetHrefs(
     months = Number(yearMatch[1]) * 12;
   } else if (/\b(newborn|new born|infant)\b/.test(normQuery)) {
     months = 3;
+  } else if (/\btoddler\b/.test(normQuery)) {
+    months = 18;
   }
 
-  if (months === null || Number.isNaN(months)) return hrefs;
+  if (months === null || Number.isNaN(months)) {
+    return {
+      hasAgeIntent: false,
+      months: null,
+      primaryHrefs: new Set(),
+      secondaryHrefs: new Set(),
+    };
+  }
 
-  for (const bucket of AGE_BUCKETS) {
-    if (months >= bucket.minM && months <= bucket.maxM) {
-      if (dept && bucket.slugs[dept]) {
-        hrefs.add(bucket.slugs[dept]!);
-      } else if (bucket.slugs.default) {
-        hrefs.add(bucket.slugs.default);
-      }
-      if (!dept) {
-        if (bucket.slugs.girls) hrefs.add(bucket.slugs.girls);
-        if (bucket.slugs.boys) hrefs.add(bucket.slugs.boys);
-      }
+  if (months > 144) {
+    return {
+      hasAgeIntent: true,
+      months,
+      primaryHrefs: new Set(),
+      secondaryHrefs: new Set(),
+      ageNote: "We make clothes for ages 0–12 years",
+    };
+  }
+
+  // Primary bucket: prefer upper bucket on exact boundary (e.g. 6m -> 6-12m, 12m -> 1-2y)
+  // except at 144m -> 8-12y.
+  let primaryIdx = -1;
+  for (let i = AGE_BUCKETS.length - 1; i >= 0; i--) {
+    const b = AGE_BUCKETS[i];
+    if (months >= b.minM && months <= b.maxM) {
+      primaryIdx = i;
+      break;
+    }
+  }
+  if (primaryIdx === -1) primaryIdx = 0;
+
+  const primaryBucket = AGE_BUCKETS[primaryIdx];
+  const primaryHrefs = new Set(resolveBucketHrefs(primaryBucket, dept));
+  const secondaryHrefs = new Set<string>();
+
+  // Closest adjacent bucket (never a far range)
+  let adjIdx: number | null = null;
+  const hasPrev = primaryIdx > 0;
+  const hasNext = primaryIdx < AGE_BUCKETS.length - 1;
+  if (hasPrev && hasNext) {
+    const distPrev = Math.abs(months - primaryBucket.minM);
+    const distNext = Math.abs(primaryBucket.maxM - months);
+    adjIdx = distPrev <= distNext ? primaryIdx - 1 : primaryIdx + 1;
+  } else if (hasPrev) {
+    adjIdx = primaryIdx - 1;
+  } else if (hasNext) {
+    adjIdx = primaryIdx + 1;
+  }
+
+  if (adjIdx !== null) {
+    for (const href of resolveBucketHrefs(AGE_BUCKETS[adjIdx], dept)) {
+      if (!primaryHrefs.has(href)) secondaryHrefs.add(href);
     }
   }
 
-  return hrefs;
+  return {
+    hasAgeIntent: true,
+    months,
+    primaryHrefs,
+    secondaryHrefs,
+  };
 }
 
 export function searchSite(
@@ -194,14 +266,31 @@ export function searchSite(
     if (!detectedDept && DEPARTMENT_WORDS[tok]) {
       detectedDept = DEPARTMENT_WORDS[tok];
     }
-    if (HELP_INTENT_WORDS.has(tok) || HELP_INTENT_WORDS.has(singulariseToken(tok))) {
+    if (
+      HELP_INTENT_WORDS.has(tok) ||
+      HELP_INTENT_WORDS.has(singulariseToken(tok))
+    ) {
       hasHelpIntent = true;
     }
   }
 
+  // Parse age first; if age > 24 months, do not force baby-toddler from "baby" words
+  const provisionalAge = parseAge(normQuery, detectedDept);
+  if (
+    provisionalAge.months !== null &&
+    provisionalAge.months > 24 &&
+    detectedDept === "baby-toddler"
+  ) {
+    detectedDept = undefined;
+  }
+  const ageInfo =
+    provisionalAge.months !== null && provisionalAge.months > 24
+      ? parseAge(normQuery, detectedDept)
+      : provisionalAge;
+
   // Expand synonyms from phrase or tokens
   const synonymTargets: string[] = [];
-  let synonymHint: string | undefined;
+  const exactPhraseTargets: string[] = [];
   for (const rule of SYNONYM_RULES) {
     const triggered = rule.triggers.some((trig) => {
       const normTrig = normaliseText(trig);
@@ -211,30 +300,39 @@ export function searchSite(
       return (
         rawTokens.includes(normTrig) ||
         tokens.includes(singulariseToken(normTrig)) ||
-        tokens.some((t) => t.length >= 3 && normTrig.startsWith(t)) ||
+        (normTrig.length >= 3 &&
+          tokens.some((t) => t.length >= 3 && normTrig.startsWith(t))) ||
         (normTrig.length >= 4 &&
           rawTokens.some((t) => {
-            const maxDist = t.length >= 7 ? 2 : t.length >= 4 ? 1 : 0;
-            return maxDist > 0 && damerauLevenshtein(t, normTrig) <= maxDist;
+            if (t.length < 4) return false;
+            const maxDist = t.length >= 7 ? 2 : 1;
+            return damerauLevenshtein(t, normTrig) <= maxDist;
           }))
       );
     });
     if (triggered) {
-      synonymTargets.push(...rule.targets.map(normaliseText));
-      if (!synonymHint && rule.displayHint) {
-        synonymHint = rule.displayHint;
+      for (const target of rule.targets) {
+        const normTarget = normaliseText(target);
+        synonymTargets.push(normTarget);
+        if (normTarget.includes(" ")) {
+          exactPhraseTargets.push(normTarget);
+        }
+      }
+      if (!detectedDept && rule.departmentHint) {
+        detectedDept = rule.departmentHint;
       }
     }
   }
 
-  const parsedAgeHrefs = parseAgeTargetHrefs(normQuery, detectedDept);
-
-  // Non-department content tokens for combo matching
   const contentTokens = tokens.filter((t) => !DEPARTMENT_WORDS[t]);
-
   const hits: SearchHit[] = [];
 
   for (const entry of index) {
+    // Only show age entries when the query contains an age or age word
+    if (entry.group === "age" && !ageInfo.hasAgeIntent) {
+      continue;
+    }
+
     const normLabel = normaliseText(entry.label);
     const labelWords = normLabel.split(" ").filter(Boolean);
     const labelSingulars = labelWords.map(singulariseToken);
@@ -258,39 +356,59 @@ export function searchSite(
       score = 100;
       matchType = "exact";
     }
-    // 2. Parsed age match
-    else if (parsedAgeHrefs.has(entry.href)) {
-      score = detectedDept && entry.department === detectedDept ? 88 : 76;
-      matchType = detectedDept ? "combo" : "keyword";
+    // 2. Parsed age match (primary or closest adjacent only)
+    else if (entry.group === "age") {
+      if (ageInfo.primaryHrefs.has(entry.href)) {
+        score = detectedDept && entry.department === detectedDept ? 95 : 88;
+        matchType = detectedDept ? "combo" : "keyword";
+      } else if (ageInfo.secondaryHrefs.has(entry.href)) {
+        score = detectedDept && entry.department === detectedDept ? 72 : 66;
+        matchType = "keyword";
+      }
     }
-    // 3. Department + category combo (e.g. "girls dress", "baby romper")
+    // 3. Exact synonym phrase match (e.g. "baby shower" -> "Baby shower gifts", "namkaran" -> "Naming ceremony")
+    else if (
+      exactPhraseTargets.some(
+        (pt) => normLabel === pt || normKeywords.some((k) => k === pt)
+      )
+    ) {
+      const labelMatch = exactPhraseTargets.some((pt) => normLabel === pt);
+      score = labelMatch ? 96 : 86;
+      matchType = "synonym";
+    }
+    // 4. Department + category combo
     else if (
       detectedDept &&
       entry.department === detectedDept &&
       contentTokens.length > 0 &&
-      contentTokens.some((tok) =>
-        allWords.some((w) => w.startsWith(tok)) ||
-        synonymTargets.some((st) => normLabel.includes(st) || normKeywords.some((k) => k.includes(st)))
+      contentTokens.some(
+        (tok) =>
+          allWords.some((w) => w.startsWith(tok)) ||
+          synonymTargets.some(
+            (st) =>
+              normLabel.includes(st) ||
+              normKeywords.some((k) => k.includes(st))
+          )
       )
     ) {
-      score = 85;
+      score = 86;
       matchType = "combo";
     }
-    // 4. Prefix match on label or keyword words
+    // 5. Prefix / whole-word match (tokens <= 3 chars must match exact or prefix of a whole word)
     else if (
-      tokens.some(
-        (tok) =>
-          tok.length >= 2 &&
-          allWords.some((w) => w.startsWith(tok))
-      )
+      tokens.some((tok) => {
+        if (tok.length < 2) return false;
+        return allWords.some((w) => w.startsWith(tok));
+      })
     ) {
+      // Avoid short tokens like "co" matching unrelated words if contentTokens is empty? No, "co" -> coord/comfort
       const fullPrefix =
         normLabel.startsWith(normQuery) ||
         normKeywords.some((k) => k.startsWith(normQuery));
-      score = fullPrefix ? 74 : 68;
+      score = fullPrefix ? 74 : 66;
       matchType = "prefix";
     }
-    // 5. Synonym match
+    // 6. Synonym match
     else if (
       synonymTargets.some(
         (st) =>
@@ -302,12 +420,9 @@ export function searchSite(
         (st) => normLabel === st || normKeywords.some((k) => k === st)
       );
       score = exactSyn ? 72 : 60;
-      if (detectedDept && entry.department === detectedDept) {
-        score += 18;
-      }
       matchType = "synonym";
     }
-    // 6. Fuzzy Damerau-Levenshtein match
+    // 7. Fuzzy Damerau-Levenshtein match (ONLY for tokens >= 4 chars)
     else {
       let bestFuzzy = false;
       for (const tok of rawTokens) {
@@ -327,23 +442,28 @@ export function searchSite(
       }
       if (bestFuzzy) {
         score = 35;
-        if (detectedDept && entry.department === detectedDept) {
-          score += 10;
-        }
         matchType = "fuzzy";
       }
     }
 
     if (matchType === null) continue;
 
-    // Boost if department matches
-    if (detectedDept && entry.department === detectedDept && matchType !== "combo") {
-      score += 8;
+    // Department ranking boost / penalty
+    if (detectedDept) {
+      if (entry.department === detectedDept) {
+        score += 18;
+      } else if (
+        entry.department &&
+        entry.department !== "occasions" &&
+        entry.group !== "help"
+      ) {
+        score -= 15;
+      }
     }
 
     // Demote help pages unless help intent is present
     if (entry.group === "help" && !hasHelpIntent) {
-      score -= 25;
+      score -= 45;
     }
 
     hits.push({ entry, score, matchType });
@@ -351,19 +471,33 @@ export function searchSite(
 
   hits.sort((a, b) => b.score - a.score);
 
-  const categories = hits
-    .filter((h) => h.entry.group === "category")
-    .slice(0, 5);
-  const ages = hits.filter((h) => h.entry.group === "age").slice(0, 3);
-  const occasions = hits
-    .filter((h) => h.entry.group === "occasion")
-    .slice(0, 3);
-  const help = hits.filter((h) => h.entry.group === "help").slice(0, 3);
+  const topScore = hits[0]?.score ?? 0;
+  const minScore = topScore * 0.4;
+  const filteredHits = hits.filter((h) => h.score >= minScore && h.score > 0);
+
+  const dedupeTake = (group: SearchEntry["group"], max: number): SearchHit[] => {
+    const out: SearchHit[] = [];
+    const seenLabels = new Set<string>();
+    for (const hit of filteredHits) {
+      if (hit.entry.group !== group) continue;
+      const key = hit.entry.label.toLowerCase();
+      if (seenLabels.has(key)) continue;
+      seenLabels.add(key);
+      out.push(hit);
+      if (out.length >= max) break;
+    }
+    return out;
+  };
+
+  const categories = dedupeTake("category", 5);
+  const ages = dedupeTake("age", 3);
+  const occasions = dedupeTake("occasion", 3);
+  const help = dedupeTake("help", 3);
 
   const totalCount =
     categories.length + ages.length + occasions.length + help.length;
 
-  const topHit = hits[0];
+  const topHit = filteredHits[0];
   let didYouMean: { label: string; href: string } | undefined;
   if (
     topHit &&
@@ -382,6 +516,7 @@ export function searchSite(
     occasions,
     help,
     ...(didYouMean ? { didYouMean } : {}),
+    ...(ageInfo.ageNote ? { ageNote: ageInfo.ageNote } : {}),
     totalCount,
   };
 }

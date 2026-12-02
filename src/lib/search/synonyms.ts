@@ -1,8 +1,8 @@
 export interface SynonymRule {
   triggers: readonly string[];
   targets: readonly string[];
-  /** Optional display label for "Did you mean" when triggered */
   displayHint?: string;
+  departmentHint?: "girls" | "boys" | "baby-toddler";
 }
 
 export const SYNONYM_RULES: readonly SynonymRule[] = [
@@ -17,14 +17,50 @@ export const SYNONYM_RULES: readonly SynonymRule[] = [
     displayHint: "Dresses",
   },
   {
-    triggers: ["kurta", "kurti", "ethnic", "traditional"],
+    triggers: ["t-shirt", "tshirt", "tee", "tees", "top"],
+    targets: ["tops"],
+    displayHint: "Tops",
+  },
+  {
+    triggers: [
+      "shorts",
+      "pants",
+      "trousers",
+      "leggings",
+      "joggers",
+      "track pants",
+      "jeans",
+    ],
+    targets: ["bottoms"],
+    displayHint: "Bottoms",
+  },
+  {
+    triggers: ["kurta", "kurti", "ethnic", "traditional", "angrakha"],
     targets: ["ethnic wear"],
     displayHint: "Ethnic wear",
   },
   {
+    triggers: ["lehenga", "lehnga", "ghagra", "ghaghra", "choli", "salwar"],
+    targets: ["ethnic wear"],
+    displayHint: "Ethnic wear",
+    departmentHint: "girls",
+  },
+  {
+    triggers: ["dhoti", "sherwani", "kurta pajama", "kurta pyjama"],
+    targets: ["ethnic wear"],
+    displayHint: "Ethnic wear",
+    departmentHint: "boys",
+  },
+  {
     triggers: ["jhabla"],
-    targets: ["ethnic wear", "tops", "baby"],
+    targets: ["ethnic wear", "tops"],
     displayHint: "Baby tops",
+    departmentHint: "baby-toddler",
+  },
+  {
+    triggers: ["party wear", "party dress"],
+    targets: ["dresses", "ethnic wear", "sets"],
+    displayHint: "Dresses & Ethnic wear",
   },
   {
     triggers: [
@@ -45,7 +81,7 @@ export const SYNONYM_RULES: readonly SynonymRule[] = [
     displayHint: "Outerwear",
   },
   {
-    triggers: ["co-ord", "coord", "set", "combo"],
+    triggers: ["coord", "set", "combo"],
     targets: ["sets", "set"],
     displayHint: "Sets",
   },
@@ -132,6 +168,19 @@ export const SYNONYM_RULES: readonly SynonymRule[] = [
     targets: ["contact"],
     displayHint: "Contact",
   },
+  {
+    triggers: [
+      "muslin",
+      "cotton",
+      "organic",
+      "fabric",
+      "material",
+      "wash",
+      "care",
+    ],
+    targets: ["fabric & care", "fabric care"],
+    displayHint: "Fabric & care",
+  },
 ];
 
 export const DEPARTMENT_WORDS: Record<
@@ -179,6 +228,10 @@ export const HELP_INTENT_WORDS = new Set([
   "fabric",
   "care",
   "wash",
+  "muslin",
+  "cotton",
+  "organic",
+  "material",
   "custom",
   "customise",
   "customize",

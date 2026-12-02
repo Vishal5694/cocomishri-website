@@ -110,75 +110,45 @@ const HELP_ENTRIES: SearchEntry[] = [
     href: "/fabric-care",
     group: "help",
     hint: "Help",
-    keywords: ["fabric", "care", "wash", "washing", "cotton"],
+    keywords: [
+      "fabric",
+      "care",
+      "fabric & care",
+      "fabric care",
+      "wash",
+      "washing",
+      "cotton",
+      "muslin",
+    ],
   },
 ];
 
+function buildTileImageLookup(): Map<string, DrawerImageKey> {
+  const map = new Map<string, DrawerImageKey>();
+  (Object.keys(DRAWER_TAB_CONTENT) as DepartmentId[]).forEach((deptId) => {
+    for (const tile of DRAWER_TAB_CONTENT[deptId].tiles) {
+      map.set(tile.href, tile.imageKey);
+    }
+  });
+  return map;
+}
+
 function buildSearchIndex(): SearchEntry[] {
   const entries: SearchEntry[] = [];
-  const seen = new Set<string>();
+  const seenHref = new Set<string>();
+  const seenLabel = new Set<string>();
+  const tileImages = buildTileImageLookup();
 
   const pushUnique = (entry: SearchEntry) => {
-    const key = `${entry.group}:${entry.href}`;
-    if (seen.has(key)) return;
-    seen.add(key);
+    const hrefKey = `${entry.group}:${entry.href}`;
+    const labelKey = `${entry.group}:${entry.label.toLowerCase()}`;
+    if (seenHref.has(hrefKey) || seenLabel.has(labelKey)) return;
+    seenHref.add(hrefKey);
+    seenLabel.add(labelKey);
     entries.push(entry);
   };
 
-  // 1. Drawer tab tiles, ages, categories
-  (Object.keys(DRAWER_TAB_CONTENT) as DepartmentId[]).forEach((deptId) => {
-    const tab = DRAWER_TAB_CONTENT[deptId];
-    const deptHint = DEPT_LABELS[deptId];
-
-    for (const tile of tab.tiles) {
-      pushUnique({
-        id: `tile-${deptId}-${tile.href}`,
-        label: tile.label,
-        href: tile.href,
-        group: "category",
-        department: deptId,
-        hint: deptHint,
-        imageKey: tile.imageKey,
-        keywords: [tile.label, deptHint],
-      });
-    }
-
-    for (const age of tab.ages) {
-      pushUnique({
-        id: `age-${deptId}-${age.href}`,
-        label: `${deptHint} · ${age.label}`,
-        href: age.href,
-        group: "age",
-        department: deptId,
-        hint: "Shop by age",
-        keywords: [age.label, deptHint],
-      });
-    }
-
-    for (const cat of tab.categories) {
-      if (cat.href === "/contact") continue;
-      const isGiftingPage = cat.href === "/gifting";
-      const displayLabel =
-        cat.label === "Shop all"
-          ? deptHint
-          : deptId === "baby-toddler" || deptId === "gifting" || isGiftingPage
-            ? cat.label
-            : `${deptHint} ${cat.label.toLowerCase()}`;
-      const extraKeywords =
-        cat.label.toLowerCase() === "one-pieces" ? ["rompers"] : [];
-      pushUnique({
-        id: `cat-${deptId}-${cat.href}`,
-        label: displayLabel,
-        href: cat.href,
-        group: "category",
-        department: deptId,
-        hint: deptHint,
-        keywords: [cat.label, deptHint, displayLabel, ...extraKeywords],
-      });
-    }
-  });
-
-  // 2. Main navigation groups (picks up baby-boys-*, best sellers, festive, gift shop, etc.)
+  // 1. Main navigation groups (canonical department-prefixed labels)
   const navDeptMap: Record<string, DepartmentId | "occasions"> = {
     "Baby + Toddler": "baby-toddler",
     Girls: "girls",
@@ -211,27 +181,118 @@ function buildSearchIndex(): SearchEntry[] {
     for (const grp of item.groups ?? []) {
       const isAge = grp.title.toLowerCase().includes("age");
       for (const link of grp.links) {
-        if (link.href === "/collections/naming-ceremony" || link.href === "/collections/first-birthday" || link.href === "/collections/festive") {
+        // Occasion links live under the Occasions group
+        if (
+          link.href === "/collections/naming-ceremony" ||
+          link.href === "/collections/first-birthday" ||
+          link.href === "/collections/festive"
+        ) {
           continue;
         }
-        const label =
-          grp.title === "Baby girls" || grp.title === "Baby boys"
-            ? `${grp.title} · ${link.label}`
-            : link.label;
+
+        if (isAge) {
+          if (link.href === "/collections/baby-toddler") {
+            pushUnique({
+              id: `cat-baby-toddler-all`,
+              label: "Baby + Toddler",
+              href: link.href,
+              group: "category",
+              department: "baby-toddler",
+              hint: "Shop all",
+              keywords: ["Baby + Toddler", "Shop all baby", "baby", "toddler"],
+            });
+            continue;
+          }
+          const ageLabel =
+            dept === "girls" || dept === "boys"
+              ? `${DEPT_LABELS[dept]} · ${link.label}`
+              : link.label;
+          pushUnique({
+            id: `age-${dept ?? "shop"}-${link.href}`,
+            label: ageLabel,
+            href: link.href,
+            group: "age",
+            department: dept,
+            hint: "Shop by age",
+            keywords: [link.label, item.label],
+          });
+          continue;
+        }
+
+        let label = link.label;
+        if (grp.title === "Baby girls" || grp.title === "Baby boys") {
+          label =
+            link.label === "All"
+              ? grp.title
+              : `${grp.title} · ${link.label}`;
+        } else if (grp.title === "Girls" || grp.title === "Boys") {
+          label =
+            link.label === "All"
+              ? `All ${grp.title.toLowerCase()}`
+              : `${grp.title} · ${link.label}`;
+        }
+
+        const extraKeywords =
+          link.label.toLowerCase() === "one-pieces" ? ["rompers"] : [];
+
         pushUnique({
           id: `nav-${dept ?? "shop"}-${link.href}`,
           label,
           href: link.href,
-          group: isAge ? "age" : "category",
+          group: "category",
           department: dept,
           hint: item.label,
-          keywords: [link.label, grp.title, item.label],
+          imageKey: tileImages.get(link.href),
+          keywords: [link.label, grp.title, item.label, ...extraKeywords],
         });
       }
     }
   }
 
-  // 3. Occasion circles
+  // 2. Drawer tab tiles & categories not yet in index (e.g. Best sellers, Gift shop)
+  (Object.keys(DRAWER_TAB_CONTENT) as DepartmentId[]).forEach((deptId) => {
+    const tab = DRAWER_TAB_CONTENT[deptId];
+    const deptHint = DEPT_LABELS[deptId];
+
+    for (const tile of tab.tiles) {
+      pushUnique({
+        id: `tile-${deptId}-${tile.href}`,
+        label: tile.label,
+        href: tile.href,
+        group: "category",
+        department: deptId,
+        hint: deptHint,
+        imageKey: tile.imageKey,
+        keywords: [tile.label, deptHint],
+      });
+    }
+
+    for (const cat of tab.categories) {
+      if (cat.href === "/contact") continue;
+      const label =
+        cat.label === "Shop all"
+          ? deptId === "girls"
+            ? "All girls"
+            : deptId === "boys"
+              ? "All boys"
+              : "Baby + Toddler"
+          : deptId === "gifting"
+            ? cat.label
+            : `${deptHint} · ${cat.label}`;
+      pushUnique({
+        id: `cat-${deptId}-${cat.href}`,
+        label,
+        href: cat.href,
+        group: "category",
+        department: deptId,
+        hint: deptHint,
+        imageKey: tileImages.get(cat.href),
+        keywords: [cat.label, deptHint],
+      });
+    }
+  });
+
+  // 3. Occasion circles fallback
   for (const occ of DRAWER_OCCASIONS) {
     pushUnique({
       id: `occ-circle-${occ.href}`,

@@ -520,9 +520,15 @@ export function SearchPanel({ isOpen, onClose, triggerRef }: SearchPanelProps) {
         ) : flatHits.length === 0 ? (
           /* No results */
           <div className="space-y-6 pb-4">
-            <p className="font-heading text-[20px] text-cocoa-900">
-              We couldn&apos;t find &ldquo;{debouncedQuery}&rdquo;
-            </p>
+            {results.ageNote ? (
+              <p className="font-heading text-[20px] text-cocoa-900">
+                {results.ageNote}
+              </p>
+            ) : (
+              <p className="font-heading text-[20px] text-cocoa-900">
+                We couldn&apos;t find &ldquo;{debouncedQuery}&rdquo;
+              </p>
+            )}
             <div className="flex flex-wrap gap-2">
               {popularChips.map((chip) => (
                 <Link
@@ -548,6 +554,20 @@ export function SearchPanel({ isOpen, onClose, triggerRef }: SearchPanelProps) {
         ) : (
           /* Typing suggestions: Left grouped listbox + Right Products block */
           <div className="space-y-5 pb-4">
+            {results.ageNote && (
+              <p className="font-body text-[13px] text-cocoa-700">
+                {results.ageNote}{" "}
+                <a
+                  href={whatsAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-blush-700 underline underline-offset-4"
+                >
+                  Chat with us on WhatsApp
+                </a>
+              </p>
+            )}
+
             {results.didYouMean && (
               <p className="font-body text-[13px] text-cocoa-700">
                 Did you mean{" "}
