@@ -69,6 +69,7 @@ export const DRAWER_TAB_CONTENT: Record<DepartmentId, DrawerTabConfig> = {
       { label: "1–2 years", href: "/collections/age-1-2y" },
     ],
     categories: [
+      { label: "Shop all", href: "/collections/baby-toddler" },
       { label: "Tops", href: "/collections/baby-girls-tops" },
       { label: "Bottoms", href: "/collections/baby-girls-bottoms" },
       { label: "One-pieces", href: "/collections/baby-girls-one-pieces" },
@@ -77,7 +78,6 @@ export const DRAWER_TAB_CONTENT: Record<DepartmentId, DrawerTabConfig> = {
       { label: "Outerwear", href: "/collections/baby-girls-outerwear" },
       { label: "Nightwear", href: "/collections/baby-girls-nightwear" },
       { label: "Accessories", href: "/collections/baby-girls-accessories" },
-      { label: "Shop all", href: "/collections/baby-toddler" },
       { label: "Sibling matching", href: "/collections/sibling-matching" },
     ],
   },
@@ -112,6 +112,7 @@ export const DRAWER_TAB_CONTENT: Record<DepartmentId, DrawerTabConfig> = {
       { label: "8–12 years", href: "/collections/girls-8-12y" },
     ],
     categories: [
+      { label: "Shop all", href: "/collections/girls" },
       { label: "Tops", href: "/collections/girls-tops" },
       { label: "Bottoms", href: "/collections/girls-bottoms" },
       { label: "Dresses", href: "/collections/girls-dresses" },
@@ -120,7 +121,6 @@ export const DRAWER_TAB_CONTENT: Record<DepartmentId, DrawerTabConfig> = {
       { label: "Outerwear", href: "/collections/girls-outerwear" },
       { label: "Nightwear", href: "/collections/girls-nightwear" },
       { label: "Accessories", href: "/collections/girls-accessories" },
-      { label: "Shop all", href: "/collections/girls" },
       { label: "Sibling matching", href: "/collections/sibling-matching" },
     ],
   },
@@ -155,6 +155,7 @@ export const DRAWER_TAB_CONTENT: Record<DepartmentId, DrawerTabConfig> = {
       { label: "8–12 years", href: "/collections/boys-8-12y" },
     ],
     categories: [
+      { label: "Shop all", href: "/collections/boys" },
       { label: "Tops", href: "/collections/boys-tops" },
       { label: "Bottoms", href: "/collections/boys-bottoms" },
       { label: "Sets", href: "/collections/boys-sets" },
@@ -162,7 +163,6 @@ export const DRAWER_TAB_CONTENT: Record<DepartmentId, DrawerTabConfig> = {
       { label: "Outerwear", href: "/collections/boys-outerwear" },
       { label: "Nightwear", href: "/collections/boys-nightwear" },
       { label: "Accessories", href: "/collections/boys-accessories" },
-      { label: "Shop all", href: "/collections/boys" },
       { label: "Sibling matching", href: "/collections/sibling-matching" },
     ],
   },

@@ -4,7 +4,7 @@ The entire home page (header through footer), including home-page photos, pre-fo
 To approve a change: `npm run lock:approve`.
 
 ## Locked Sections (top to bottom)
-1. **Header** — `src/lib/header-config.ts`, `src/components/header/SiteHeader.tsx`, `src/components/header/TopBar.tsx`, `src/components/header/MenuDrawer.tsx`, `src/components/header/CountrySelector.tsx`, `src/components/brand/BrandLogo.tsx`
+1. **Header** — `src/lib/header-config.ts`, `src/components/header/SiteHeader.tsx`, `src/components/header/TopBar.tsx`, `src/components/header/MenuDrawer.tsx`, `src/lib/drawer-config.ts`, `src/lib/drawer-images.ts`, `src/components/header/CountrySelector.tsx`, `src/components/brand/BrandLogo.tsx` (Side menu Option A — photo tiles locked 2026-12-03.)
 2. **Hero** — `src/lib/hero-v2-config.ts`, `src/components/v2/HeroSliderV2.tsx`, `public/images/home/hero/hero-sweet.webp`, `public/images/home/hero/hero-moments.webp`, `public/images/home/hero/hero-dreams.webp`, `public/images/home/hero/hero-thread.webp`
 3. **The World of Cocomishri** — `src/lib/world-config.ts`, `src/components/home/WorldOfCocomishri.tsx`, `public/brand/wordmark.svg`, `public/brand/mascot.svg`
 4. **Baby + Toddler** — `src/lib/baby-toddler-config.ts`, `src/components/home/DepartmentSection.tsx`

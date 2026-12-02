@@ -94,6 +94,7 @@ export function MenuDrawer({
   const [entered, setEntered] = React.useState(false);
   const [showGlobalNote, setShowGlobalNote] = React.useState(false);
   const [showRecentList, setShowRecentList] = React.useState(false);
+  const [suppressCloseRing, setSuppressCloseRing] = React.useState(false);
 
   const drawerRef = React.useRef<HTMLDivElement>(null);
   const closeBtnRef = React.useRef<HTMLButtonElement>(null);
@@ -127,9 +128,16 @@ export function MenuDrawer({
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const openedViaKeyboard = triggerRef?.current
+      ? triggerRef.current.matches(":focus-visible")
+      : false;
+    setSuppressCloseRing(!openedViaKeyboard);
     closeBtnRef.current?.focus();
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Tab") {
+        setSuppressCloseRing(false);
+      }
       if (e.key === "Escape") {
         onClose();
         return;
@@ -233,8 +241,12 @@ export function MenuDrawer({
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
+            onBlur={() => setSuppressCloseRing(false)}
             aria-label="Close menu"
-            className="size-[40px] rounded-full border border-sand-300 bg-cream-50 flex items-center justify-center text-cocoa-900 hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            className={cn(
+              "size-[40px] rounded-full border border-sand-300 bg-cream-50 flex items-center justify-center text-cocoa-900 hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-500 focus-visible:outline-offset-2",
+              suppressCloseRing && "focus-visible:!outline-none"
+            )}
           >
             <X size={18} strokeWidth={1.6} />
           </button>
@@ -422,22 +434,36 @@ export function MenuDrawer({
               </div>
             )}
 
-            {/* 7. CATEGORIES (horizontal scroll row; Gifts shows Gift shop + Gifting help) */}
+            {/* 7. CATEGORIES (wrap on desktop >= 1024px; swipe with right fade on phone/tablet) */}
             <div>
               <p className="mx-[20px] mt-[22px] mb-[10px] font-body font-bold text-[11px] tracking-[0.18em] uppercase text-cocoa-900">
                 {isGiftsTab ? "Gifting" : "Categories"}
               </p>
-              <div className="px-[20px] flex items-center gap-[8px] overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                {tabContent.categories.map((cat) => (
-                  <Link
-                    key={cat.href}
-                    href={cat.href}
-                    onClick={onClose}
-                    className="min-h-[44px] px-[14px] py-[9px] rounded-pill bg-cream-50 border border-sand-300 font-body font-semibold text-[13px] text-cocoa-900 whitespace-nowrap shrink-0 inline-flex items-center hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-                  >
-                    {cat.label}
-                  </Link>
-                ))}
+              <div className="relative">
+                <div className="px-[20px] pr-[36px] lg:pr-[20px] flex items-center gap-[8px] overflow-x-auto snap-x snap-mandatory lg:flex-wrap lg:overflow-visible [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                  {tabContent.categories.map((cat) => {
+                    const isShopAll = !isGiftsTab && cat.label === "Shop all";
+                    return (
+                      <Link
+                        key={cat.href}
+                        href={cat.href}
+                        onClick={onClose}
+                        className={cn(
+                          "snap-start min-h-[44px] px-[14px] py-[9px] rounded-pill font-body text-[13px] whitespace-nowrap shrink-0 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2",
+                          isShopAll
+                            ? "bg-cocoa-900 text-cream-50 font-bold hover:bg-cocoa-700"
+                            : "bg-cream-50 border border-sand-300 font-semibold text-cocoa-900 hover:bg-sand-100"
+                        )}
+                      >
+                        {cat.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 w-[32px] bg-gradient-to-l from-cream-50 to-transparent lg:hidden"
+                />
               </div>
             </div>
           </div>
@@ -580,6 +606,20 @@ export function MenuDrawer({
               className="min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
             >
               <span>Our story</span>
+              <ChevronRight
+                size={16}
+                strokeWidth={1.5}
+                className="text-cocoa-500"
+                aria-hidden="true"
+              />
+            </Link>
+
+            <Link
+              href="/contact"
+              onClick={onClose}
+              className="min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            >
+              <span>Contact us</span>
               <ChevronRight
                 size={16}
                 strokeWidth={1.5}
