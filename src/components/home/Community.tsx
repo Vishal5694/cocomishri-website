@@ -91,6 +91,7 @@ export function Community() {
     setPhase("armed");
     raf1Ref.current = window.requestAnimationFrame(() => {
       raf1Ref.current = null;
+      void sectionRef.current?.offsetHeight;
       raf2Ref.current = window.requestAnimationFrame(() => {
         raf2Ref.current = null;
         setPhase("playing");
@@ -138,12 +139,13 @@ export function Community() {
         <div
           className={cn(
             "relative z-10 mx-auto max-w-[420px] px-6 pt-[40px] pb-[24px] md:p-[40px] text-center lg:absolute lg:left-1/2 lg:top-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 lg:w-max lg:p-0",
-            !reducedMotion &&
+            !reducedMotion && !isArmed &&
               "transition-[opacity,transform] duration-[600ms] ease-out",
             isArmed
               ? "opacity-0 translate-y-[12px] lg:translate-y-[calc(-50%+12px)]"
               : "opacity-100 translate-y-0 lg:-translate-y-1/2"
           )}
+          style={isArmed ? { transition: "none" } : undefined}
         >
           <span
             aria-hidden="true"
@@ -219,7 +221,7 @@ export function Community() {
                 : "600ms";
 
             const transitionDelay =
-              !reducedMotion && (isArmed || phase === "playing") && !isLifted
+              !reducedMotion && phase === "playing" && !isLifted
                 ? `${index * 90}ms`
                 : "0ms";
 
@@ -252,7 +254,7 @@ export function Community() {
                   placement.posClass,
                   "bg-cream-50 p-[10px] pb-[34px] rounded-none select-none",
                   "focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2",
-                  !reducedMotion && "transition-[opacity,transform,box-shadow] ease-out",
+                  !reducedMotion && !isArmed && "transition-[opacity,transform,box-shadow] ease-out",
                   isArmed ? "opacity-0" : "opacity-100",
                   isLifted && "z-20"
                 )}
@@ -261,8 +263,12 @@ export function Community() {
                   boxShadow: isLifted
                     ? "0 18px 38px rgba(69,33,4,0.22)"
                     : "0 12px 30px rgba(69,33,4,0.16)",
-                  transitionDuration: reducedMotion ? "0ms" : transitionDuration,
-                  transitionDelay: reducedMotion ? "0ms" : transitionDelay,
+                  ...(isArmed || reducedMotion
+                    ? { transition: "none" }
+                    : {
+                        transitionDuration,
+                        transitionDelay,
+                      }),
                 }}
               >
                 <div className="aspect-[4/5] w-full overflow-hidden bg-sand-200/40">

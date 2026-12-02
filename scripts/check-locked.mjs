@@ -2,6 +2,13 @@ import fs from "node:fs";
 import crypto from "node:crypto";
 import path from "node:path";
 
+function stripComments(src) {
+  return src
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/(^|[^:])\/\/.*$/gm, "$1");
+}
+
 const lockPath = path.resolve(process.cwd(), "locked-files.json");
 if (!fs.existsSync(lockPath)) {
   console.error("LOCKED: locked-files.json is missing. Run npm run lock:approve.");
@@ -39,7 +46,7 @@ if (!fs.existsSync(pagePath)) {
   );
   failed = true;
 } else {
-  const pageSrc = fs.readFileSync(pagePath, "utf8");
+  const pageSrc = stripComments(fs.readFileSync(pagePath, "utf8"));
   const expectedOrder = [
     "<HeroSliderV2",
     "<WorldOfCocomishri",
@@ -50,6 +57,7 @@ if (!fs.existsSync(pagePath)) {
     "<Occasions",
     "<GoodNews",
     "<GiftUnwrap",
+    "<Community",
   ];
   let prevIdx = -1;
   for (const tag of expectedOrder) {
@@ -62,6 +70,30 @@ if (!fs.existsSync(pagePath)) {
       break;
     }
     prevIdx = idx;
+  }
+}
+
+const chromePath = path.resolve(process.cwd(), "src/components/layout/SiteChrome.tsx");
+if (!fs.existsSync(chromePath)) {
+  console.error(
+    "LOCKED: SiteChrome layout changed. Ask the owner, then run npm run lock:approve."
+  );
+  failed = true;
+} else {
+  const chromeSrc = stripComments(fs.readFileSync(chromePath, "utf8"));
+  const preFooterIdx = chromeSrc.indexOf("<PreFooter");
+  const footerIdx = chromeSrc.indexOf("<FooterV2");
+  const whatsappIdx = chromeSrc.indexOf("<WhatsAppFloat");
+  if (
+    preFooterIdx === -1 ||
+    footerIdx === -1 ||
+    preFooterIdx > footerIdx ||
+    whatsappIdx === -1
+  ) {
+    console.error(
+      "LOCKED: SiteChrome pre-footer, footer, or WhatsAppFloat changed. Ask the owner, then run npm run lock:approve."
+    );
+    failed = true;
   }
 }
 

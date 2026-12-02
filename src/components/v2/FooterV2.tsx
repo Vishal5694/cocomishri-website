@@ -143,7 +143,7 @@ export function FooterV2() {
 
   return (
     <footer
-      className="w-full p-[16px] lg:p-[40px] text-cocoa-900 overflow-x-clip"
+      className="w-full p-[16px] pb-[calc(56px+32px)] md:pb-[16px] lg:p-[40px] text-cocoa-900 overflow-x-clip"
       style={{
         backgroundImage:
           "repeating-linear-gradient(45deg, var(--color-sand-100), var(--color-sand-100) 16px, var(--color-sand-300) 16px, var(--color-sand-300) 32px)",

@@ -1,11 +1,11 @@
-# Locked Home-Page Sections (2026-12-01)
+# Locked Home-Page Sections (2026-12-02)
 
-The following 10 sections are LOCKED by the owner (2026-12-01). Do not edit the files listed in `locked-files.json` or reorder these sections in `src/app/page.tsx` unless the owner explicitly approves.
+The entire home page (header through footer), including home-page photos, pre-footer, footer, and the floating WhatsApp button, is LOCKED by the owner (2026-12-02). Do not edit the files listed in `locked-files.json`, reorder sections in `src/app/page.tsx`, or remove/reorder `<PreFooter`, `<FooterV2`, or `<WhatsAppFloat` in `src/components/layout/SiteChrome.tsx` unless the owner explicitly approves.
 To approve a change: `npm run lock:approve`.
 
 ## Locked Sections (top to bottom)
 1. **Header** — `src/lib/header-config.ts`, `src/components/header/SiteHeader.tsx`, `src/components/header/TopBar.tsx`, `src/components/header/MenuDrawer.tsx`, `src/components/header/CountrySelector.tsx`, `src/components/brand/BrandLogo.tsx`
-2. **Hero** — `src/lib/hero-v2-config.ts`, `src/components/v2/HeroSliderV2.tsx`
+2. **Hero** — `src/lib/hero-v2-config.ts`, `src/components/v2/HeroSliderV2.tsx`, `public/images/home/hero/hero-sweet.webp`, `public/images/home/hero/hero-moments.webp`, `public/images/home/hero/hero-dreams.webp`, `public/images/home/hero/hero-thread.webp`
 3. **The World of Cocomishri** — `src/lib/world-config.ts`, `src/components/home/WorldOfCocomishri.tsx`, `public/brand/wordmark.svg`, `public/brand/mascot.svg`
 4. **Baby + Toddler** — `src/lib/baby-toddler-config.ts`, `src/components/home/DepartmentSection.tsx`
 5. **Girls + Boys** — `src/lib/girls-boys-config.ts`, `src/components/home/PhotoPair.tsx`
@@ -14,5 +14,10 @@ To approve a change: `npm run lock:approve`.
 8. **What's the little occasion?** — `src/lib/occasions-config.ts`, `src/components/home/Occasions.tsx`
 9. **Good news (mishri strip)** — `src/lib/good-news-config.ts`, `src/components/home/GoodNews.tsx`, `public/images/home/good-news.webp`
 10. **Gift Shop** — `src/lib/gifting-config.ts`, `src/components/home/GiftUnwrap.tsx`
+11. **Community ("Little ones, big family")** — `src/lib/community-config.ts`, `src/components/home/Community.tsx`
+12. **Pre-footer** — `src/lib/pre-footer-config.ts`, `src/components/layout/PreFooter.tsx`
+13. **Footer** — `src/components/v2/FooterV2.tsx`
+14. **Floating WhatsApp button** — `src/components/layout/WhatsAppFloat.tsx`
+15. **Home image slots** — `src/lib/home-images.ts`
 
-Allowed without unlocking: replacing sample photos with real shoot photos in the SAME image slots (`images.ts` keys), and fixing bugs that break the locked look — only after telling the owner.
+Photo swaps (sample → real shoot photos) are still allowed when the owner asks, followed by `npm run lock:approve`.

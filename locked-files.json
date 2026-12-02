@@ -27,5 +27,16 @@
   "public/images/home/story-poster.jpg": "43367881aac59d27189b18c83a6cee8a87797d56f7f3fe6fdfc4445b8d0644f4",
   "public/images/home/good-news.webp": "e33b2959ce94de532cf6f6da4314b7992831b97a83eab01293ab73e6ead5e343",
   "public/brand/wordmark.svg": "4640c05d3129927fd79cdf12428d0e776fc583a35fc9b4370fe2747011551072",
-  "public/brand/mascot.svg": "a80cb2c23098f652cfec4c36a17cd9b9f1fc17c165c15f79d328f3e196caade0"
+  "public/brand/mascot.svg": "a80cb2c23098f652cfec4c36a17cd9b9f1fc17c165c15f79d328f3e196caade0",
+  "src/lib/home-images.ts": "86a0f4f81c49c95b9747df0e0f736fab616e3c15277d90a992f78f3e29709721",
+  "public/images/home/hero/hero-sweet.webp": "5305a13f58b675c357f9cbb07ec79d39ca337ffc211fffeacd1035a158fc9d39",
+  "public/images/home/hero/hero-moments.webp": "3273cb9b36c9f21d147cf314a84093b666ecdc6f843e99ebdcc879489ea78056",
+  "public/images/home/hero/hero-dreams.webp": "f4875075188eb3df4b50accfe4236248015ca1541a1cec2d280b2cea50f417b7",
+  "public/images/home/hero/hero-thread.webp": "2740964cf5b2236731d479a2242c0057e9575962ab3185197917389a6cdf5798",
+  "src/components/home/Community.tsx": "5c4e7f81b0156931b43df6a7d1888ad165ddff0f0002fbfa4905f18480aa31a5",
+  "src/lib/community-config.ts": "cd11d0b2377c7c586655f6989c44a10b8994f1bfc631ac3f7c971281714c6626",
+  "src/components/layout/PreFooter.tsx": "e57c7c3308ea5bb6a30c2660de96205ba38c4108cd1c56c2019537417e16190e",
+  "src/lib/pre-footer-config.ts": "d781d63a91f5c5caf1bfd8a443f1155aadc0637f7a81c80f32a655157fa9e1a2",
+  "src/components/v2/FooterV2.tsx": "ef836b046e672f60b97bc27317593565a791bd73e0a45905926393edb1a3c338",
+  "src/components/layout/WhatsAppFloat.tsx": "dfa67ca4e0e9a897747a0a17d61ea1a3b239decb894520fb9b84e4f9d075932e"
 }

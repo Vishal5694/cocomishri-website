@@ -1,5 +1,6 @@
 const OFFER_PERCENT = 10; // TODO: must match a real working code before launch
 
+// LOCKED by owner on 2026-12-02. Do not change without written approval.
 export const PRE_FOOTER_CONFIG = Object.freeze({
   newsletter: Object.freeze({
     title: "Join our little world",
