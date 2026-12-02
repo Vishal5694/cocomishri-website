@@ -4,4 +4,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"naming-ceremony","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"collections","h":96,"c":"$Q2"}]]
-0:{"b":"jnmu4e_ym1ciSRBJoIKCm","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"H8RayQkve_XiQWQdxm7cw","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
