@@ -107,22 +107,30 @@ export function Community() {
       return;
     }
 
+    // Arm immediately on first load if the section starts off screen
+    const rect = el.getBoundingClientRect();
+    if (rect.top >= window.innerHeight || rect.bottom <= 0) {
+      setPhase("armed");
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          if (!hasPlayedRef.current) {
-            hasPlayedRef.current = true;
-            triggerPlay();
-          }
-        } else {
+        if (!entry.isIntersecting) {
+          clearRafs();
           hasPlayedRef.current = false;
+          setPhase("armed");
+          return;
+        }
+        if (entry.intersectionRatio >= 0.15 && !hasPlayedRef.current) {
+          hasPlayedRef.current = true;
+          triggerPlay();
         }
       },
-      { threshold: 0.15 }
+      { threshold: [0, 0.15] }
     );
     observer.observe(el);
     return () => observer.disconnect();
-  }, [reducedMotion, triggerPlay]);
+  }, [clearRafs, reducedMotion, triggerPlay]);
 
   const isArmed = phase === "armed" && !reducedMotion;
   const isDummyPrimary = cfg.primaryLink.href === "#";

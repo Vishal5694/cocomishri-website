@@ -33,7 +33,7 @@
   "public/images/home/hero/hero-moments.webp": "3273cb9b36c9f21d147cf314a84093b666ecdc6f843e99ebdcc879489ea78056",
   "public/images/home/hero/hero-dreams.webp": "f4875075188eb3df4b50accfe4236248015ca1541a1cec2d280b2cea50f417b7",
   "public/images/home/hero/hero-thread.webp": "2740964cf5b2236731d479a2242c0057e9575962ab3185197917389a6cdf5798",
-  "src/components/home/Community.tsx": "5c4e7f81b0156931b43df6a7d1888ad165ddff0f0002fbfa4905f18480aa31a5",
+  "src/components/home/Community.tsx": "c91ff068ba58727a8cb429b86856c9f515730662f32c0cb17f23befe32278c4e",
   "src/lib/community-config.ts": "cd11d0b2377c7c586655f6989c44a10b8994f1bfc631ac3f7c971281714c6626",
   "src/components/layout/PreFooter.tsx": "e57c7c3308ea5bb6a30c2660de96205ba38c4108cd1c56c2019537417e16190e",
   "src/lib/pre-footer-config.ts": "d781d63a91f5c5caf1bfd8a443f1155aadc0637f7a81c80f32a655157fa9e1a2",
