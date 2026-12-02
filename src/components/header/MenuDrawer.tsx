@@ -8,28 +8,29 @@ import {
   Search,
   User,
   ShoppingBag,
-  ChevronRight,
-  ChevronLeft,
-  Globe,
-  Check,
-  Heart,
   Package,
-  Mail,
+  RotateCcw,
+  Ruler,
+  Heart,
+  ChevronRight,
+  Check,
+  Globe,
 } from "lucide-react";
-import { InstagramIcon } from "@/components/ui/icons";
+import { type DepartmentId } from "@/lib/navigation";
 import {
-  departments,
-  drawerNav,
-  drawerMore,
-  drawerFooterLinks,
-  type DepartmentId,
-  type DrawerSubMenu,
-} from "@/lib/navigation";
+  DRAWER_TABS,
+  DRAWER_HIGHLIGHT,
+  DRAWER_TAB_CONTENT,
+  DRAWER_OCCASIONS,
+} from "@/lib/drawer-config";
+import { drawerImages } from "@/lib/drawer-images";
+import { images, type ImageEntry } from "@/lib/images";
+import imageLoader from "@/lib/image-loader";
+import { asset } from "@/lib/asset";
 import { useDepartment } from "@/lib/department/DepartmentContext";
 import { useCartCount } from "@/lib/cart/useCartCount";
 import { useRecentlyViewed } from "@/lib/storage/useRecentlyViewed";
 import { siteConfig } from "@/lib/site-config";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { HEADER_CONFIG } from "@/lib/header-config";
 import { getBrandHex } from "@/lib/brand-colors";
@@ -40,6 +41,34 @@ interface MenuDrawerProps {
   onOpenSearch: () => void;
   onOpenAccount: () => void;
   triggerRef?: React.RefObject<HTMLElement | null>;
+}
+
+function resolvePreviewSrc(
+  entry: { src: string | null; sampleSrc: string | null } | undefined
+): string | null {
+  if (!entry) return null;
+  const isDev = process.env.NODE_ENV !== "production";
+  const showSample =
+    isDev || process.env.NEXT_PUBLIC_SHOW_SAMPLE_IMAGES === "true";
+  return entry.src || (showSample ? entry.sampleSrc : null);
+}
+
+function WhatsAppGlyph() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="size-[22px] text-white"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
+      <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
+    </svg>
+  );
 }
 
 export function MenuDrawer({
@@ -61,34 +90,25 @@ export function MenuDrawer({
   const { recentlyViewed } = useRecentlyViewed();
 
   const [activeTab, setActiveTab] = React.useState<DepartmentId>(department);
-  const [openAccordions, setOpenAccordions] = React.useState<
-    Record<string, boolean>
-  >({});
-  const [activeSubMenu, setActiveSubMenu] = React.useState<
-    DrawerSubMenu["id"] | null
-  >(null);
+  const [tabFading, setTabFading] = React.useState(false);
+  const [entered, setEntered] = React.useState(false);
   const [showGlobalNote, setShowGlobalNote] = React.useState(false);
-
-  // Newsletter form state
-  const [email, setEmail] = React.useState("");
-  const [emailError, setEmailError] = React.useState("");
-  const [isSubscribed, setIsSubscribed] = React.useState(false);
+  const [showRecentList, setShowRecentList] = React.useState(false);
 
   const drawerRef = React.useRef<HTMLDivElement>(null);
   const closeBtnRef = React.useRef<HTMLButtonElement>(null);
-  const backBtnRef = React.useRef<HTMLButtonElement>(null);
   const tabRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
-  const subMenuTriggerRefs = React.useRef<
-    Record<string, HTMLButtonElement | null>
-  >({});
-  const lastOpenedSubMenuRef = React.useRef<DrawerSubMenu["id"] | null>(null);
 
-  // Sync active tab when drawer opens
+  // Sync active tab and trigger slide-in when drawer opens
   React.useEffect(() => {
-    if (isOpen) {
-      setActiveTab(department);
-      setActiveSubMenu(null);
+    if (!isOpen) {
+      setEntered(false);
+      return;
     }
+    setActiveTab(department);
+    setShowRecentList(false);
+    const id = window.requestAnimationFrame(() => setEntered(true));
+    return () => window.cancelAnimationFrame(id);
   }, [isOpen, department]);
 
   // Close on PATHNAME change only (not search-param change)
@@ -101,17 +121,7 @@ export function MenuDrawer({
     }
   }, [pathname]);
 
-  // Move focus to Back button when a sub-menu opens (after slide animation starts)
-  React.useEffect(() => {
-    if (isOpen && activeSubMenu !== null) {
-      const timer = window.setTimeout(() => {
-        backBtnRef.current?.focus();
-      }, 50);
-      return () => window.clearTimeout(timer);
-    }
-  }, [isOpen, activeSubMenu]);
-
-  // Focus trap, scroll lock, Escape
+  // Focus trap, scroll lock, Escape, focus return
   React.useEffect(() => {
     if (!isOpen) return;
 
@@ -130,7 +140,7 @@ export function MenuDrawer({
           drawerRef.current.querySelectorAll<HTMLElement>(
             'a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])'
           )
-        ).filter((el) => !el.closest("[inert]"));
+        );
         if (focusable.length === 0) return;
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
@@ -154,10 +164,13 @@ export function MenuDrawer({
   }, [isOpen, onClose, triggerRef]);
 
   const handleTabSelect = (id: DepartmentId) => {
+    if (id === activeTab) return;
+    setTabFading(true);
     setActiveTab(id);
-    setOpenAccordions({});
-    setActiveSubMenu(null);
     setDepartment(id);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => setTabFading(false));
+    });
   };
 
   const handleTabKeyDown = (
@@ -165,67 +178,39 @@ export function MenuDrawer({
     idx: number
   ) => {
     let nextIdx = idx;
-    if (e.key === "ArrowRight") nextIdx = (idx + 1) % departments.length;
+    if (e.key === "ArrowRight") nextIdx = (idx + 1) % DRAWER_TABS.length;
     else if (e.key === "ArrowLeft")
-      nextIdx = (idx - 1 + departments.length) % departments.length;
+      nextIdx = (idx - 1 + DRAWER_TABS.length) % DRAWER_TABS.length;
     else if (e.key === "Home") nextIdx = 0;
-    else if (e.key === "End") nextIdx = departments.length - 1;
+    else if (e.key === "End") nextIdx = DRAWER_TABS.length - 1;
     else return;
 
     e.preventDefault();
-    const target = departments[nextIdx];
+    const target = DRAWER_TABS[nextIdx];
     handleTabSelect(target.id);
     tabRefs.current[target.id]?.focus();
-  };
-
-  const handleOpenSubMenu = (id: DrawerSubMenu["id"]) => {
-    lastOpenedSubMenuRef.current = id;
-    setActiveSubMenu(id);
-  };
-
-  const handleCloseSubMenu = () => {
-    const returnId = lastOpenedSubMenuRef.current;
-    setActiveSubMenu(null);
-    if (returnId) {
-      window.requestAnimationFrame(() => {
-        subMenuTriggerRefs.current[returnId]?.focus();
-      });
-    }
-  };
-
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      setEmailError("Please enter a valid email address.");
-      return;
-    }
-    setEmailError("");
-    setIsSubscribed(true);
-    setEmail("");
   };
 
   if (!isOpen) return null;
 
   const cfg = HEADER_CONFIG;
   const drawerBgHex = getBrandHex(cfg.drawerBg);
-  const currentDeptContent = drawerNav[activeTab];
-  const currentSubMenuObj = drawerMore.find((m) => m.id === activeSubMenu);
-  const isSubMenuOpen = activeSubMenu !== null;
-  const visibleDrawerMore = cfg.showRecentlyViewed
-    ? drawerMore
-    : drawerMore.filter((m) => m.id !== "recently-viewed");
+  const tabContent = DRAWER_TAB_CONTENT[activeTab];
+  const isGiftsTab = activeTab === "gifting";
 
   return (
     <div className="fixed inset-0 z-50 flex">
       {/* Overlay */}
       <div
-        className="fixed inset-0 bg-cocoa-900/40 backdrop-blur-[2px] transition-opacity duration-300 ease-soft motion-reduce:transition-none"
+        className={cn(
+          "fixed inset-0 bg-cocoa-900/45 transition-opacity duration-300 ease-out motion-reduce:transition-none",
+          entered ? "opacity-100" : "opacity-0"
+        )}
         onClick={onClose}
         aria-hidden="true"
       />
 
-      {/* Drawer (LEFT, configurable desktop width / 100% mobile) */}
+      {/* Drawer (LEFT, 400px desktop / 100% phone) */}
       <div
         ref={drawerRef}
         role="dialog"
@@ -237,33 +222,38 @@ export function MenuDrawer({
             backgroundColor: drawerBgHex,
           } as React.CSSProperties
         }
-        className="relative z-10 w-full sm:w-[var(--cm-drawer-w)] max-w-full h-full text-cocoa-900 shadow-2xl flex flex-col overflow-hidden"
+        className={cn(
+          "relative z-10 w-full sm:w-[var(--cm-drawer-w)] max-w-full h-full bg-cream-50 text-cocoa-900 shadow-2xl flex flex-col overflow-hidden transition-transform duration-300 ease-out motion-reduce:transition-none",
+          entered ? "translate-x-0" : "-translate-x-full"
+        )}
       >
-        {/* Top Row: Close left; Search, Account, Bag right */}
-        <div className="h-16 px-4 border-b border-sand-300 flex items-center justify-between shrink-0">
+        {/* 1. TOP ROW */}
+        <div className="px-[20px] py-[16px] border-b border-sand-300 flex items-center justify-between shrink-0">
           <button
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            aria-label="Close"
-            className="size-11 flex items-center justify-center rounded-pill text-cocoa-900 hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            aria-label="Close menu"
+            className="size-[40px] rounded-full border border-sand-300 bg-cream-50 flex items-center justify-center text-cocoa-900 hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
           >
-            <X size={22} strokeWidth={1.5} />
+            <X size={18} strokeWidth={1.6} />
           </button>
 
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenSearch();
-              }}
-              aria-label="Search"
-              className="size-11 flex items-center justify-center rounded-pill text-cocoa-900 hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-            >
-              <Search size={22} strokeWidth={1.5} />
-            </button>
+          <Link
+            href="/"
+            onClick={onClose}
+            aria-label="Cocomishri home"
+            className="min-h-[44px] inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={asset("/brand/wordmark.svg")}
+              alt="Cocomishri"
+              className="h-[26px] w-auto object-contain block"
+            />
+          </Link>
 
+          <div className="flex items-center">
             <button
               type="button"
               onClick={() => {
@@ -273,7 +263,7 @@ export function MenuDrawer({
               aria-label="Account"
               className="size-11 flex items-center justify-center rounded-pill text-cocoa-900 hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
             >
-              <User size={22} strokeWidth={1.5} />
+              <User size={21} strokeWidth={1.5} />
             </button>
 
             <Link
@@ -282,7 +272,7 @@ export function MenuDrawer({
               aria-label="Shopping bag"
               className="size-11 relative flex items-center justify-center rounded-pill text-cocoa-900 hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
             >
-              <ShoppingBag size={22} strokeWidth={1.5} />
+              <ShoppingBag size={21} strokeWidth={1.5} />
               {cartCount > 0 && (
                 <span className="absolute top-1.5 right-1.5 min-w-[18px] h-[18px] px-1 rounded-pill bg-blush-700 text-cream-50 text-[10px] font-bold flex items-center justify-center leading-none">
                   {cartCount}
@@ -292,256 +282,411 @@ export function MenuDrawer({
           </div>
         </div>
 
-        {/* Scrollable body with slide-in sub-menu support */}
-        <div className="relative flex-1 overflow-hidden">
-          {/* Main Drawer View */}
+        {/* Scrollable body */}
+        <div className="flex-1 overflow-y-auto">
+          {/* 2. SEARCH BAR */}
+          <div className="mx-[20px] mt-[16px]">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenSearch();
+              }}
+              className="w-full min-h-[44px] rounded-pill bg-sand-100 px-4 flex items-center gap-2.5 text-left hover:bg-sand-300/40 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            >
+              <Search
+                size={18}
+                strokeWidth={1.6}
+                className="text-cocoa-500 shrink-0"
+                aria-hidden="true"
+              />
+              <span className="font-body text-[14px] text-cocoa-500 truncate">
+                Search rompers, dresses, gifts…
+              </span>
+            </button>
+          </div>
+
+          {/* 3. PILL TABS */}
           <div
-            aria-hidden={isSubMenuOpen}
-            inert={isSubMenuOpen}
-            className={cn(
-              "h-full overflow-y-auto transition-transform duration-300 ease-soft motion-reduce:transition-none",
-              isSubMenuOpen
-                ? "-translate-x-full pointer-events-none"
-                : "translate-x-0"
-            )}
+            role="tablist"
+            aria-label="Departments"
+            className="px-[20px] pt-[16px] pb-[4px] flex items-center gap-[8px] overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           >
-            {/* Department TABS row (role="tablist") */}
-            <div
-              role="tablist"
-              aria-label="Departments"
-              style={{ backgroundColor: drawerBgHex }}
-              className="flex items-center justify-between px-4 border-b border-sand-300 overflow-x-auto"
-            >
-              {departments.map((dept, idx) => {
-                const isSelected = activeTab === dept.id;
-                return (
-                  <button
-                    key={dept.id}
-                    ref={(el) => {
-                      tabRefs.current[dept.id] = el;
-                    }}
-                    type="button"
-                    role="tab"
-                    id={`dept-tab-${dept.id}`}
-                    aria-selected={isSelected}
-                    aria-controls={`dept-panel-${dept.id}`}
-                    tabIndex={isSelected ? 0 : -1}
-                    onClick={() => handleTabSelect(dept.id)}
-                    onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    className={cn(
-                      "font-body font-semibold uppercase text-[13px] tracking-[0.04em] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-[-2px]",
-                      cfg.tabStyle === "pill"
-                        ? cn(
-                            "min-h-[36px] my-1.5 px-3 py-1.5 rounded-pill",
-                            isSelected
-                              ? "bg-cocoa-900 text-cream-50"
-                              : "text-cocoa-700 hover:text-cocoa-900 hover:bg-sand-100"
-                          )
-                        : cn(
-                            "min-h-[48px] px-2 py-2 border-b-2",
-                            isSelected
-                              ? "border-cocoa-900 text-cocoa-900"
-                              : "border-transparent text-cocoa-700 hover:text-cocoa-900"
-                          )
-                    )}
-                  >
-                    {dept.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Tab Panel Content */}
-            <div
-              role="tabpanel"
-              id={`dept-panel-${activeTab}`}
-              aria-labelledby={`dept-tab-${activeTab}`}
-              className="divide-y divide-sand-300 px-5"
-            >
-              {/* 1. Highlight link */}
-              <div>
-                <Link
-                  href={currentDeptContent.highlight.href}
-                  onClick={onClose}
-                  style={{ color: getBrandHex(cfg.highlightColor) }}
-                  className="min-h-[48px] flex items-center text-[15px] font-semibold hover:underline"
-                >
-                  {currentDeptContent.highlight.label}
-                </Link>
-              </div>
-
-              {/* 2. Accordions */}
-              {currentDeptContent.accordions.map((group) => {
-                const accKey = `${activeTab}-${group.title}`;
-                const isExpanded = !!openAccordions[accKey];
-                return (
-                  <div key={group.title}>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setOpenAccordions((prev) => ({
-                          ...prev,
-                          [accKey]: !prev[accKey],
-                        }))
-                      }
-                      aria-expanded={isExpanded}
-                      className="w-full min-h-[48px] flex items-center justify-between text-[15px] font-medium text-cocoa-900 hover:text-blush-700 text-left"
-                    >
-                      <span>{group.title}</span>
-                      <span
-                        aria-hidden="true"
-                        className="text-lg font-normal text-cocoa-700 leading-none px-1"
-                      >
-                        {isExpanded ? "–" : "+"}
-                      </span>
-                    </button>
-
-                    {isExpanded && (
-                      <div className="mb-3 bg-sand-100 rounded-[12px] px-3 py-1.5 divide-y divide-sand-300/60">
-                        {group.links.map((link) => (
-                          <Link
-                            key={link.href}
-                            href={link.href}
-                            onClick={onClose}
-                            className="min-h-[44px] flex items-center text-[14px] text-cocoa-700 hover:text-cocoa-900 hover:underline"
-                          >
-                            {link.label}
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-
-              {/* 3. Quick links */}
-              {currentDeptContent.quickLinks.map((link) => (
-                <div key={link.href}>
-                  <Link
-                    href={link.href}
-                    onClick={onClose}
-                    className="min-h-[48px] flex items-center text-[15px] font-medium text-cocoa-900 hover:text-blush-700 hover:underline"
-                  >
-                    {link.label}
-                  </Link>
-                </div>
-              ))}
-            </div>
-
-            {/* Grey Section (bg sand-100): Occasions, Our Story, Recently viewed */}
-            <div className="bg-sand-100 px-5 divide-y divide-sand-300 border-t border-b border-sand-300">
-              {visibleDrawerMore.map((item) => (
+            {DRAWER_TABS.map((tab, idx) => {
+              const isSelected = activeTab === tab.id;
+              return (
                 <button
-                  key={item.id}
+                  key={tab.id}
                   ref={(el) => {
-                    subMenuTriggerRefs.current[item.id] = el;
+                    tabRefs.current[tab.id] = el;
                   }}
                   type="button"
-                  onClick={() => handleOpenSubMenu(item.id)}
-                  className="w-full min-h-[48px] flex items-center justify-between text-[13px] font-semibold uppercase tracking-[0.06em] text-cocoa-900 hover:text-blush-700 text-left"
+                  role="tab"
+                  aria-selected={isSelected}
+                  id={`drawer-tab-${tab.id}`}
+                  aria-controls={`drawer-panel-${tab.id}`}
+                  tabIndex={isSelected ? 0 : -1}
+                  onClick={() => handleTabSelect(tab.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                  className={cn(
+                    "min-h-[44px] px-[14px] py-[9px] rounded-pill font-body font-bold text-[13px] whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2",
+                    isSelected
+                      ? "bg-cocoa-900 text-cream-50"
+                      : "bg-cream-50 border border-sand-300 text-cocoa-900 hover:bg-sand-100"
+                  )}
                 >
-                  <span>{item.label}</span>
-                  <ChevronRight size={16} strokeWidth={1.5} />
+                  {tab.label}
                 </button>
-              ))}
-            </div>
+              );
+            })}
+          </div>
 
-            {/* Links Section: Sign in, Wishlist, Track order, Contact, India | Global, Instagram */}
-            <div className="px-5 py-2 divide-y divide-sand-300">
-              {drawerFooterLinks.map((item) => {
-                const icon =
-                  item.label === "Sign in" ? (
-                    <User size={18} strokeWidth={1.5} />
-                  ) : item.label === "Wishlist" ? (
-                    <Heart size={18} strokeWidth={1.5} />
-                  ) : item.label === "Track order" ? (
-                    <Package size={18} strokeWidth={1.5} />
-                  ) : (
-                    <Mail size={18} strokeWidth={1.5} />
-                  );
+          {/* Tab Panel (crossfades 200ms on tab switch) */}
+          <div
+            role="tabpanel"
+            id={`drawer-panel-${activeTab}`}
+            aria-labelledby={`drawer-tab-${activeTab}`}
+            className={cn(
+              "transition-opacity duration-200 ease-out motion-reduce:transition-none",
+              tabFading ? "opacity-0" : "opacity-100"
+            )}
+          >
+            {/* 4. HIGHLIGHT STRIP (only on Baby + Toddler and Gifts) */}
+            {tabContent.showHighlight && (
+              <Link
+                href={DRAWER_HIGHLIGHT.href}
+                onClick={onClose}
+                className="mx-[20px] mt-[14px] px-4 min-h-[44px] rounded-[14px] bg-blush-100 flex items-center justify-between font-body font-bold text-[13px] text-blush-700 hover:bg-blush-100/80 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+              >
+                <span>✦ {DRAWER_HIGHLIGHT.label}</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            )}
 
-                if (item.action === "account") {
-                  return (
-                    <button
-                      key={item.label}
-                      type="button"
-                      onClick={() => {
-                        onClose();
-                        onOpenAccount();
-                      }}
-                      className="w-full min-h-[48px] flex items-center gap-3 text-[15px] font-medium text-cocoa-900 hover:text-blush-700 text-left"
-                    >
-                      {icon}
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                }
-
+            {/* 5. PHOTO TILES (2 × 2 grid) */}
+            <div className="grid grid-cols-2 gap-[10px] px-[20px] pt-[14px]">
+              {tabContent.tiles.map((tile) => {
+                const entry = drawerImages[tile.imageKey];
+                const src = resolvePreviewSrc(entry);
                 return (
                   <Link
-                    key={item.label}
-                    href={item.href || "/"}
+                    key={tile.href}
+                    href={tile.href}
                     onClick={onClose}
-                    className="min-h-[48px] flex items-center gap-3 text-[15px] font-medium text-cocoa-900 hover:text-blush-700 hover:underline"
+                    aria-label={tile.label}
+                    className="group relative aspect-square rounded-[18px] overflow-hidden bg-sand-100 block focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                   >
-                    {icon}
-                    <span>{item.label}</span>
+                    {src && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={imageLoader({ src, width: 480, quality: 75 })}
+                        alt={entry.alt}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04] group-active:scale-[1.04] motion-reduce:transition-none"
+                      />
+                    )}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 pointer-events-none"
+                      style={{
+                        background:
+                          "linear-gradient(to top, rgba(69,33,4,0.75) 0%, transparent 60%)",
+                      }}
+                    />
+                    <span className="absolute left-3 right-3 bottom-3 font-heading text-[17px] leading-tight text-cream-50">
+                      {tile.label}
+                    </span>
                   </Link>
                 );
               })}
+            </div>
 
-              {/* India | Global + Instagram row */}
-              <div className="py-2 space-y-2">
-                <div className="min-h-[44px] flex items-center justify-between">
-                  {cfg.showCountryInDrawer ? (
-                    <div className="flex items-center gap-2 text-sm font-medium text-cocoa-900">
-                      <Globe size={18} strokeWidth={1.5} />
-                      <button
-                        type="button"
-                        onClick={() => setShowGlobalNote(false)}
-                        className={cn(
-                          "min-h-[44px] px-1 inline-flex items-center gap-1",
-                          !showGlobalNote
-                            ? "font-semibold underline underline-offset-4"
-                            : "text-cocoa-700"
-                        )}
-                      >
-                        <span>{siteConfig.countries.current}</span>
-                        {!showGlobalNote && (
-                          <Check size={14} strokeWidth={2} className="text-blush-700" />
-                        )}
-                      </button>
-                      <span className="text-cocoa-500">|</span>
-                      <button
-                        type="button"
-                        onClick={() => setShowGlobalNote(true)}
-                        className={cn(
-                          "min-h-[44px] px-1 inline-flex items-center",
-                          showGlobalNote
-                            ? "font-semibold underline underline-offset-4"
-                            : "text-cocoa-700 hover:text-cocoa-900"
-                        )}
-                      >
-                        Global
-                      </button>
-                    </div>
-                  ) : (
-                    <div />
-                  )}
+            {/* 6. SHOP BY AGE (not on Gifts) */}
+            {!isGiftsTab && tabContent.ages.length > 0 && (
+              <div>
+                <p className="mx-[20px] mt-[22px] mb-[10px] font-body font-bold text-[11px] tracking-[0.18em] uppercase text-cocoa-900">
+                  Shop by age
+                </p>
+                <div className="px-[20px] flex flex-wrap gap-[8px]">
+                  {tabContent.ages.map((age) => (
+                    <Link
+                      key={age.href}
+                      href={age.href}
+                      onClick={onClose}
+                      className="min-h-[44px] px-[14px] py-[9px] rounded-pill bg-cream-50 border border-sand-300 font-body font-semibold text-[13px] text-cocoa-900 inline-flex items-center hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                    >
+                      {age.label}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
 
-                  <a
-                    href={siteConfig.instagram.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Cocomishri on Instagram"
-                    className="size-11 flex items-center justify-center rounded-pill text-cocoa-900 hover:bg-sand-100 transition-colors"
+            {/* 7. CATEGORIES (horizontal scroll row; Gifts shows Gift shop + Gifting help) */}
+            <div>
+              <p className="mx-[20px] mt-[22px] mb-[10px] font-body font-bold text-[11px] tracking-[0.18em] uppercase text-cocoa-900">
+                {isGiftsTab ? "Gifting" : "Categories"}
+              </p>
+              <div className="px-[20px] flex items-center gap-[8px] overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                {tabContent.categories.map((cat) => (
+                  <Link
+                    key={cat.href}
+                    href={cat.href}
+                    onClick={onClose}
+                    className="min-h-[44px] px-[14px] py-[9px] rounded-pill bg-cream-50 border border-sand-300 font-body font-semibold text-[13px] text-cocoa-900 whitespace-nowrap shrink-0 inline-flex items-center hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                   >
-                    <InstagramIcon size={20} strokeWidth={1.5} />
-                  </a>
+                    {cat.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* 8. OCCASIONS (all tabs) */}
+          <div>
+            <p className="mx-[20px] mt-[22px] mb-[10px] font-body font-bold text-[11px] tracking-[0.18em] uppercase text-cocoa-900">
+              Occasions
+            </p>
+            <div className="px-[20px] grid grid-cols-4 gap-2">
+              {DRAWER_OCCASIONS.map((occ) => {
+                const entry: ImageEntry = images[occ.imageKey];
+                const src = resolvePreviewSrc(entry);
+                return (
+                  <Link
+                    key={occ.href}
+                    href={occ.href}
+                    onClick={onClose}
+                    className="group flex flex-col items-center text-center focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2 rounded-[14px]"
+                  >
+                    <span className="p-[3px] rounded-full border-2 border-blush-500 inline-block">
+                      <span className="size-[72px] rounded-full overflow-hidden bg-sand-100 block">
+                        {src && (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={imageLoader({ src, width: 200, quality: 75 })}
+                            alt={entry.alt || occ.label}
+                            loading="lazy"
+                            style={
+                              entry.position
+                                ? { objectPosition: entry.position }
+                                : undefined
+                            }
+                            className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
+                          />
+                        )}
+                      </span>
+                    </span>
+                    <span className="mt-1.5 font-body font-semibold text-[12px] leading-tight text-cocoa-900">
+                      {occ.label}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 9. HELP CARD */}
+          <a
+            href={`https://wa.me/${siteConfig.whatsapp}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mx-[20px] mt-[22px] px-[18px] py-[16px] rounded-[18px] bg-caramel-100 flex items-center gap-3.5 hover:bg-caramel-100/80 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+          >
+            <span className="size-[44px] rounded-full bg-[#25D366] shrink-0 flex items-center justify-center">
+              <WhatsAppGlyph />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-heading text-[17px] leading-snug text-cocoa-900">
+                Need help choosing a size?
+              </span>
+              <span className="block font-body text-[13px] text-cocoa-700">
+                Chat with us on WhatsApp, Mon–Sat 9–6
+              </span>
+            </span>
+          </a>
+
+          {/* 10. QUICK BUTTONS (4-column grid) */}
+          <div className="mx-[20px] mt-[18px] grid grid-cols-4 gap-[6px]">
+            <Link
+              href="/track-order"
+              onClick={onClose}
+              className="min-h-[44px] py-2.5 px-1 rounded-[14px] bg-cream-50 border border-sand-300 flex flex-col items-center justify-center gap-1.5 text-center hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            >
+              <Package
+                size={20}
+                strokeWidth={1.5}
+                className="text-caramel-700"
+                aria-hidden="true"
+              />
+              <span className="font-body font-semibold text-[11.5px] leading-tight text-cocoa-900">
+                Track order
+              </span>
+            </Link>
+
+            <Link
+              href="/returns"
+              onClick={onClose}
+              className="min-h-[44px] py-2.5 px-1 rounded-[14px] bg-cream-50 border border-sand-300 flex flex-col items-center justify-center gap-1.5 text-center hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            >
+              <RotateCcw
+                size={20}
+                strokeWidth={1.5}
+                className="text-caramel-700"
+                aria-hidden="true"
+              />
+              <span className="font-body font-semibold text-[11.5px] leading-tight text-cocoa-900">
+                Returns
+              </span>
+            </Link>
+
+            <Link
+              href="/size-guide"
+              onClick={onClose}
+              className="min-h-[44px] py-2.5 px-1 rounded-[14px] bg-cream-50 border border-sand-300 flex flex-col items-center justify-center gap-1.5 text-center hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            >
+              <Ruler
+                size={20}
+                strokeWidth={1.5}
+                className="text-caramel-700"
+                aria-hidden="true"
+              />
+              <span className="font-body font-semibold text-[11.5px] leading-tight text-cocoa-900">
+                Size guide
+              </span>
+            </Link>
+
+            <Link
+              href="/wishlist"
+              onClick={onClose}
+              className="min-h-[44px] py-2.5 px-1 rounded-[14px] bg-cream-50 border border-sand-300 flex flex-col items-center justify-center gap-1.5 text-center hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            >
+              <Heart
+                size={20}
+                strokeWidth={1.5}
+                className="text-caramel-700"
+                aria-hidden="true"
+              />
+              <span className="font-body font-semibold text-[11.5px] leading-tight text-cocoa-900">
+                Wishlist
+              </span>
+            </Link>
+          </div>
+
+          {/* 11. BOTTOM LINKS (no newsletter form) */}
+          <div className="mx-[20px] mt-[18px] mb-[28px] border-t border-sand-300 divide-y divide-sand-300 text-[14px]">
+            <Link
+              href="/our-story"
+              onClick={onClose}
+              className="min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            >
+              <span>Our story</span>
+              <ChevronRight
+                size={16}
+                strokeWidth={1.5}
+                className="text-cocoa-500"
+                aria-hidden="true"
+              />
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onOpenAccount();
+              }}
+              className="w-full min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 text-left focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            >
+              <span>Sign in / My account</span>
+              <ChevronRight
+                size={16}
+                strokeWidth={1.5}
+                className="text-cocoa-500"
+                aria-hidden="true"
+              />
+            </button>
+
+            {cfg.showRecentlyViewed && recentlyViewed.length > 0 && (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setShowRecentList((prev) => !prev)}
+                  aria-expanded={showRecentList}
+                  className="w-full min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 text-left focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                >
+                  <span>Recently viewed ({recentlyViewed.length})</span>
+                  <ChevronRight
+                    size={16}
+                    strokeWidth={1.5}
+                    className={cn(
+                      "text-cocoa-500 transition-transform duration-200",
+                      showRecentList && "rotate-90"
+                    )}
+                    aria-hidden="true"
+                  />
+                </button>
+                {showRecentList && (
+                  <ul className="pb-2 pl-2 space-y-1">
+                    {recentlyViewed.map((id) => (
+                      <li key={id}>
+                        <Link
+                          href={`/products/${id}`}
+                          onClick={onClose}
+                          className="min-h-[36px] inline-flex items-center text-[13px] text-cocoa-700 hover:text-blush-700 hover:underline"
+                        >
+                          {id}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            {cfg.showCountryInDrawer && (
+              <div className="py-1">
+                <div className="flex items-center gap-2 text-[14px]">
+                  <Globe
+                    size={16}
+                    strokeWidth={1.5}
+                    className="text-cocoa-700 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowGlobalNote(false)}
+                    className={cn(
+                      "min-h-[44px] px-1 inline-flex items-center gap-1",
+                      !showGlobalNote
+                        ? "font-semibold underline underline-offset-4"
+                        : "text-cocoa-700 hover:text-cocoa-900"
+                    )}
+                  >
+                    <span>India</span>
+                    {!showGlobalNote && (
+                      <Check
+                        size={14}
+                        strokeWidth={2}
+                        className="text-blush-700"
+                      />
+                    )}
+                  </button>
+                  <span className="text-cocoa-500">|</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowGlobalNote(true)}
+                    className={cn(
+                      "min-h-[44px] px-1 inline-flex items-center",
+                      showGlobalNote
+                        ? "font-semibold underline underline-offset-4"
+                        : "text-cocoa-700 hover:text-cocoa-900"
+                    )}
+                  >
+                    Global
+                  </button>
                 </div>
 
-                {cfg.showCountryInDrawer && showGlobalNote && (
-                  <div className="p-3 rounded-[12px] bg-sand-100 text-xs text-cocoa-700 leading-relaxed space-y-1">
+                {showGlobalNote && (
+                  <div className="mb-2 p-3 rounded-[12px] bg-sand-100 text-xs text-cocoa-700 leading-relaxed space-y-1">
                     <p>{siteConfig.countries.global.note}</p>
                     <a
                       href={`mailto:${siteConfig.email}`}
@@ -552,113 +697,6 @@ export function MenuDrawer({
                   </div>
                 )}
               </div>
-            </div>
-
-            {/* Newsletter Box (bg sand-100) */}
-            {cfg.showNewsletter && (
-              <div className="bg-sand-100 px-5 py-6 border-t border-sand-300 space-y-3">
-                <p className="font-heading text-[20px] font-medium text-cocoa-900">
-                  Join our little world
-                </p>
-
-                {isSubscribed ? (
-                  <p className="text-sm text-cocoa-900 bg-cream-50 border border-sand-300 rounded-[12px] p-3">
-                    Thank you for joining our little world. We&apos;ll be in touch
-                    soon.
-                  </p>
-                ) : (
-                  <form
-                    onSubmit={handleNewsletterSubmit}
-                    className="space-y-2"
-                    noValidate
-                  >
-                    <Input
-                      type="email"
-                      label="Email address"
-                      placeholder="Email address"
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        if (emailError) setEmailError("");
-                      }}
-                      error={emailError}
-                      className="bg-cream-50"
-                    />
-                    <button
-                      type="submit"
-                      className="min-h-[44px] inline-flex items-center text-sm font-semibold text-cocoa-900 hover:text-blush-700 underline underline-offset-4"
-                    >
-                      Sign me up
-                    </button>
-                  </form>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Slide-In Sub-Menu View */}
-          <div
-            aria-hidden={!isSubMenuOpen}
-            inert={!isSubMenuOpen}
-            style={{ backgroundColor: drawerBgHex }}
-            className={cn(
-              "absolute inset-0 flex flex-col overflow-y-auto transition-transform duration-300 ease-soft motion-reduce:transition-none",
-              isSubMenuOpen
-                ? "translate-x-0"
-                : "translate-x-full pointer-events-none"
-            )}
-          >
-            {currentSubMenuObj && (
-              <>
-                <button
-                  ref={backBtnRef}
-                  type="button"
-                  onClick={handleCloseSubMenu}
-                  aria-label="Back"
-                  className="w-full min-h-[48px] px-4 border-b border-sand-300 bg-sand-100 flex items-center gap-2 text-[13px] font-semibold uppercase tracking-[0.06em] text-cocoa-900 hover:text-blush-700 text-left shrink-0"
-                >
-                  <ChevronLeft size={16} strokeWidth={1.5} />
-                  <span>{currentSubMenuObj.label}</span>
-                </button>
-
-                {activeSubMenu === "recently-viewed" ? (
-                  <div className="p-5">
-                    {recentlyViewed.length === 0 ? (
-                      <p className="text-sm text-cocoa-700">
-                        Pieces you look at will appear here.
-                      </p>
-                    ) : (
-                      <ul className="divide-y divide-sand-300">
-                        {recentlyViewed.map((id) => (
-                          <li key={id}>
-                            <Link
-                              href={`/products/${id}`}
-                              onClick={onClose}
-                              className="min-h-[48px] flex items-center text-[15px] font-medium text-cocoa-900 hover:text-blush-700 hover:underline"
-                            >
-                              {id}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                ) : (
-                  <ul className="px-5 divide-y divide-sand-300">
-                    {currentSubMenuObj.links?.map((link) => (
-                      <li key={link.href}>
-                        <Link
-                          href={link.href}
-                          onClick={onClose}
-                          className="min-h-[48px] flex items-center text-[15px] font-medium text-cocoa-900 hover:text-blush-700 hover:underline"
-                        >
-                          {link.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </>
             )}
           </div>
         </div>
