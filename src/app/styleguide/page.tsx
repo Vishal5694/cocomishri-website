@@ -13,7 +13,7 @@ import {
 } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "Design System Styleguide — Cocomishri",
+  title: "Design System Styleguide",
   description: "Cocomishri Phase 1 Design System Tokens, Typography, and Components.",
   robots: {
     index: false,

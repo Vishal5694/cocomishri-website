@@ -65,6 +65,7 @@ export function predictSize(
   const reasons: string[] = [];
   let rowIdx = -1;
   let betweenSizes = false;
+  let outOfRange = false;
   let altSize: string | undefined;
 
   // 1. Base size from height
@@ -77,12 +78,14 @@ export function predictSize(
     reasons.push(`Height ${heightCm} cm fits ${sizes[rowIdx].label}`);
   } else if (heightCm < sizes[0].heightCm[0]) {
     rowIdx = 0;
-    reasons.push(`Height ${heightCm} cm is closest to ${sizes[0].label}`);
+    outOfRange = true;
+    reasons.push(
+      "Smaller than our smallest size — chat with us for the best fit"
+    );
   } else if (heightCm > sizes[sizes.length - 1].heightCm[1]) {
     rowIdx = sizes.length - 1;
-    reasons.push(
-      `Height ${heightCm} cm is closest to ${sizes[rowIdx].label}`
-    );
+    outOfRange = true;
+    reasons.push("Taller than our largest size — chat with us");
   } else {
     for (let i = 0; i < sizes.length - 1; i++) {
       if (
@@ -137,6 +140,25 @@ export function predictSize(
     moveUps += 1;
   }
 
+  // Check if at the largest row and weight/chest/waist still exceed its max
+  let snugAtLargest = false;
+  if (rowIdx === sizes.length - 1) {
+    const largest = sizes[rowIdx];
+    const overWeight = weightKg > largest.weightKg[1];
+    const overChest =
+      chestCm !== undefined &&
+      largest.chestCm !== undefined &&
+      chestCm > largest.chestCm[1];
+    const overWaist =
+      waistCm !== undefined &&
+      largest.waistCm !== undefined &&
+      waistCm > largest.waistCm[1];
+    if (overWeight || overChest || overWaist) {
+      snugAtLargest = true;
+      reasons.push("This may feel snug — chat with us");
+    }
+  }
+
   // 3. Age check
   const ageIdx = findAgeRowIndex(ageMonths, sizes);
   const ageMismatch = ageIdx !== -1 && Math.abs(ageIdx - rowIdx) >= 2;
@@ -146,7 +168,7 @@ export function predictSize(
 
   // 4. Confidence
   let confidence: ConfidenceLevel = "High";
-  if (ageMismatch || moveUps >= 2) {
+  if (outOfRange || snugAtLargest || ageMismatch || moveUps >= 2) {
     confidence = "Low";
   } else if (betweenSizes || moveUps === 1) {
     confidence = "Medium";

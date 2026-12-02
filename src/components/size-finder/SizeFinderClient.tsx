@@ -53,6 +53,34 @@ export function SizeFinderClient() {
   const [submitted, setSubmitted] = React.useState(false);
   const [result, setResult] = React.useState<SizeFinderResult | null>(null);
 
+  const convertLengthValue = (
+    raw: string,
+    from: "cm" | "in",
+    to: "cm" | "in"
+  ): string => {
+    if (!raw.trim()) return raw;
+    const num = Number(raw);
+    if (Number.isNaN(num)) return raw;
+    const converted = from === "cm" && to === "in" ? num / 2.54 : num * 2.54;
+    return String(Math.round(converted * 10) / 10);
+  };
+
+  const handleLengthUnitChange = (nextUnit: "cm" | "in") => {
+    if (nextUnit === lengthUnit) return;
+    setHeight((prev) => convertLengthValue(prev, lengthUnit, nextUnit));
+    setChest((prev) => convertLengthValue(prev, lengthUnit, nextUnit));
+    setWaist((prev) => convertLengthValue(prev, lengthUnit, nextUnit));
+    setLengthUnit(nextUnit);
+    setSubmitted(false);
+    setResult(null);
+    setErrors((prev) => ({
+      ...prev,
+      height: undefined,
+      chest: undefined,
+      waist: undefined,
+    }));
+  };
+
   const validateAndPredict = (e: React.FormEvent) => {
     e.preventDefault();
     const next: FormErrors = {};
@@ -197,7 +225,7 @@ export function SizeFinderClient() {
                 <button
                   key={u}
                   type="button"
-                  onClick={() => setLengthUnit(u)}
+                  onClick={() => handleLengthUnitChange(u)}
                   aria-pressed={lengthUnit === u}
                   className={cn(
                     "min-h-[36px] px-3.5 rounded-pill font-body font-bold text-[12px] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2",

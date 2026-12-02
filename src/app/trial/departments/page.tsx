@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { BigWordBanner } from "@/components/trial/BigWordBanner";
 
 export const metadata: Metadata = {
-  title: "Trial: Department Banners — Cocomishri",
+  title: "Trial: Department Banners",
   robots: {
     index: false,
     follow: false,

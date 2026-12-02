@@ -1,7 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Nunito_Sans } from "next/font/google";
 import { siteConfig } from "@/lib/site-config";
-import { asset } from "@/lib/asset";
 import { PanelProvider } from "@/lib/ui/PanelContext";
 import { DepartmentProvider } from "@/lib/department/DepartmentContext";
 import { SiteChrome } from "@/components/layout/SiteChrome";
@@ -26,9 +25,10 @@ export const metadata: Metadata = {
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.tagline,
-  icons: {
-    icon: asset("/favicon.ico"),
-  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#FCF8F2",
 };
 
 export default function RootLayout({

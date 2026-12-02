@@ -150,4 +150,62 @@ describe("predictSize", () => {
     assert.equal(res.size, "2–3Y");
     assert.equal(res.confidence, "High");
   });
+
+  it("handles height smaller than smallest row with Low confidence", () => {
+    const res = predictSize(
+      {
+        age: 1,
+        ageUnit: "months",
+        height: 50,
+        weightKg: 3.5,
+        lengthUnit: "cm",
+      },
+      FAKE_TEST_CHART
+    );
+    assert.ok(res);
+    assert.equal(res.size, "0–6M");
+    assert.equal(res.confidence, "Low");
+    assert.ok(
+      res.reasons.includes(
+        "Smaller than our smallest size — chat with us for the best fit"
+      )
+    );
+  });
+
+  it("handles height taller than largest row with Low confidence", () => {
+    const res = predictSize(
+      {
+        age: 4,
+        ageUnit: "years",
+        height: 112,
+        weightKg: 17,
+        lengthUnit: "cm",
+      },
+      FAKE_TEST_CHART
+    );
+    assert.ok(res);
+    assert.equal(res.size, "3–4Y");
+    assert.equal(res.confidence, "Low");
+    assert.ok(
+      res.reasons.includes("Taller than our largest size — chat with us")
+    );
+  });
+
+  it("flags snug fit at largest row when weight/chest/waist exceed max", () => {
+    const res = predictSize(
+      {
+        age: 3.5,
+        ageUnit: "years",
+        height: 102,
+        weightKg: 20,
+        chest: 60,
+        lengthUnit: "cm",
+      },
+      FAKE_TEST_CHART
+    );
+    assert.ok(res);
+    assert.equal(res.size, "3–4Y");
+    assert.equal(res.confidence, "Low");
+    assert.ok(res.reasons.includes("This may feel snug — chat with us"));
+  });
 });

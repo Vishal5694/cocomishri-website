@@ -3,7 +3,7 @@ import { CustomisationClient } from "@/components/customisation/CustomisationCli
 import { CUSTOMISATION_CONFIG } from "@/lib/customisation-config";
 
 export const metadata: Metadata = {
-  title: "Customisation | Cocomishri",
+  title: "Customisation",
   description: CUSTOMISATION_CONFIG.subtitle,
 };
 
