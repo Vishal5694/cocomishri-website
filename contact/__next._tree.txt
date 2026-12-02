@@ -3,4 +3,4 @@
 :HL["/cocomishri-website/_next/static/media/0264c3c98799c37c-s.p.0fuf3937kiol3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"contact","h":96,"c":"$Q2"}]]
-0:{"b":"hK-cK-JfQJ2OUL7ZFiYx1","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"3fS_Xq854JVZV1lF3aEUw","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
