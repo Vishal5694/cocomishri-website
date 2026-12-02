@@ -12,6 +12,7 @@ import {
   CustomizerProvider,
   isCustomizerEnabled,
 } from "@/lib/customizer/CustomizerContext";
+import { AuthProvider } from "@/lib/auth/auth-context";
 import { cn } from "@/lib/utils";
 
 const CustomizerPanel = isCustomizerEnabled
@@ -53,9 +54,11 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     </>
   );
 
+  const wrapped = <AuthProvider>{content}</AuthProvider>;
+
   if (isCustomizerEnabled) {
-    return <CustomizerProvider>{content}</CustomizerProvider>;
+    return <CustomizerProvider>{wrapped}</CustomizerProvider>;
   }
 
-  return content;
+  return wrapped;
 }

@@ -4,11 +4,13 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { asset } from "@/lib/asset";
-import { X } from "lucide-react";
+import { X, Package, Heart, MapPin, LogOut } from "lucide-react";
 import { Panel } from "./Panel";
 import { Button } from "@/components/ui";
 import { useRecentlyViewed } from "@/lib/storage/useRecentlyViewed";
 import { useFavourites } from "@/lib/storage/useFavourites";
+import { useAuth } from "@/lib/auth/auth-context";
+import { formatMaskedPhone } from "@/lib/auth/auth-config";
 
 interface AccountPanelProps {
   isOpen: boolean;
@@ -19,6 +21,21 @@ interface AccountPanelProps {
 export function AccountPanel({ isOpen, onClose, triggerRef }: AccountPanelProps) {
   const { recentlyViewed } = useRecentlyViewed();
   const { favourites } = useFavourites();
+  const { user, openSignIn, signOut } = useAuth();
+
+  const displayName = user
+    ? user.name ||
+      (user.phone ? formatMaskedPhone(user.phone) : user.email || "Friend")
+    : "";
+
+  const handleOpenModal = () => {
+    const triggerEl =
+      triggerRef && "current" in triggerRef ? triggerRef.current : triggerRef;
+    onClose();
+    window.setTimeout(() => {
+      openSignIn(triggerEl ?? undefined);
+    }, 60);
+  };
 
   return (
     <Panel
@@ -58,40 +75,89 @@ export function AccountPanel({ isOpen, onClose, triggerRef }: AccountPanelProps)
 
       {/* Body content */}
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
-        <div className="space-y-4">
-          <h2
-            id="account-panel-heading"
-            className="text-xl sm:text-2xl font-heading font-medium text-cocoa-900"
-          >
-            Sign in to your account
-          </h2>
+        {user ? (
+          <div className="space-y-4">
+            <h2
+              id="account-panel-heading"
+              className="text-xl sm:text-2xl font-heading font-medium text-cocoa-900"
+            >
+              Hi, {displayName}
+            </h2>
 
-          <Link href="/account" onClick={onClose} className="block w-full">
-            <Button variant="primary" size="md" className="w-full">
+            <nav aria-label="Account links" className="space-y-1.5">
+              <Link
+                href="/account#orders"
+                onClick={onClose}
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-cocoa-900 hover:bg-sand-100 transition-colors"
+              >
+                <Package size={18} strokeWidth={1.6} className="text-cocoa-700" />
+                <span>My orders</span>
+              </Link>
+              <Link
+                href="/wishlist"
+                onClick={onClose}
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-cocoa-900 hover:bg-sand-100 transition-colors"
+              >
+                <Heart size={18} strokeWidth={1.6} className="text-cocoa-700" />
+                <span>Wishlist</span>
+              </Link>
+              <Link
+                href="/account#addresses"
+                onClick={onClose}
+                className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-cocoa-900 hover:bg-sand-100 transition-colors"
+              >
+                <MapPin size={18} strokeWidth={1.6} className="text-cocoa-700" />
+                <span>Addresses</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-blush-700 hover:bg-sand-100 transition-colors cursor-pointer"
+              >
+                <LogOut size={18} strokeWidth={1.6} />
+                <span>Sign out</span>
+              </button>
+            </nav>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <h2
+              id="account-panel-heading"
+              className="text-xl sm:text-2xl font-heading font-medium text-cocoa-900"
+            >
+              Sign in to your account
+            </h2>
+
+            <Button
+              variant="primary"
+              size="md"
+              className="w-full"
+              onClick={handleOpenModal}
+            >
               Sign in or create account
             </Button>
-          </Link>
 
-          <p className="text-xs text-cocoa-700 leading-relaxed">
-            By signing in, you agree to our{" "}
-            <Link
-              href="/privacy"
-              onClick={onClose}
-              className="text-blush-700 hover:underline"
-            >
-              privacy policy
-            </Link>{" "}
-            and{" "}
-            <Link
-              href="/terms"
-              onClick={onClose}
-              className="text-blush-700 hover:underline"
-            >
-              terms of service
-            </Link>
-            .
-          </p>
-        </div>
+            <p className="text-xs text-cocoa-700 leading-relaxed">
+              By signing in, you agree to our{" "}
+              <Link
+                href="/privacy"
+                onClick={onClose}
+                className="text-blush-700 hover:underline"
+              >
+                privacy policy
+              </Link>{" "}
+              and{" "}
+              <Link
+                href="/terms"
+                onClick={onClose}
+                className="text-blush-700 hover:underline"
+              >
+                terms of service
+              </Link>
+              .
+            </p>
+          </div>
+        )}
 
         <hr className="border-sand-300 my-6" />
 
