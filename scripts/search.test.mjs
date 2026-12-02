@@ -169,4 +169,40 @@ describe("searchSite", () => {
     const res = searchSite("xqzwvkp", SEARCH_INDEX);
     assert.equal(res.totalCount, 0);
   });
+
+  it("does not show didYouMean for normal words or plain synonyms", () => {
+    assert.equal(searchSite("romper", SEARCH_INDEX).didYouMean, undefined);
+    assert.equal(searchSite("size", SEARCH_INDEX).didYouMean, undefined);
+  });
+
+  it("shows didYouMean for typos and local words", () => {
+    const niteRes = searchSite("nite suit", SEARCH_INDEX);
+    assert.ok(niteRes.didYouMean);
+
+    const namkaranRes = searchSite("namkaran", SEARCH_INDEX);
+    assert.equal(namkaranRes.didYouMean?.label, "Naming ceremony");
+  });
+
+  it("prefers Baby boys for rompers baby boy", () => {
+    const res = searchSite("rompers baby boy", SEARCH_INDEX);
+    assert.equal(res.categories[0]?.entry.label, "Baby boys · One-pieces");
+  });
+
+  it("prefers Baby girls and 0–6 months for baby girl 0-6 months", () => {
+    const res = searchSite("baby girl 0-6 months", SEARCH_INDEX);
+    assert.ok(res.categories[0]?.entry.label.startsWith("Baby girls"));
+    assert.ok(res.ages[0]?.entry.label.includes("0–6 months"));
+  });
+
+  it("uses '·' rather than '–' between words in all non-age labels", () => {
+    const ageRangeRe = /\b(0–6|6–12)\s+months\b|\b(1–2|2–4|4–6|6–8|8–12)\s+years\b/;
+    for (const entry of SEARCH_INDEX) {
+      if (entry.label.includes("–")) {
+        assert.ok(
+          ageRangeRe.test(entry.label),
+          `Unexpected en-dash in label: ${entry.label}`
+        );
+      }
+    }
+  });
 });

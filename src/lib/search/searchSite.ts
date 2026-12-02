@@ -4,6 +4,7 @@ import {
   SYNONYM_RULES,
   DEPARTMENT_WORDS,
   HELP_INTENT_WORDS,
+  LOCAL_WORDS,
 } from "./synonyms";
 
 export type MatchType =
@@ -165,7 +166,15 @@ function resolveBucketHrefs(
   return out;
 }
 
-function parseAge(normQuery: string, dept?: DepartmentId): ParsedAgeResult {
+function parseAge(
+  rawQuery: string,
+  normQuery: string,
+  dept?: DepartmentId
+): ParsedAgeResult {
+  const lowerRaw = rawQuery.toLowerCase();
+  const rangeMatch = lowerRaw.match(
+    /\b(\d+(?:\.\d+)?)\s*(?:[-–—]|to)\s*(\d+(?:\.\d+)?)\s*(months?|mos?|mo|m|years?|yrs?|yr|y)\b/
+  );
   const monthMatch = normQuery.match(
     /\b(\d+(?:\.\d+)?)\s*(months?|mos?|mo|m)\b/
   );
@@ -174,7 +183,14 @@ function parseAge(normQuery: string, dept?: DepartmentId): ParsedAgeResult {
   );
 
   let months: number | null = null;
-  if (monthMatch) {
+  let exactRange: [number, number] | null = null;
+  if (rangeMatch) {
+    const mult = rangeMatch[3].startsWith("y") ? 12 : 1;
+    const s = Number(rangeMatch[1]) * mult;
+    const e = Number(rangeMatch[2]) * mult;
+    exactRange = [s, e];
+    months = (s + e) / 2;
+  } else if (monthMatch) {
     months = Number(monthMatch[1]);
   } else if (yearMatch) {
     months = Number(yearMatch[1]) * 12;
@@ -203,14 +219,20 @@ function parseAge(normQuery: string, dept?: DepartmentId): ParsedAgeResult {
     };
   }
 
-  // Primary bucket: prefer upper bucket on exact boundary (e.g. 6m -> 6-12m, 12m -> 1-2y)
-  // except at 144m -> 8-12y.
+  // Primary bucket: exact range match first, otherwise upper bucket on boundary
   let primaryIdx = -1;
-  for (let i = AGE_BUCKETS.length - 1; i >= 0; i--) {
-    const b = AGE_BUCKETS[i];
-    if (months >= b.minM && months <= b.maxM) {
-      primaryIdx = i;
-      break;
+  if (exactRange) {
+    primaryIdx = AGE_BUCKETS.findIndex(
+      (b) => b.minM === exactRange![0] && b.maxM === exactRange![1]
+    );
+  }
+  if (primaryIdx === -1) {
+    for (let i = AGE_BUCKETS.length - 1; i >= 0; i--) {
+      const b = AGE_BUCKETS[i];
+      if (months >= b.minM && months <= b.maxM) {
+        primaryIdx = i;
+        break;
+      }
     }
   }
   if (primaryIdx === -1) primaryIdx = 0;
@@ -259,7 +281,7 @@ export function searchSite(
   const rawTokens = tokenise(rawQuery);
   const tokens = rawTokens.map(singulariseToken);
 
-  // Detect department & help intent
+  // Detect department, baby sub-department & help intent
   let detectedDept: DepartmentId | undefined;
   let hasHelpIntent = false;
   for (const tok of rawTokens) {
@@ -274,18 +296,34 @@ export function searchSite(
     }
   }
 
+  let subDept: "baby-boys" | "baby-girls" | undefined;
+  if (
+    /\bbaby boys?\b|\bboy baby\b/.test(normQuery) ||
+    (tokens.includes("baby") && tokens.includes("boy"))
+  ) {
+    subDept = "baby-boys";
+    detectedDept = "baby-toddler";
+  } else if (
+    /\bbaby girls?\b|\bgirl baby\b/.test(normQuery) ||
+    (tokens.includes("baby") && tokens.includes("girl"))
+  ) {
+    subDept = "baby-girls";
+    detectedDept = "baby-toddler";
+  }
+
   // Parse age first; if age > 24 months, do not force baby-toddler from "baby" words
-  const provisionalAge = parseAge(normQuery, detectedDept);
+  const provisionalAge = parseAge(rawQuery, normQuery, detectedDept);
   if (
     provisionalAge.months !== null &&
     provisionalAge.months > 24 &&
     detectedDept === "baby-toddler"
   ) {
     detectedDept = undefined;
+    subDept = undefined;
   }
   const ageInfo =
     provisionalAge.months !== null && provisionalAge.months > 24
-      ? parseAge(normQuery, detectedDept)
+      ? parseAge(rawQuery, normQuery, detectedDept)
       : provisionalAge;
 
   // Expand synonyms from phrase or tokens
@@ -461,6 +499,25 @@ export function searchSite(
       }
     }
 
+    // Baby boy / baby girl preference within Baby + Toddler
+    if (subDept) {
+      const isBabyBoys =
+        normLabel.includes("baby boy") ||
+        entry.href.includes("baby-boys") ||
+        normKeywords.some((k) => k.includes("baby boy"));
+      const isBabyGirls =
+        normLabel.includes("baby girl") ||
+        entry.href.includes("baby-girls") ||
+        normKeywords.some((k) => k.includes("baby girl"));
+      if (subDept === "baby-boys") {
+        if (isBabyBoys) score += 24;
+        else if (isBabyGirls) score -= 18;
+      } else if (subDept === "baby-girls") {
+        if (isBabyGirls) score += 24;
+        else if (isBabyBoys) score -= 18;
+      }
+    }
+
     // Demote help pages unless help intent is present
     if (entry.group === "help" && !hasHelpIntent) {
       score -= 45;
@@ -497,11 +554,17 @@ export function searchSite(
   const totalCount =
     categories.length + ages.length + occasions.length + help.length;
 
+  const hasLocalWord = Array.from(LOCAL_WORDS).some((lw) =>
+    lw.includes(" ")
+      ? normQuery.includes(lw)
+      : rawTokens.includes(lw) || tokens.includes(lw)
+  );
+
   const topHit = filteredHits[0];
   let didYouMean: { label: string; href: string } | undefined;
   if (
     topHit &&
-    (topHit.matchType === "synonym" || topHit.matchType === "fuzzy") &&
+    (topHit.matchType === "fuzzy" || hasLocalWord) &&
     normaliseText(topHit.entry.label) !== normQuery
   ) {
     didYouMean = {

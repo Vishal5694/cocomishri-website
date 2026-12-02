@@ -202,6 +202,15 @@ export const DEPARTMENT_WORDS: Record<
   gifting: "gifting",
 };
 
+export const LOCAL_WORDS = new Set([
+  "namkaran",
+  "naamkaran",
+  "godh bharai",
+  "jhabla",
+  "nite suit",
+  "nitesuit",
+]);
+
 export const HELP_INTENT_WORDS = new Set([
   "size",
   "measure",

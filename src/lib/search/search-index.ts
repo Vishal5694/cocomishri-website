@@ -230,6 +230,18 @@ function buildSearchIndex(): SearchEntry[] {
             link.label === "All"
               ? `All ${grp.title.toLowerCase()}`
               : `${grp.title} · ${link.label}`;
+        } else if (grp.title === "New + featured") {
+          if (link.href === "/collections/baby-girl-best-sellers") {
+            label = "Baby girls · Best sellers";
+          } else if (link.href === "/collections/baby-boy-best-sellers") {
+            label = "Baby boys · Best sellers";
+          } else if (link.href === "/collections/girls-best-sellers") {
+            label = "Girls · Best sellers";
+          } else if (link.href === "/collections/boys-best-sellers") {
+            label = "Boys · Best sellers";
+          } else if (link.label === "New in") {
+            label = `${item.label} · New in`;
+          }
         }
 
         const extraKeywords =
