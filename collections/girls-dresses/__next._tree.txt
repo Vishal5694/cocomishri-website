@@ -1,7 +1,7 @@
-:HL["/cocomishri-website/_next/static/chunks/0h4gbr0v1txkm.css","style"]
+:HL["/cocomishri-website/_next/static/chunks/1l_y2ckgf5ueh.css","style"]
 :HL["/cocomishri-website/_next/static/media/0069d14c43d1997c-s.p.380f-mwhk0aej.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/cocomishri-website/_next/static/media/0264c3c98799c37c-s.p.0fuf3937kiol3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"girls-dresses","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"collections","h":96,"c":"$Q2"}]]
-0:{"b":"eJfPJNhHFzouPAlVg47T-","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"jnmu4e_ym1ciSRBJoIKCm","t":{"t":{"s":"","h":80,"c":"$Q1"}}}

@@ -1,4 +1,4 @@
-:HL["/cocomishri-website/_next/static/chunks/0h4gbr0v1txkm.css","style"]
+:HL["/cocomishri-website/_next/static/chunks/1l_y2ckgf5ueh.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"eJfPJNhHFzouPAlVg47T-","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"jnmu4e_ym1ciSRBJoIKCm","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
