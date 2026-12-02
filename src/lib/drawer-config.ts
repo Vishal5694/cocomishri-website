@@ -220,3 +220,34 @@ export const DRAWER_OCCASIONS: readonly DrawerOccasionCircle[] = [
     imageKey: "occasion-everyday-comfort",
   },
 ];
+
+export interface DrawerHighlightCard {
+  id: "customisation" | "size-finder";
+  title: string;
+  subtitle: string;
+  href: string;
+  tone: "caramel" | "sage";
+}
+
+export const DRAWER_HIGHLIGHT_CARDS: readonly DrawerHighlightCard[] = [
+  {
+    id: "customisation",
+    title: "Need customisation?",
+    subtitle: "Made to measure, name embroidery & matching sets",
+    href: "/customisation",
+    tone: "caramel",
+  },
+  {
+    id: "size-finder",
+    title: "Find their perfect size",
+    subtitle: "Answer a few questions, we'll suggest the size",
+    href: "/size-finder",
+    tone: "sage",
+  },
+];
+
+export const DRAWER_QUICK_BUTTONS = [
+  { id: "track-order", label: "Track order", href: "/track-order" },
+  { id: "returns", label: "Returns", href: "/returns" },
+  { id: "wishlist", label: "Wishlist", href: "/wishlist" },
+] as const;

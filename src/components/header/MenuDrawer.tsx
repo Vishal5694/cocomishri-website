@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Ruler,
   Heart,
+  Sparkles,
   ChevronRight,
   Check,
   Globe,
@@ -22,6 +23,8 @@ import {
   DRAWER_HIGHLIGHT,
   DRAWER_TAB_CONTENT,
   DRAWER_OCCASIONS,
+  DRAWER_HIGHLIGHT_CARDS,
+  DRAWER_QUICK_BUTTONS,
 } from "@/lib/drawer-config";
 import { drawerImages } from "@/lib/drawer-images";
 import { images, type ImageEntry } from "@/lib/images";
@@ -51,24 +54,6 @@ function resolvePreviewSrc(
   const showSample =
     isDev || process.env.NEXT_PUBLIC_SHOW_SAMPLE_IMAGES === "true";
   return entry.src || (showSample ? entry.sampleSrc : null);
-}
-
-function WhatsAppGlyph() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="size-[22px] text-white"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21" />
-      <path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1" />
-    </svg>
-  );
 }
 
 export function MenuDrawer({
@@ -511,91 +496,89 @@ export function MenuDrawer({
             </div>
           </div>
 
-          {/* 9. HELP CARD */}
-          <a
-            href={`https://wa.me/${siteConfig.whatsapp}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mx-[20px] mt-[22px] px-[18px] py-[16px] rounded-[18px] bg-caramel-100 flex items-center gap-3.5 hover:bg-caramel-100/80 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-          >
-            <span className="size-[44px] rounded-full bg-[#25D366] shrink-0 flex items-center justify-center">
-              <WhatsAppGlyph />
-            </span>
-            <span className="min-w-0">
-              <span className="block font-heading text-[17px] leading-snug text-cocoa-900">
-                Need help choosing a size?
-              </span>
-              <span className="block font-body text-[13px] text-cocoa-700">
-                Chat with us on WhatsApp, Mon–Sat 9–6
-              </span>
-            </span>
-          </a>
+          {/* 9. HIGHLIGHT CARDS (Customisation + Size finder) */}
+          <div className="mx-[20px] mt-[22px] flex flex-col gap-[10px]">
+            {DRAWER_HIGHLIGHT_CARDS.map((card) => {
+              const isCaramel = card.tone === "caramel";
+              return (
+                <Link
+                  key={card.id}
+                  href={card.href}
+                  onClick={onClose}
+                  className={cn(
+                    "px-[18px] py-[16px] rounded-[18px] flex items-center gap-3.5 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2",
+                    isCaramel
+                      ? "bg-caramel-100 hover:bg-caramel-100/80"
+                      : "bg-sage-100 hover:bg-sage-100/80"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "size-[44px] rounded-full shrink-0 flex items-center justify-center text-cream-50",
+                      isCaramel ? "bg-caramel-700" : "bg-sage-700"
+                    )}
+                  >
+                    {isCaramel ? (
+                      <Sparkles
+                        size={20}
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Ruler size={20} strokeWidth={1.6} aria-hidden="true" />
+                    )}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-heading [font-variation-settings:'SOFT'_75] font-medium text-[17px] leading-snug text-cocoa-900">
+                      {card.title}
+                    </span>
+                    <span className="block font-body text-[13px] text-cocoa-700">
+                      {card.subtitle}
+                    </span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
 
-          {/* 10. QUICK BUTTONS (4-column grid) */}
-          <div className="mx-[20px] mt-[18px] grid grid-cols-4 gap-[6px]">
-            <Link
-              href="/track-order"
-              onClick={onClose}
-              className="min-h-[44px] py-2.5 px-1 rounded-[14px] bg-cream-50 border border-sand-300 flex flex-col items-center justify-center gap-1.5 text-center hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-            >
-              <Package
-                size={20}
-                strokeWidth={1.5}
-                className="text-caramel-700"
-                aria-hidden="true"
-              />
-              <span className="font-body font-semibold text-[11.5px] leading-tight text-cocoa-900">
-                Track order
-              </span>
-            </Link>
-
-            <Link
-              href="/returns"
-              onClick={onClose}
-              className="min-h-[44px] py-2.5 px-1 rounded-[14px] bg-cream-50 border border-sand-300 flex flex-col items-center justify-center gap-1.5 text-center hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-            >
-              <RotateCcw
-                size={20}
-                strokeWidth={1.5}
-                className="text-caramel-700"
-                aria-hidden="true"
-              />
-              <span className="font-body font-semibold text-[11.5px] leading-tight text-cocoa-900">
-                Returns
-              </span>
-            </Link>
-
-            <Link
-              href="/size-guide"
-              onClick={onClose}
-              className="min-h-[44px] py-2.5 px-1 rounded-[14px] bg-cream-50 border border-sand-300 flex flex-col items-center justify-center gap-1.5 text-center hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-            >
-              <Ruler
-                size={20}
-                strokeWidth={1.5}
-                className="text-caramel-700"
-                aria-hidden="true"
-              />
-              <span className="font-body font-semibold text-[11.5px] leading-tight text-cocoa-900">
-                Size guide
-              </span>
-            </Link>
-
-            <Link
-              href="/wishlist"
-              onClick={onClose}
-              className="min-h-[44px] py-2.5 px-1 rounded-[14px] bg-cream-50 border border-sand-300 flex flex-col items-center justify-center gap-1.5 text-center hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-            >
-              <Heart
-                size={20}
-                strokeWidth={1.5}
-                className="text-caramel-700"
-                aria-hidden="true"
-              />
-              <span className="font-body font-semibold text-[11.5px] leading-tight text-cocoa-900">
-                Wishlist
-              </span>
-            </Link>
+          {/* 10. QUICK BUTTONS (3-column grid: Track order · Returns · Wishlist) */}
+          <div className="mx-[20px] mt-[18px] grid grid-cols-3 gap-[6px]">
+            {DRAWER_QUICK_BUTTONS.map((btn) => (
+              <Link
+                key={btn.id}
+                href={btn.href}
+                onClick={onClose}
+                className="min-h-[44px] py-2.5 px-1 rounded-[14px] bg-cream-50 border border-sand-300 flex flex-col items-center justify-center gap-1.5 text-center hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+              >
+                {btn.id === "track-order" && (
+                  <Package
+                    size={20}
+                    strokeWidth={1.5}
+                    className="text-caramel-700"
+                    aria-hidden="true"
+                  />
+                )}
+                {btn.id === "returns" && (
+                  <RotateCcw
+                    size={20}
+                    strokeWidth={1.5}
+                    className="text-caramel-700"
+                    aria-hidden="true"
+                  />
+                )}
+                {btn.id === "wishlist" && (
+                  <Heart
+                    size={20}
+                    strokeWidth={1.5}
+                    className="text-caramel-700"
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="font-body font-semibold text-[11.5px] leading-tight text-cocoa-900">
+                  {btn.label}
+                </span>
+              </Link>
+            ))}
           </div>
 
           {/* 11. BOTTOM LINKS (no newsletter form) */}
