@@ -11,6 +11,7 @@ export interface OtpInputProps {
   disabled?: boolean;
   hasError?: boolean;
   autoFocus?: boolean;
+  focusTrigger?: number;
 }
 
 export function OtpInput({
@@ -21,6 +22,7 @@ export function OtpInput({
   disabled = false,
   hasError = false,
   autoFocus = true,
+  focusTrigger = 0,
 }: OtpInputProps) {
   const inputRefs = React.useRef<Array<HTMLInputElement | null>>([]);
   const [focusedIndex, setFocusedIndex] = React.useState<number | null>(null);
@@ -38,7 +40,7 @@ export function OtpInput({
       }, 60);
       return () => window.clearTimeout(timer);
     }
-  }, [autoFocus, disabled]);
+  }, [autoFocus, disabled, focusTrigger]);
 
   React.useEffect(() => {
     if (value.length < length) {
@@ -92,6 +94,16 @@ export function OtpInput({
     e: React.KeyboardEvent<HTMLInputElement>
   ) => {
     if (disabled) return;
+    if (/^[0-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      const next = [...digits];
+      next[index] = e.key;
+      commitValue(next);
+      if (index < length - 1) {
+        inputRefs.current[index + 1]?.focus();
+      }
+      return;
+    }
     if (e.key === "Backspace") {
       if (digits[index]) {
         e.preventDefault();
@@ -153,13 +165,12 @@ export function OtpInput({
             onChange={(e) => handleChange(index, e.target.value)}
             onKeyDown={(e) => handleKeyDown(index, e)}
             onPaste={(e) => handlePaste(index, e)}
-            onFocus={(e) => {
+            onFocus={() => {
               setFocusedIndex(index);
-              e.currentTarget.select();
             }}
             onBlur={() => setFocusedIndex((prev) => (prev === index ? null : prev))}
             className={cn(
-              "w-[46px] h-[54px] sm:w-[50px] sm:h-[58px] rounded-[14px] text-center font-heading text-xl font-medium text-cocoa-900 bg-white transition-colors outline-none",
+              "w-[46px] h-[54px] sm:w-[50px] sm:h-[58px] rounded-[14px] text-center font-heading text-xl font-medium text-cocoa-900 bg-white transition-colors outline-none caret-transparent selection:bg-transparent",
               isActive
                 ? "border-2 border-blush-700"
                 : hasError

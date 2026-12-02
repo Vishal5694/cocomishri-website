@@ -80,8 +80,24 @@ export function SignInFlow({
   const [resendSecondsLeft, setResendSecondsLeft] = React.useState(0);
   const [resendCount, setResendCount] = React.useState(0);
   const [wrongTries, setWrongTries] = React.useState(0);
+  const [otpFocusTrigger, setOtpFocusTrigger] = React.useState(0);
+
+  const phoneInputRef = React.useRef<HTMLInputElement>(null);
+  const emailInputRef = React.useRef<HTMLInputElement>(null);
 
   const isLocked = wrongTries >= AUTH_CONFIG.maxWrongTries;
+
+  // Focus appropriate field when step changes
+  React.useEffect(() => {
+    const timer = window.setTimeout(() => {
+      if (step === "phone" && isModal) {
+        phoneInputRef.current?.focus();
+      } else if (step === "email") {
+        emailInputRef.current?.focus();
+      }
+    }, 40);
+    return () => window.clearTimeout(timer);
+  }, [step, isModal]);
 
   // Resend countdown timer
   React.useEffect(() => {
@@ -166,6 +182,8 @@ export function SignInFlow({
     } catch (err) {
       const nextTries = wrongTries + 1;
       setWrongTries(nextTries);
+      setOtp("");
+      setOtpFocusTrigger((prev) => prev + 1);
       if (nextTries >= AUTH_CONFIG.maxWrongTries) {
         setError(
           `Too many tries. Please wait ${AUTH_CONFIG.lockMinutes} minutes.`
@@ -334,6 +352,7 @@ export function SignInFlow({
                 +91
               </span>
               <input
+                ref={phoneInputRef}
                 id={`${titleId}-phone`}
                 type="tel"
                 inputMode="numeric"
@@ -460,6 +479,7 @@ export function SignInFlow({
               EMAIL ADDRESS
             </label>
             <input
+              ref={emailInputRef}
               id={`${titleId}-email`}
               type="email"
               autoComplete="email"
@@ -526,7 +546,7 @@ export function SignInFlow({
           void handleVerify(otp);
         }}
         noValidate
-        className="flex flex-col h-full justify-between gap-5"
+        className="flex flex-col"
       >
         <div className="space-y-4">
           <button
@@ -573,6 +593,7 @@ export function SignInFlow({
               }}
               disabled={isLocked || isSubmitting}
               hasError={Boolean(error)}
+              focusTrigger={otpFocusTrigger}
             />
 
             {AUTH_CONFIG.mode === "mock" ? (
@@ -618,6 +639,7 @@ export function SignInFlow({
 
         <div
           className={cn(
+            "mt-6",
             isModal &&
               "sticky bottom-0 bg-cream-50 pt-2 pb-1 md:static md:bg-transparent md:p-0"
           )}
@@ -640,7 +662,7 @@ export function SignInFlow({
   return (
     <form
       onSubmit={(e) => void handleWelcomeFinish(e)}
-      className="flex flex-col h-full justify-between gap-6"
+      className="flex flex-col"
     >
       <div className="space-y-4">
         <div className="space-y-1.5 pr-8 md:pr-6">
@@ -676,6 +698,7 @@ export function SignInFlow({
 
       <div
         className={cn(
+          "mt-6",
           isModal &&
             "sticky bottom-0 bg-cream-50 pt-2 pb-1 md:static md:bg-transparent md:p-0"
         )}

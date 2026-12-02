@@ -2,34 +2,98 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Menu, Search, User, ShoppingBag } from "lucide-react";
 import { useCartCount } from "@/lib/cart/useCartCount";
 import { usePanel } from "@/lib/ui/PanelContext";
+import { useAuth } from "@/lib/auth/auth-context";
 import { Container } from "@/components/layout/Container";
 import { SearchPanel } from "@/components/layout/SearchPanel";
-import { AccountPanel } from "@/components/layout/AccountPanel";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { HEADER_CONFIG } from "@/lib/header-config";
 import { getBrandHex } from "@/lib/brand-colors";
 import { CountrySelector } from "./CountrySelector";
 import { MenuDrawer } from "./MenuDrawer";
+import { AccountHoverCard } from "./AccountHoverCard";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
   const cartCount = useCartCount();
   const { activePanel, open, close } = usePanel();
+  const { user, openSignIn } = useAuth();
   const cfg = HEADER_CONFIG;
 
   const [hasHeroFlag, setHasHeroFlag] = React.useState(false);
   const [scrollY, setScrollY] = React.useState(0);
   const [isHidden, setIsHidden] = React.useState(false);
+  const [isAccountCardOpen, setIsAccountCardOpen] = React.useState(false);
   const lastScrollY = React.useRef(0);
 
   const menuButtonRef = React.useRef<HTMLButtonElement>(null);
   const searchButtonRef = React.useRef<HTMLButtonElement>(null);
   const accountButtonRef = React.useRef<HTMLButtonElement>(null);
+  const accountWrapperRef = React.useRef<HTMLDivElement>(null);
+  const hoverOpenTimerRef = React.useRef<number | null>(null);
+  const hoverCloseTimerRef = React.useRef<number | null>(null);
+
+  const clearAccountTimers = React.useCallback(() => {
+    if (hoverOpenTimerRef.current !== null) {
+      window.clearTimeout(hoverOpenTimerRef.current);
+      hoverOpenTimerRef.current = null;
+    }
+    if (hoverCloseTimerRef.current !== null) {
+      window.clearTimeout(hoverCloseTimerRef.current);
+      hoverCloseTimerRef.current = null;
+    }
+  }, []);
+
+  React.useEffect(() => {
+    return () => clearAccountTimers();
+  }, [clearAccountTimers]);
+
+  React.useEffect(() => {
+    if (!isAccountCardOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsAccountCardOpen(false);
+        accountButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isAccountCardOpen]);
+
+  const handleAccountMouseEnter = () => {
+    if (
+      typeof window !== "undefined" &&
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+    clearAccountTimers();
+    hoverOpenTimerRef.current = window.setTimeout(() => {
+      setIsAccountCardOpen(true);
+    }, 120);
+  };
+
+  const handleAccountMouseLeave = () => {
+    clearAccountTimers();
+    hoverCloseTimerRef.current = window.setTimeout(() => {
+      setIsAccountCardOpen(false);
+    }, 200);
+  };
+
+  const handleAccountClick = () => {
+    clearAccountTimers();
+    setIsAccountCardOpen(false);
+    if (user) {
+      router.push("/account");
+    } else {
+      openSignIn(accountButtonRef.current);
+    }
+  };
 
   const isOverlayOpen = activePanel !== null;
 
@@ -255,21 +319,48 @@ export function SiteHeader() {
             <CountrySelector transparent={isTransparent} />
 
             {cfg.accountOn && (
-              <button
-                ref={accountButtonRef}
-                type="button"
-                onClick={() => open("account", accountButtonRef.current)}
-                aria-label="Account"
-                aria-expanded={activePanel === "account"}
-                className={iconBtnClass}
+              <div
+                ref={accountWrapperRef}
+                className="relative"
+                onMouseEnter={handleAccountMouseEnter}
+                onMouseLeave={handleAccountMouseLeave}
+                onFocus={() => {
+                  clearAccountTimers();
+                  setIsAccountCardOpen(true);
+                }}
+                onBlur={(e) => {
+                  if (
+                    accountWrapperRef.current &&
+                    !accountWrapperRef.current.contains(e.relatedTarget as Node)
+                  ) {
+                    setIsAccountCardOpen(false);
+                  }
+                }}
               >
-                <User size={iconSize} strokeWidth={1.5} />
-                {showLabels && (
-                  <span className="text-[10px] font-medium leading-none">
-                    Account
-                  </span>
-                )}
-              </button>
+                <button
+                  ref={accountButtonRef}
+                  type="button"
+                  onClick={handleAccountClick}
+                  aria-label={user ? "My account" : "Sign in"}
+                  aria-expanded={isAccountCardOpen}
+                  className={iconBtnClass}
+                >
+                  <User size={iconSize} strokeWidth={1.5} />
+                  {showLabels && (
+                    <span className="text-[10px] font-medium leading-none">
+                      Account
+                    </span>
+                  )}
+                </button>
+
+                <AccountHoverCard
+                  isOpen={isAccountCardOpen}
+                  onClose={() => setIsAccountCardOpen(false)}
+                  onMouseEnter={handleAccountMouseEnter}
+                  onMouseLeave={handleAccountMouseLeave}
+                  onOpenSignIn={() => openSignIn(accountButtonRef.current)}
+                />
+              </div>
             )}
 
             <Link
@@ -303,17 +394,11 @@ export function SiteHeader() {
         triggerRef={searchButtonRef}
       />
 
-      <AccountPanel
-        isOpen={activePanel === "account"}
-        onClose={close}
-        triggerRef={accountButtonRef}
-      />
-
       <MenuDrawer
         isOpen={activePanel === "mobile-menu"}
         onClose={close}
         onOpenSearch={() => open("search", searchButtonRef.current)}
-        onOpenAccount={() => open("account", accountButtonRef.current)}
+        onOpenAccount={() => openSignIn(menuButtonRef.current)}
         triggerRef={menuButtonRef}
       />
     </>

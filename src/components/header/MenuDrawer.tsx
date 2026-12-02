@@ -33,6 +33,7 @@ import { asset } from "@/lib/asset";
 import { useDepartment } from "@/lib/department/DepartmentContext";
 import { useCartCount } from "@/lib/cart/useCartCount";
 import { useRecentlyViewed } from "@/lib/storage/useRecentlyViewed";
+import { useAuth } from "@/lib/auth/auth-context";
 import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import { HEADER_CONFIG } from "@/lib/header-config";
@@ -73,6 +74,7 @@ export function MenuDrawer({
   const { department, setDepartment } = useDepartment();
   const cartCount = useCartCount();
   const { recentlyViewed } = useRecentlyViewed();
+  const { user } = useAuth();
 
   const [activeTab, setActiveTab] = React.useState<DepartmentId>(department);
   const [tabFading, setTabFading] = React.useState(false);
@@ -611,22 +613,38 @@ export function MenuDrawer({
               />
             </Link>
 
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenAccount();
-              }}
-              className="w-full min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 text-left focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-            >
-              <span>Sign in / My account</span>
-              <ChevronRight
-                size={16}
-                strokeWidth={1.5}
-                className="text-cocoa-500"
-                aria-hidden="true"
-              />
-            </button>
+            {user ? (
+              <Link
+                href="/account"
+                onClick={onClose}
+                className="min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+              >
+                <span>My account</span>
+                <ChevronRight
+                  size={16}
+                  strokeWidth={1.5}
+                  className="text-cocoa-500"
+                  aria-hidden="true"
+                />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  window.setTimeout(() => onOpenAccount(), 40);
+                }}
+                className="w-full min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 text-left focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+              >
+                <span>Sign in / My account</span>
+                <ChevronRight
+                  size={16}
+                  strokeWidth={1.5}
+                  className="text-cocoa-500"
+                  aria-hidden="true"
+                />
+              </button>
+            )}
 
             {cfg.showRecentlyViewed && recentlyViewed.length > 0 && (
               <div>
