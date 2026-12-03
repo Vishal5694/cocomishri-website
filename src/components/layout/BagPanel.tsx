@@ -6,7 +6,7 @@ import { X } from "lucide-react";
 import { Panel } from "./Panel";
 import { useCartCount } from "@/lib/cart/useCartCount";
 import { getRecommendations } from "@/lib/cart/getRecommendations";
-import { siteConfig } from "@/lib/site-config";
+import { formatINR, siteConfig } from "@/lib/site-config";
 
 interface BagPanelProps {
   isOpen: boolean;
@@ -75,8 +75,8 @@ export function BagPanel({ isOpen, onClose, triggerRef }: BagPanelProps) {
             <div className="space-y-2">
               {recommendations.map((item) => (
                 <div key={item.id} className="p-3 bg-sand-100 rounded-card">
-                  <p className="text-sm font-medium text-cocoa-900">{item.title}</p>
-                  <p className="text-xs text-cocoa-700">{item.priceFormatted}</p>
+                  <p className="text-sm font-medium text-cocoa-900">{item.name}</p>
+                  <p className="text-xs text-cocoa-700">{formatINR(item.price)}</p>
                 </div>
               ))}
             </div>

@@ -62,6 +62,12 @@ function setStoredItems(items: string[]) {
   }
 }
 
+export function addFavouriteId(id: string) {
+  const current = getSnapshot();
+  if (current.includes(id)) return;
+  setStoredItems([...current, id]);
+}
+
 export function useFavourites() {
   const items = React.useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 

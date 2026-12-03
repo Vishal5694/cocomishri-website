@@ -1,3 +1,8 @@
+"use client";
+
+import { useCart } from "./cart-store";
+
 export function useCartCount(): number {
-  return 0;
+  const { itemCount } = useCart();
+  return itemCount;
 }

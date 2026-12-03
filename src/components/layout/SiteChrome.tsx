@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/header/SiteHeader";
 import { PreFooter } from "@/components/layout/PreFooter";
 import { FooterV2 } from "@/components/v2/FooterV2";
 import { WhatsAppFloat } from "./WhatsAppFloat";
+import { Toaster } from "@/components/ui/Toast";
 import {
   CustomizerProvider,
   isCustomizerEnabled,
@@ -50,6 +51,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       <PreFooter />
       <FooterV2 />
       <WhatsAppFloat />
+      <Toaster />
       {CustomizerPanel ? <CustomizerPanel /> : null}
     </>
   );
