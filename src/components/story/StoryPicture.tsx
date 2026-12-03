@@ -10,6 +10,7 @@ interface StoryPictureProps {
   imageKey: StoryImageKey;
   sizes: string;
   priority?: boolean;
+  blurDataURL?: string;
   className?: string;
   imgClassName?: string;
   fill?: boolean;
@@ -21,13 +22,14 @@ export function StoryPicture({
   imageKey,
   sizes,
   priority = false,
+  blurDataURL,
   className,
   imgClassName,
   fill = true,
   width = 800,
   height = 1000,
 }: StoryPictureProps) {
-  const { src, alt } = resolveStoryImage(imageKey);
+  const { src, alt, isSample } = resolveStoryImage(imageKey);
 
   if (!src) {
     return (
@@ -48,6 +50,10 @@ export function StoryPicture({
     );
   }
 
+  const sampleStyle = isSample
+    ? { filter: "saturate(0.85) sepia(0.12)" }
+    : undefined;
+
   if (fill) {
     return (
       <Image
@@ -56,7 +62,11 @@ export function StoryPicture({
         fill
         sizes={sizes}
         priority={priority}
+        fetchPriority={priority ? "high" : undefined}
         loading={priority ? undefined : "lazy"}
+        placeholder={blurDataURL ? "blur" : undefined}
+        blurDataURL={blurDataURL}
+        style={sampleStyle}
         className={cn("object-cover", imgClassName)}
       />
     );
@@ -70,7 +80,11 @@ export function StoryPicture({
       height={height}
       sizes={sizes}
       priority={priority}
+      fetchPriority={priority ? "high" : undefined}
       loading={priority ? undefined : "lazy"}
+      placeholder={blurDataURL ? "blur" : undefined}
+      blurDataURL={blurDataURL}
+      style={sampleStyle}
       className={cn("w-full h-full object-cover", imgClassName)}
     />
   );
