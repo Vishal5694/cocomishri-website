@@ -744,14 +744,12 @@ export function SignInModal({ isOpen, onClose, triggerRef }: SignInModalProps) {
     document.body.style.overflow = "hidden";
 
     const focusTimer = window.setTimeout(() => {
-      const firstInput = modalRef.current?.querySelector<HTMLElement>(
-        "input:not([type='checkbox']), button"
-      );
-      if (firstInput) {
-        firstInput.focus();
-      } else {
-        closeBtnRef.current?.focus();
-      }
+      const root = modalRef.current;
+      const target =
+        root?.querySelector<HTMLElement>(
+          "input[type='tel'], input[type='email'], input[inputmode='numeric']"
+        ) ?? closeBtnRef.current;
+      target?.focus();
     }, 40);
 
     const handleKeyDown = (e: KeyboardEvent) => {
