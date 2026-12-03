@@ -29,25 +29,23 @@ export default function FamilyPage() {
       <Container>
         {/* Hero */}
         <div className="flex flex-col items-center text-center">
-          <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-caramel-700 mb-4">
-            OUR STORY
-          </p>
-
-          <div className="relative flex flex-col items-center">
+          <div className="flex flex-col items-center">
             <svg
-              viewBox="0 0 260 72"
-              className="w-[240px] h-[64px] -mb-4 overflow-visible"
+              viewBox="0 0 220 56"
+              width={220}
+              height={56}
+              className="w-[220px] h-[56px] mb-1.5 overflow-visible"
               aria-hidden="true"
             >
               <defs>
                 <path
                   id="family-arc-path"
-                  d="M 24 62 A 106 84 0 0 1 236 62"
+                  d="M 15 54 A 95 95 0 0 1 205 54"
                 />
               </defs>
               <text
                 fill="currentColor"
-                className="text-cocoa-900 font-body text-[12px] font-semibold tracking-[0.22em] uppercase"
+                className="text-cocoa-900 font-body text-[15px] font-semibold tracking-[0.18em] uppercase"
               >
                 <textPath
                   href="#family-arc-path"
@@ -69,7 +67,7 @@ export default function FamilyPage() {
             />
           </div>
 
-          <h1 className="mt-3 font-body text-[20px] font-semibold tracking-[0.15em] uppercase text-cocoa-900">
+          <h1 className="mt-4 font-body text-[20px] font-semibold tracking-[0.15em] uppercase text-cocoa-900">
             AT COCOMISHRI
           </h1>
 
@@ -93,7 +91,7 @@ export default function FamilyPage() {
           <div className="mt-14 space-y-16">
             {/* Founders */}
             {founders.length > 0 ? (
-              <div className="space-y-14">
+              <div className="space-y-[56px] lg:space-y-[96px]">
                 {founders.map((founder, idx) => {
                   const reverse = idx % 2 === 1;
                   return (

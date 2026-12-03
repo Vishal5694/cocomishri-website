@@ -97,7 +97,15 @@ export const PRESS_SAMPLE: readonly SamplePressItem[] = [
     url: null,
     date: null,
     showLogo: false,
-    cover: u("1751450236048-aa1981f7bc2d"),
+    cover: u("1621198059871-0d5f9b449233"),
+  },
+  {
+    publication: "Publication name",
+    title: "Article title will go here",
+    url: null,
+    date: null,
+    showLogo: false,
+    cover: u("1515563562861-4d2514edb3e3"),
   },
   {
     publication: "Publication name",
@@ -106,14 +114,6 @@ export const PRESS_SAMPLE: readonly SamplePressItem[] = [
     date: null,
     showLogo: false,
     cover: u("1600377202759-e783ff47dff7"),
-  },
-  {
-    publication: "Publication name",
-    title: "Article title will go here",
-    url: null,
-    date: null,
-    showLogo: false,
-    cover: u("1595762336539-66770550bcad"),
   },
 ];
 

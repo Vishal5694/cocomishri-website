@@ -6,6 +6,7 @@ interface StoryPageShellProps {
   title: string;
   intro?: string;
   currentHref: string;
+  hideEyebrow?: boolean;
   children: React.ReactNode;
 }
 
@@ -13,15 +14,18 @@ export function StoryPageShell({
   title,
   intro,
   currentHref,
+  hideEyebrow = false,
   children,
 }: StoryPageShellProps) {
   return (
     <section className="w-full bg-cream-50 py-12 lg:py-16">
       <Container>
         <header className="max-w-[640px] space-y-3">
-          <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-caramel-700">
-            OUR STORY
-          </p>
+          {!hideEyebrow ? (
+            <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-caramel-700">
+              OUR STORY
+            </p>
+          ) : null}
           <h1 className="font-heading text-[34px] lg:text-[46px] leading-[1.15] font-medium text-cocoa-900">
             {title}
           </h1>

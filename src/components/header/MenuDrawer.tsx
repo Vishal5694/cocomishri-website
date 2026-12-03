@@ -142,7 +142,7 @@ export function MenuDrawer({
       ? triggerRef.current.matches(":focus-visible")
       : false;
     setSuppressCloseRing(!openedViaKeyboard);
-    closeBtnRef.current?.focus();
+    closeBtnRef.current?.focus({ focusVisible: openedViaKeyboard } as FocusOptions);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Tab") {
@@ -831,7 +831,9 @@ export function MenuDrawer({
                 setSuppressBackRing(!viaKeyboard);
                 setShowStorySubPanel(true);
                 window.setTimeout(() => {
-                  storyBackBtnRef.current?.focus();
+                  storyBackBtnRef.current?.focus({
+                    focusVisible: viaKeyboard,
+                  } as FocusOptions);
                 }, 40);
               }}
               className="w-full min-h-[48px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
