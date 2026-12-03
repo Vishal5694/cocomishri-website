@@ -40,6 +40,17 @@ export function BagClient() {
   const [couponError, setCouponError] = React.useState<string | null>(null);
   const [liveAnnouncement, setLiveAnnouncement] = React.useState("");
 
+  React.useEffect(() => {
+    if (!isHydrated || lines.length === 0) {
+      document.body.style.removeProperty("--toast-offset");
+      return;
+    }
+    document.body.style.setProperty("--toast-offset", "140px");
+    return () => {
+      document.body.style.removeProperty("--toast-offset");
+    };
+  }, [isHydrated, lines.length]);
+
   const recommendations = React.useMemo(
     () => getRecommendations(lines),
     [lines]
@@ -129,7 +140,13 @@ export function BagClient() {
   }
 
   return (
-    <div className="w-full py-10 lg:py-16 pb-32 lg:pb-16">
+    <div
+      className={cn(
+        "w-full py-10 lg:py-16",
+        lines.length > 0 &&
+          "pb-[calc(152px+env(safe-area-inset-bottom))] lg:pb-16"
+      )}
+    >
       <div role="status" aria-live="polite" className="sr-only">
         {liveAnnouncement}
       </div>
@@ -219,14 +236,14 @@ export function BagClient() {
                       <li key={line.key} className="py-5 first:pt-1 flex gap-4">
                         <Link
                           href={`/products/${line.slug}`}
-                          className="shrink-0 rounded-[10px] overflow-hidden bg-sand-100 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                          className="self-start shrink-0 w-[72px] h-[90px] sm:w-[80px] sm:h-[100px] rounded-[10px] overflow-hidden bg-sand-100 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                         >
                           <Image
                             src={line.image}
                             alt={line.name}
                             width={80}
                             height={100}
-                            className="w-[72px] h-[90px] sm:w-[80px] sm:h-[100px] object-cover"
+                            className="w-full h-full object-cover"
                           />
                         </Link>
 
@@ -244,9 +261,16 @@ export function BagClient() {
                               </p>
                             </div>
 
-                            <p className="font-body font-semibold text-[15px] sm:text-[16px] text-cocoa-900 whitespace-nowrap">
-                              {formatINR(line.unitPrice * line.qty)}
-                            </p>
+                            <div className="text-right shrink-0">
+                              <p className="font-body font-semibold text-[15px] sm:text-[16px] text-cocoa-900 whitespace-nowrap">
+                                {formatINR(line.unitPrice * line.qty)}
+                              </p>
+                              {line.qty > 1 ? (
+                                <p className="text-[12px] text-cocoa-700 whitespace-nowrap">
+                                  {formatINR(line.unitPrice)} each
+                                </p>
+                              ) : null}
+                            </div>
                           </div>
 
                           <div className="flex flex-wrap items-center justify-between gap-3">

@@ -29,7 +29,7 @@ export function Toaster() {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="fixed bottom-[88px] left-1/2 -translate-x-1/2 md:bottom-auto md:left-auto md:translate-x-0 md:top-[84px] md:right-6 z-[65] max-w-[calc(100vw-32px)] sm:max-w-[380px] bg-cocoa-900 text-cream-50 rounded-[12px] shadow-lg px-4 py-2.5 flex items-center gap-3 font-body text-[14px] motion-reduce:transition-none"
+      className="fixed bottom-[calc(var(--toast-offset,88px)+env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 md:bottom-auto md:left-auto md:translate-x-0 md:top-[84px] md:right-6 z-[65] max-w-[calc(100vw-32px)] sm:max-w-[380px] bg-cocoa-900 text-cream-50 rounded-[12px] shadow-lg px-4 py-2.5 flex items-center gap-3 font-body text-[14px] motion-reduce:transition-none"
     >
       <span className="leading-snug">{toast.message}</span>
 
