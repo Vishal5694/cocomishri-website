@@ -308,7 +308,7 @@ export function BagClient() {
                             <div className="space-y-1 min-w-0">
                               <Link
                                 href={`/products/${line.slug}`}
-                                className="font-heading text-[17px] sm:text-[18px] font-medium text-cocoa-900 hover:text-blush-700 transition-colors block truncate focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                                className="font-heading text-[17px] sm:text-[18px] font-medium text-cocoa-900 hover:text-blush-700 transition-colors line-clamp-2 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                               >
                                 {line.name}
                               </Link>

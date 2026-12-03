@@ -11,6 +11,16 @@ export function PinDeliveryCheck() {
   const [isOpen, setIsOpen] = React.useState(false);
   const [pin, setPin] = React.useState("");
   const [status, setStatus] = React.useState<"idle" | "valid" | "invalid">("idle");
+  const pinInputRef = React.useRef<HTMLInputElement>(null);
+
+  React.useEffect(() => {
+    if (isOpen) {
+      const timer = window.setTimeout(() => {
+        pinInputRef.current?.focus();
+      }, 20);
+      return () => window.clearTimeout(timer);
+    }
+  }, [isOpen]);
 
   React.useEffect(() => {
     try {
@@ -75,6 +85,7 @@ export function PinDeliveryCheck() {
         <div className="px-4 pb-4 pt-1 border-t border-sand-300/60 space-y-2">
           <form onSubmit={handleSubmit} className="flex flex-wrap sm:flex-nowrap gap-2 pt-2">
             <input
+              ref={pinInputRef}
               type="text"
               inputMode="numeric"
               maxLength={6}
