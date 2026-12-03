@@ -3,17 +3,20 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Minus, Plus, Check, X } from "lucide-react";
+import { Minus, Plus, Trash2, Gift, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/layout/Container";
 import { useRecentlyViewed } from "@/lib/storage/useRecentlyViewed";
 import { useAuth, useSignIn } from "@/lib/auth/auth-context";
 import { formatINR } from "@/lib/site-config";
 import { CART_CONFIG } from "@/lib/cart/cart-config";
-import { useCart, useCartTotals } from "@/lib/cart/cart-store";
+import { useCart, useCartTotals, type CartLine } from "@/lib/cart/cart-store";
 import { getRecommendations } from "@/lib/cart/getRecommendations";
 import { SAMPLE_PRODUCTS } from "@/lib/mock/sample-products";
 import { showToast } from "@/lib/ui/toast-store";
+import { BagTrustRow } from "@/components/bag/BagTrustRow";
+import { PinDeliveryCheck } from "@/components/bag/PinDeliveryCheck";
+import { RemoveConfirmSheet } from "@/components/bag/RemoveConfirmSheet";
 import { cn } from "@/lib/utils";
 
 export function BagClient() {
@@ -42,6 +45,11 @@ export function BagClient() {
   const [isSummaryCheckoutInView, setIsSummaryCheckoutInView] =
     React.useState(false);
   const [isFooterInView, setIsFooterInView] = React.useState(false);
+  const [removeTarget, setRemoveTarget] = React.useState<{
+    line: CartLine;
+    triggerEl: HTMLElement | null;
+  } | null>(null);
+  const [isGiftNoteOpen, setIsGiftNoteOpen] = React.useState(false);
   const summaryCheckoutRef = React.useRef<HTMLAnchorElement>(null);
 
   React.useEffect(() => {
@@ -104,8 +112,9 @@ export function BagClient() {
     announce("Bag updated");
   };
 
-  const handleRemove = (key: string) => {
-    const removed = removeItem(key);
+  const handleConfirmRemove = (line: CartLine) => {
+    setRemoveTarget(null);
+    const removed = removeItem(line.key);
     if (!removed) return;
     announce("Bag updated");
     showToast({
@@ -118,13 +127,14 @@ export function BagClient() {
     });
   };
 
-  const handleMoveToWishlist = (key: string) => {
-    const moved = moveToWishlist(key);
+  const handleConfirmMoveToWishlist = (line: CartLine) => {
+    setRemoveTarget(null);
+    const moved = moveToWishlist(line.key);
     if (!moved) return;
     announce("Bag updated");
     showToast({
       message: "Moved to wishlist",
-      actionLabel: "View wishlist",
+      actionLabel: "View",
       href: "/wishlist",
     });
   };
@@ -174,6 +184,8 @@ export function BagClient() {
       </div>
     );
   }
+
+  const hasGiftNoteText = giftNote.text.trim().length > 0;
 
   return (
     <div
@@ -241,30 +253,38 @@ export function BagClient() {
             )}
           </div>
         ) : (
-          <div className="space-y-12">
+          <div className="space-y-8">
             {/* Header row */}
-            <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-sand-300 pb-4">
-              <div className="flex items-baseline gap-2.5">
-                <h1 className="font-heading text-[28px] lg:text-[34px] leading-[1.2] font-medium text-cocoa-900">
-                  Your bag
-                </h1>
-                <span className="text-sm text-cocoa-700">
-                  ({itemCount} {itemCount === 1 ? "item" : "items"})
-                </span>
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-sand-300 pb-4">
+                <div className="flex items-baseline gap-2.5">
+                  <h1 className="font-heading text-[28px] lg:text-[34px] leading-[1.2] font-medium text-cocoa-900">
+                    Your bag
+                  </h1>
+                  <span className="text-sm text-cocoa-700">
+                    ({itemCount} {itemCount === 1 ? "item" : "items"})
+                  </span>
+                </div>
+
+                <Link
+                  href="/"
+                  className="min-h-[44px] inline-flex items-center text-sm font-medium text-blush-700 underline underline-offset-2 hover:text-cocoa-900 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                >
+                  Continue shopping
+                </Link>
               </div>
 
-              <Link
-                href="/"
-                className="min-h-[44px] inline-flex items-center text-sm font-medium text-blush-700 underline underline-offset-2 hover:text-cocoa-900 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-              >
-                Continue shopping
-              </Link>
+              {/* 1) Trust row */}
+              <BagTrustRow />
+
+              {/* 2) PIN code delivery check */}
+              <PinDeliveryCheck />
             </div>
 
             {/* Two columns on desktop (62% / 38%) */}
             <div className="grid grid-cols-1 lg:grid-cols-[62%_1fr] gap-8 lg:gap-10 items-start">
-              {/* Left column: Items + Gift note */}
-              <div className="space-y-6">
+              {/* Left column: Items */}
+              <div>
                 <ul className="divide-y divide-sand-300 border-b border-sand-300">
                   {lines.map((line) => {
                     const isMax = line.qty >= CART_CONFIG.maxQtyPerLine;
@@ -297,132 +317,77 @@ export function BagClient() {
                               </p>
                             </div>
 
-                            <div className="text-right shrink-0">
-                              <p className="font-body font-semibold text-[15px] sm:text-[16px] text-cocoa-900 whitespace-nowrap">
-                                {formatINR(line.unitPrice * line.qty)}
-                              </p>
-                              {line.qty > 1 ? (
-                                <p className="text-[12px] text-cocoa-700 whitespace-nowrap">
-                                  {formatINR(line.unitPrice)} each
+                            <div className="flex items-start gap-1.5 shrink-0">
+                              <div className="text-right pt-1.5">
+                                <p className="font-body font-semibold text-[15px] sm:text-[16px] text-cocoa-900 whitespace-nowrap">
+                                  {formatINR(line.unitPrice * line.qty)}
                                 </p>
-                              ) : null}
+                                {line.qty > 1 ? (
+                                  <p className="text-[12px] text-cocoa-700 whitespace-nowrap">
+                                    {formatINR(line.unitPrice)} each
+                                  </p>
+                                ) : null}
+                              </div>
+
+                              <button
+                                type="button"
+                                aria-label={`Remove ${line.name} from bag`}
+                                onClick={(e) =>
+                                  setRemoveTarget({
+                                    line,
+                                    triggerEl: e.currentTarget,
+                                  })
+                                }
+                                className="min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center rounded-full text-cocoa-700 hover:text-blush-700 hover:bg-sand-100 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                              >
+                                <Trash2 size={20} strokeWidth={1.6} aria-hidden="true" />
+                              </button>
                             </div>
                           </div>
 
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div className="flex items-center gap-3">
-                              <div className="inline-flex items-center rounded-pill border border-sand-300 bg-white">
-                                <button
-                                  type="button"
-                                  aria-label={`Decrease quantity of ${line.name}`}
-                                  disabled={line.qty <= 1}
-                                  onClick={() =>
-                                    handleQtyChange(line.key, line.qty - 1)
-                                  }
-                                  className="w-11 h-11 flex items-center justify-center text-cocoa-900 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2 rounded-l-pill"
-                                >
-                                  <Minus size={15} strokeWidth={1.75} />
-                                </button>
-                                <span
-                                  className="min-w-[24px] text-center text-sm font-semibold text-cocoa-900 tabular-nums"
-                                  aria-label={`Quantity ${line.qty}`}
-                                >
-                                  {line.qty}
-                                </span>
-                                <button
-                                  type="button"
-                                  aria-label={`Increase quantity of ${line.name}`}
-                                  disabled={isMax}
-                                  onClick={() =>
-                                    handleQtyChange(line.key, line.qty + 1)
-                                  }
-                                  className="w-11 h-11 flex items-center justify-center text-cocoa-900 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2 rounded-r-pill"
-                                >
-                                  <Plus size={15} strokeWidth={1.75} />
-                                </button>
-                              </div>
-
-                              {isMax ? (
-                                <span className="text-xs text-cocoa-700">
-                                  Max {CART_CONFIG.maxQtyPerLine} per item
-                                </span>
-                              ) : null}
-                            </div>
-
-                            <div className="flex items-center gap-4">
+                          <div className="flex items-center gap-3">
+                            <div className="inline-flex items-center rounded-pill border border-sand-300 bg-white">
                               <button
                                 type="button"
-                                onClick={() => handleMoveToWishlist(line.key)}
-                                className="min-h-[44px] inline-flex items-center text-[13px] font-medium text-blush-700 underline underline-offset-2 hover:text-cocoa-900 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                                aria-label={`Decrease quantity of ${line.name}`}
+                                disabled={line.qty <= 1}
+                                onClick={() =>
+                                  handleQtyChange(line.key, line.qty - 1)
+                                }
+                                className="w-11 h-11 flex items-center justify-center text-cocoa-900 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2 rounded-l-pill"
                               >
-                                Move to wishlist
+                                <Minus size={15} strokeWidth={1.75} />
                               </button>
+                              <span
+                                className="min-w-[24px] text-center text-sm font-semibold text-cocoa-900 tabular-nums"
+                                aria-label={`Quantity ${line.qty}`}
+                              >
+                                {line.qty}
+                              </span>
                               <button
                                 type="button"
-                                onClick={() => handleRemove(line.key)}
-                                className="min-h-[44px] inline-flex items-center text-[13px] font-medium text-cocoa-700 underline underline-offset-2 hover:text-cocoa-900 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                                aria-label={`Increase quantity of ${line.name}`}
+                                disabled={isMax}
+                                onClick={() =>
+                                  handleQtyChange(line.key, line.qty + 1)
+                                }
+                                className="w-11 h-11 flex items-center justify-center text-cocoa-900 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2 rounded-r-pill"
                               >
-                                Remove
+                                <Plus size={15} strokeWidth={1.75} />
                               </button>
                             </div>
+
+                            {isMax ? (
+                              <span className="text-xs text-cocoa-700">
+                                Max {CART_CONFIG.maxQtyPerLine} per item
+                              </span>
+                            ) : null}
                           </div>
                         </div>
                       </li>
                     );
                   })}
                 </ul>
-
-                {/* Gift note card */}
-                <div className="rounded-[12px] bg-blush-100 p-4 sm:p-5 space-y-3">
-                  <label className="flex items-center gap-3 cursor-pointer select-none min-h-[44px]">
-                    <span className="relative flex items-center justify-center">
-                      <input
-                        type="checkbox"
-                        checked={giftNote.enabled}
-                        onChange={(e) =>
-                          setGiftNote(e.target.checked, giftNote.text)
-                        }
-                        className="peer sr-only"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "w-5 h-5 rounded-[5px] border flex items-center justify-center transition-colors",
-                          giftNote.enabled
-                            ? "bg-cocoa-900 border-cocoa-900 text-cream-50"
-                            : "bg-white border-sand-300"
-                        )}
-                      >
-                        {giftNote.enabled ? (
-                          <Check size={13} strokeWidth={2.5} />
-                        ) : null}
-                      </span>
-                    </span>
-                    <span className="font-body font-medium text-[15px] text-cocoa-900">
-                      This is a gift · add a free note
-                    </span>
-                  </label>
-
-                  {giftNote.enabled ? (
-                    <div className="space-y-1.5">
-                      <textarea
-                        rows={3}
-                        maxLength={CART_CONFIG.giftNoteMaxChars}
-                        value={giftNote.text}
-                        onChange={(e) => setGiftNote(true, e.target.value)}
-                        placeholder="Write a few words for the little one and their family"
-                        aria-label="Gift note message"
-                        className="w-full rounded-[12px] border border-sand-300 bg-white p-3 text-sm text-cocoa-900 placeholder:text-cocoa-500 outline-none focus:border-blush-700 focus:ring-2 focus:ring-blush-500/30"
-                      />
-                      <div className="flex items-center justify-between text-xs text-cocoa-700">
-                        <span>We&apos;ll tuck your note inside the parcel.</span>
-                        <span className="tabular-nums">
-                          {giftNote.text.length} / {CART_CONFIG.giftNoteMaxChars}
-                        </span>
-                      </div>
-                    </div>
-                  ) : null}
-                </div>
               </div>
 
               {/* Right column: Order summary card */}
@@ -522,6 +487,81 @@ export function BagClient() {
                   <p className="text-xs text-cocoa-700">Incl. of all taxes</p>
                 </div>
 
+                {/* 4) Gift note link above CHECKOUT */}
+                <div className="border-t border-sand-300 pt-3.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-sm text-cocoa-900">
+                      <Gift
+                        size={18}
+                        strokeWidth={1.6}
+                        className="shrink-0 text-blush-700"
+                        aria-hidden="true"
+                      />
+                      <span>Sending a gift?</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      aria-expanded={isGiftNoteOpen}
+                      onClick={() => setIsGiftNoteOpen((prev) => !prev)}
+                      className="min-h-[44px] inline-flex items-center text-sm font-medium text-blush-700 underline underline-offset-2 hover:text-cocoa-900 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                    >
+                      {hasGiftNoteText ? "Edit gift note" : "Add a free note"}
+                    </button>
+                  </div>
+
+                  {!isGiftNoteOpen && hasGiftNoteText ? (
+                    <p className="text-xs text-cocoa-700 truncate pl-6">
+                      {giftNote.text.trim()}
+                    </p>
+                  ) : null}
+
+                  <div
+                    className={cn(
+                      "grid transition-[grid-template-rows,opacity] duration-200 motion-reduce:transition-none",
+                      isGiftNoteOpen
+                        ? "grid-rows-[1fr] opacity-100"
+                        : "grid-rows-[0fr] opacity-0"
+                    )}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="space-y-1.5 pt-1">
+                        <textarea
+                          rows={3}
+                          maxLength={CART_CONFIG.giftNoteMaxChars}
+                          value={giftNote.text}
+                          tabIndex={isGiftNoteOpen ? undefined : -1}
+                          onChange={(e) =>
+                            setGiftNote(e.target.value.length > 0, e.target.value)
+                          }
+                          placeholder="Write a few words for the little one and their family"
+                          aria-label="Gift note message"
+                          className="w-full rounded-[12px] border border-sand-300 bg-white p-3 text-sm text-cocoa-900 placeholder:text-cocoa-500 outline-none focus:border-blush-700 focus:ring-2 focus:ring-blush-500/30"
+                        />
+                        <div className="flex items-center justify-between text-xs text-cocoa-700">
+                          <span>We&apos;ll tuck your note inside the parcel.</span>
+                          <span className="tabular-nums">
+                            {giftNote.text.length} / {CART_CONFIG.giftNoteMaxChars}
+                          </span>
+                        </div>
+                        {hasGiftNoteText ? (
+                          <button
+                            type="button"
+                            tabIndex={isGiftNoteOpen ? undefined : -1}
+                            onClick={() => {
+                              setGiftNote(false, "");
+                              setIsGiftNoteOpen(false);
+                            }}
+                            className="min-h-[44px] inline-flex items-center text-xs font-medium text-blush-700 underline underline-offset-2 hover:text-cocoa-900 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                          >
+                            Remove note
+                          </button>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
                 <Link
                   ref={summaryCheckoutRef}
                   href="/checkout"
@@ -534,10 +574,6 @@ export function BagClient() {
                   Cash on delivery is available on orders up to{" "}
                   {formatINR(totals.codMaxOrderValue)} (+
                   {formatINR(totals.codFee)}). Choose it at checkout.
-                </p>
-
-                <p className="text-xs font-medium text-cocoa-900 pt-1 border-t border-sand-300">
-                  Easy {totals.returnsWindowDays}-day returns · Secure payment
                 </p>
               </aside>
             </div>
@@ -628,6 +664,15 @@ export function BagClient() {
           </Link>
         </div>
       ) : null}
+
+      {/* 3) Remove or move to wishlist confirm sheet */}
+      <RemoveConfirmSheet
+        line={removeTarget?.line ?? null}
+        triggerEl={removeTarget?.triggerEl ?? null}
+        onClose={() => setRemoveTarget(null)}
+        onRemove={handleConfirmRemove}
+        onMoveToWishlist={handleConfirmMoveToWishlist}
+      />
     </div>
   );
 }
