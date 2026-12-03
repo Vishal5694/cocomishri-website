@@ -176,3 +176,11 @@ export const STORIES_SAMPLE: readonly SampleStoryItem[] = [
     cover: u("1600377202759-e783ff47dff7"),
   },
 ];
+
+export const COLLABS_SAMPLE: readonly { name: string }[] = Array.from(
+  { length: 6 },
+  () => ({ name: "Partner logo" })
+);
+
+export const COLLAB_TEXT_SAMPLE =
+  "A few lines about the people and brands we work with will go here.";
