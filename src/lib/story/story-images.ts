@@ -112,9 +112,9 @@ export const STORY_IMAGES: Record<StoryImageKey, StoryImageEntry> = {
     alt: "Toddler wearing a finished cotton outfit",
   },
   "soft-1": {
-    src: images["story-ch4"].src,
-    sampleSrc: images["story-ch4"].sampleSrc ?? u("1795151943972-395447a66568"),
-    alt: "A baby crawling freely in a soft cotton dress",
+    src: null,
+    sampleSrc: u("1582212742235-a2500f31cb39"),
+    alt: "A baby asleep in soft light-blue pyjamas",
   },
   "soft-2": {
     src: null,
@@ -128,8 +128,8 @@ export const STORY_IMAGES: Record<StoryImageKey, StoryImageEntry> = {
   },
   "soft-4": {
     src: null,
-    sampleSrc: u("1504437484202-613bb51ce359"),
-    alt: "Close-up of soft cotton muslin fabric with a baby's hand",
+    sampleSrc: u("1647650096640-c5c608e1d259"),
+    alt: "A baby's hand resting on a soft knitted cotton outfit",
   },
   "work-1": {
     src: null,
