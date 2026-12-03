@@ -1,0 +1,42 @@
+1:"$Sreact.fragment"
+2:"/cocomishri-website/_next/static/chunks/3vqdppm_4ymra.js"
+3:"/cocomishri-website/_next/static/chunks/2mi1e6by4v66-.js"
+4:"/cocomishri-website/_next/static/chunks/0r-1opmiwy6zf.js"
+5:"/cocomishri-website/_next/static/chunks/2qc-6m_h1yp7h.js"
+6:"/cocomishri-website/_next/static/chunks/2k8a756lyjcgu.js"
+7:I[92162,["$2","$3","$4","$5","$6"],"PanelProvider"]
+8:"DepartmentProvider"
+9:I[99177,["$2","$3","$4","$5","$6"],"$8"]
+a:I[70063,["$2","$3","$4","$5","$6"],"SiteChrome"]
+b:I[39756,["$2","$3","$4","$5","$6"],"default"]
+c:I[37457,["$2","$3","$4","$5","$6"],"default"]
+d:I[22016,["$2","$3","$4","$5","$6"],""]
+1b:"ViewportBoundary"
+1c:I[97367,["$2","$3","$4","$5","$6"],"$1b"]
+1d:"MetadataBoundary"
+1e:I[97367,["$2","$3","$4","$5","$6"],"$1d"]
+1f:"$Sreact.suspense"
+20:I[27201,["$2","$3","$4","$5","$6"],"IconMark"]
+:HL["/cocomishri-website/_next/static/chunks/0qs_7pu888l9y.css","style"]
+f:X
+12:X
+12:C
+15:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","section",null,{"className":"w-full bg-cream-50 py-12 lg:py-16","children":["$","div",null,{"className":"max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full","children":[["$","header",null,{"className":"max-w-[640px] space-y-3","children":[["$","p",null,{"className":"text-[11px] font-semibold tracking-[0.14em] uppercase text-caramel-700","children":"OUR STORY"}],["$","h1",null,{"className":"font-heading text-[34px] lg:text-[46px] leading-[1.15] font-medium text-cocoa-900","children":"Work with us"}],null]}],["$","div",null,{"className":"mt-10","children":["$","div",null,{"className":"rounded-[16px] border border-sand-300 bg-sand-100/60 p-8 text-center","children":["$","p",null,{"className":"text-base text-cocoa-700","children":"Open roles will be listed here."}]}]}],["$","nav",null,{"aria-label":"More from our story","className":"pt-10 mt-12 border-t border-sand-300 space-y-4","children":[["$","p",null,{"className":"text-[11px] font-semibold tracking-[0.14em] uppercase text-caramel-700","children":"More from our story"}],["$","div",null,{"className":"flex flex-wrap gap-2.5","children":[["$","$Ld","/our-story",{"href":"/our-story","className":"min-h-[44px] px-4 rounded-pill border border-sand-300 bg-white text-sm font-medium text-cocoa-900 inline-flex items-center hover:bg-sand-100 hover:border-cocoa-900 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2","children":"About us"}],["$","$Ld","/our-story/family",{"href":"/our-story/family","className":"min-h-[44px] px-4 rounded-pill border border-sand-300 bg-white text-sm font-medium text-cocoa-900 inline-flex items-center hover:bg-sand-100 hover:border-cocoa-900 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2","children":"Meet the family"}],["$","$Ld","/our-story#made-under-our-watch",{"href":"/our-story#made-under-our-watch","className":"min-h-[44px] px-4 rounded-pill border border-sand-300 bg-white text-sm font-medium text-cocoa-900 inline-flex items-center hover:bg-sand-100 hover:border-cocoa-900 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2","children":"Made under our own watch"}],"$L16","$L17","$L18"]}]]}]]}]}],null,"$L19"]}],"p":"$@1a","v":null,"s":"$f"}}]]
+13:[["children",{"s":"work-with-us","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$Lb",null,{"parallelRouterKey":"children","template":["$","$Lc",null,{}]}]]}],"p":"$@14","v":"$12","s":"$f"},"c":"$Q15"}]]
+10:[["children",{"s":"our-story","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$Lb",null,{"parallelRouterKey":"children","template":["$","$Lc",null,{}]}]]}],"p":"$@11","v":"$12","s":"$f"},"c":"$Q13"}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/cocomishri-website/_next/static/chunks/0qs_7pu888l9y.css","precedence":"next"}],["$","script","script-0",{"src":"/cocomishri-website/_next/static/chunks/3vqdppm_4ymra.js","async":true}],["$","script","script-1",{"src":"/cocomishri-website/_next/static/chunks/2mi1e6by4v66-.js","async":true}],["$","script","script-2",{"src":"/cocomishri-website/_next/static/chunks/0r-1opmiwy6zf.js","async":true}],["$","script","script-3",{"src":"/cocomishri-website/_next/static/chunks/2qc-6m_h1yp7h.js","async":true}],["$","script","script-4",{"src":"/cocomishri-website/_next/static/chunks/2k8a756lyjcgu.js","async":true}]],["$","html",null,{"lang":"en","className":"sEsMwG_variable inAtfG_variable","children":["$","body",null,{"className":"min-h-screen flex flex-col bg-cream-50 text-cocoa-900","children":["$","$L7",null,{"children":["$","$L9",null,{"children":["$","$La",null,{"children":["$","$Lb",null,{"parallelRouterKey":"children","template":["$","$Lc",null,{}],"notFound":[["$","section",null,{"className":"min-h-[50vh] flex flex-col items-center justify-center p-8 text-center bg-cream-50","children":[["$","span",null,{"className":"eyebrow mb-3","children":"404"}],["$","h1",null,{"className":"mb-4","children":"We couldn't find that page"}],["$","p",null,{"className":"mb-8 text-cocoa-700 max-w-md","children":"The link you followed may be broken or the page may have been moved."}],["$","$Ld",null,{"href":"/","className":"relative inline-flex items-center justify-center font-body font-medium rounded-pill tracking-normal select-none transition-colors duration-300 ease-soft cursor-pointer bg-transparent border-[1.5px] border-blush-700 text-blush-700 hover:bg-blush-100 active:bg-blush-100 text-[15px] px-5 py-2.5 min-h-[44px]","aria-disabled":false,"children":[null,"Back to home"]}]]}],[]]}]}]}]}]}]}]]}],"p":"$@e","v":null,"s":"$f"},"c":"$Q10"},"h":{"r":["$","$1","h",{"children":[null,["$","$L1c",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#FCF8F2"}]]}],["$","$L1e",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1f",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Work with us | Cocomishri"}],["$","meta","1",{"name":"description","content":"Open roles at Cocomishri."}],["$","link","2",{"rel":"manifest","href":"/cocomishri-website/manifest.webmanifest"}],["$","meta","3",{"name":"robots","content":"noindex, nofollow"}],["$","link","4",{"rel":"icon","href":"/cocomishri-website/favicon.ico?favicon.0qf_tc50tdpmq.ico","sizes":"48x48","type":"image/x-icon"}],["$","link","5",{"rel":"icon","href":"/cocomishri-website/icon.png?icon.2i12nnly_t08q.png","sizes":"512x512","type":"image/png"}],["$","link","6",{"rel":"apple-touch-icon","href":"/cocomishri-website/apple-icon.png?apple-icon.0xc_6u7tqexno.png","sizes":"180x180","type":"image/png"}],["$","$L20","7",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@21","v":null,"s":"$f"}},"a":"$@22","u":"$@23","b":"Qs3dY_WndwrYJO9Kgbo33"}
+24:I[97367,["$2","$3","$4","$5","$6"],"OutletBoundary"]
+16:["$","$Ld","/journal",{"href":"/journal","className":"min-h-[44px] px-4 rounded-pill border border-sand-300 bg-white text-sm font-medium text-cocoa-900 inline-flex items-center hover:bg-sand-100 hover:border-cocoa-900 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2","children":"Little stories"}]
+17:["$","$Ld","/our-story/lullabies",{"href":"/our-story/lullabies","className":"min-h-[44px] px-4 rounded-pill border border-sand-300 bg-white text-sm font-medium text-cocoa-900 inline-flex items-center hover:bg-sand-100 hover:border-cocoa-900 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2","children":"Mishri lullabies"}]
+18:["$","$Ld","/our-story/press",{"href":"/our-story/press","className":"min-h-[44px] px-4 rounded-pill border border-sand-300 bg-white text-sm font-medium text-cocoa-900 inline-flex items-center hover:bg-sand-100 hover:border-cocoa-900 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2","children":"In the press"}]
+19:["$","$L24",null,{"children":["$","$1f",null,{"name":"Next.MetadataOutlet","children":"$@25"}]}]
+f:300
+25:null
+23:true
+f:C
+22:0
+14:"$undefined"
+11:"$undefined"
+e:"$undefined"
+21:"$undefined"
+1a:"$undefined"
