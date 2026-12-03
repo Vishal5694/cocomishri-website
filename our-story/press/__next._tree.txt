@@ -1,7 +1,7 @@
-:HL["/cocomishri-website/_next/static/chunks/0p8vh_0g3v7wq.css","style"]
+:HL["/cocomishri-website/_next/static/chunks/05p7oiw_kojaw.css","style"]
 :HL["/cocomishri-website/_next/static/media/0069d14c43d1997c-s.p.380f-mwhk0aej.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/cocomishri-website/_next/static/media/0264c3c98799c37c-s.p.0fuf3937kiol3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"press","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"our-story","h":96,"c":"$Q2"}]]
-0:{"b":"vASB8wNpJSLKq46xNlAwz","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"kux06jFfd-OMn_2-j1R7J","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
