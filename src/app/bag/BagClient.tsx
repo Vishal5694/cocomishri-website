@@ -39,6 +39,42 @@ export function BagClient() {
   const [couponInput, setCouponInput] = React.useState("");
   const [couponError, setCouponError] = React.useState<string | null>(null);
   const [liveAnnouncement, setLiveAnnouncement] = React.useState("");
+  const [isSummaryCheckoutInView, setIsSummaryCheckoutInView] =
+    React.useState(false);
+  const [isFooterInView, setIsFooterInView] = React.useState(false);
+  const summaryCheckoutRef = React.useRef<HTMLAnchorElement>(null);
+
+  React.useEffect(() => {
+    if (!isHydrated || lines.length === 0) {
+      setIsSummaryCheckoutInView(false);
+      setIsFooterInView(false);
+      return;
+    }
+
+    const checkoutEl = summaryCheckoutRef.current;
+    const footerEl = document.querySelector("footer");
+    if (!checkoutEl && !footerEl) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.target === checkoutEl) {
+            setIsSummaryCheckoutInView(entry.isIntersecting);
+          } else if (entry.target === footerEl) {
+            setIsFooterInView(entry.isIntersecting);
+          }
+        }
+      },
+      { threshold: 0.05 }
+    );
+
+    if (checkoutEl) observer.observe(checkoutEl);
+    if (footerEl) observer.observe(footerEl);
+
+    return () => observer.disconnect();
+  }, [isHydrated, lines.length]);
+
+  const hideStickyBar = isSummaryCheckoutInView || isFooterInView;
 
   React.useEffect(() => {
     if (!isHydrated || lines.length === 0) {
@@ -487,6 +523,7 @@ export function BagClient() {
                 </div>
 
                 <Link
+                  ref={summaryCheckoutRef}
                   href="/checkout"
                   className="w-full min-h-[48px] rounded-pill bg-cocoa-900 text-cream-50 font-body font-semibold text-sm tracking-[0.08em] uppercase flex items-center justify-center hover:bg-cocoa-700 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                 >
@@ -575,9 +612,16 @@ export function BagClient() {
 
       {/* Phone sticky bottom bar above WhatsApp button */}
       {lines.length > 0 ? (
-        <div className="fixed inset-x-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-20 lg:hidden">
+        <div
+          aria-hidden={hideStickyBar}
+          className={cn(
+            "fixed inset-x-4 bottom-[calc(80px+env(safe-area-inset-bottom))] z-20 lg:hidden transition-opacity duration-200 motion-reduce:transition-none",
+            hideStickyBar ? "opacity-0 pointer-events-none" : "opacity-100"
+          )}
+        >
           <Link
             href="/checkout"
+            tabIndex={hideStickyBar ? -1 : undefined}
             className="w-full min-h-[48px] rounded-pill bg-cocoa-900 text-cream-50 shadow-lg px-5 font-body font-semibold text-sm tracking-[0.06em] uppercase flex items-center justify-center hover:bg-cocoa-700 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
           >
             {formatINR(totals.total)} · CHECKOUT
