@@ -31,7 +31,7 @@ export default function FamilyPage() {
 
         {/* Hero */}
         <div className="flex flex-col items-center text-center">
-          <div className="relative mx-auto w-[200px] h-[184px] md:w-[240px] md:h-[220px]">
+          <div className="relative mx-auto w-[200px] h-[140px] md:w-[240px] md:h-[165px]">
             <svg
               viewBox="0 0 240 120"
               className="absolute inset-x-0 top-0 w-full h-auto overflow-visible"
