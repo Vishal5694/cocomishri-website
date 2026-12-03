@@ -25,30 +25,32 @@ export default function FamilyPage() {
   const team = members.filter((m) => m.group === "team");
 
   return (
-    <section className="w-full bg-cream-50 py-12 lg:py-16">
+    <section className="w-full bg-cream-50 pt-8 pb-12 md:pt-12 lg:pb-16">
       <Container>
+        <h1 className="sr-only">Meet the family</h1>
+
         {/* Hero */}
         <div className="flex flex-col items-center text-center">
-          <div className="flex flex-col items-center">
+          <div className="relative mx-auto w-[200px] h-[184px] md:w-[240px] md:h-[220px]">
             <svg
-              viewBox="0 0 220 56"
-              width={220}
-              height={56}
-              className="w-[220px] h-[56px] mb-1.5 overflow-visible"
+              viewBox="0 0 240 120"
+              className="absolute inset-x-0 top-0 w-full h-auto overflow-visible"
               aria-hidden="true"
             >
-              <defs>
-                <path
-                  id="family-arc-path"
-                  d="M 15 54 A 95 95 0 0 1 205 54"
-                />
-              </defs>
+              <path
+                id="familyArc"
+                d="M 30 110 A 90 90 0 0 1 210 110"
+                fill="none"
+              />
               <text
-                fill="currentColor"
-                className="text-cocoa-900 font-body text-[15px] font-semibold tracking-[0.18em] uppercase"
+                fontSize="15"
+                letterSpacing="3"
+                fill="#452104"
+                fontWeight="600"
+                className="font-body"
               >
                 <textPath
-                  href="#family-arc-path"
+                  href="#familyArc"
                   startOffset="50%"
                   textAnchor="middle"
                 >
@@ -60,16 +62,14 @@ export default function FamilyPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={asset("/brand/mascot.svg")}
-              alt="Cocomishri mascot"
-              width={120}
-              height={120}
-              className="w-[120px] h-[120px] object-contain"
+              alt=""
+              className="absolute left-1/2 -translate-x-1/2 bottom-0 w-[100px] md:w-[120px] h-auto object-contain"
             />
           </div>
 
-          <h1 className="mt-4 font-body text-[20px] font-semibold tracking-[0.15em] uppercase text-cocoa-900">
+          <p className="mt-4 font-body text-[20px] font-semibold tracking-[0.15em] uppercase text-cocoa-900">
             AT COCOMISHRI
-          </h1>
+          </p>
 
           <div
             aria-hidden="true"
