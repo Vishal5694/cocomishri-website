@@ -14,6 +14,7 @@ import {
   Heart,
   Sparkles,
   ChevronRight,
+  ChevronLeft,
   Check,
   Globe,
 } from "lucide-react";
@@ -38,6 +39,7 @@ import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import { HEADER_CONFIG } from "@/lib/header-config";
 import { getBrandHex } from "@/lib/brand-colors";
+import { visibleStoryLinks } from "@/lib/story/story-nav";
 
 interface MenuDrawerProps {
   isOpen: boolean;
@@ -82,19 +84,34 @@ export function MenuDrawer({
   const [showGlobalNote, setShowGlobalNote] = React.useState(false);
   const [showRecentList, setShowRecentList] = React.useState(false);
   const [suppressCloseRing, setSuppressCloseRing] = React.useState(false);
+  const [showStorySubPanel, setShowStorySubPanel] = React.useState(false);
 
   const drawerRef = React.useRef<HTMLDivElement>(null);
   const closeBtnRef = React.useRef<HTMLButtonElement>(null);
   const tabRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
+  const storyTriggerRef = React.useRef<HTMLButtonElement>(null);
+  const storyBackBtnRef = React.useRef<HTMLButtonElement>(null);
+  const storySubPanelRef = React.useRef<HTMLDivElement>(null);
+  const showStorySubPanelRef = React.useRef(showStorySubPanel);
+  showStorySubPanelRef.current = showStorySubPanel;
+
+  const closeStorySubPanel = React.useCallback(() => {
+    setShowStorySubPanel(false);
+    window.setTimeout(() => {
+      storyTriggerRef.current?.focus();
+    }, 30);
+  }, []);
 
   // Sync active tab and trigger slide-in when drawer opens
   React.useEffect(() => {
     if (!isOpen) {
       setEntered(false);
+      setShowStorySubPanel(false);
       return;
     }
     setActiveTab(department);
     setShowRecentList(false);
+    setShowStorySubPanel(false);
     const id = window.requestAnimationFrame(() => setEntered(true));
     return () => window.cancelAnimationFrame(id);
   }, [isOpen, department]);
@@ -126,16 +143,28 @@ export function MenuDrawer({
         setSuppressCloseRing(false);
       }
       if (e.key === "Escape") {
+        if (showStorySubPanelRef.current) {
+          e.preventDefault();
+          closeStorySubPanel();
+          return;
+        }
         onClose();
         return;
       }
 
       if (e.key === "Tab" && drawerRef.current) {
+        const scope = showStorySubPanelRef.current
+          ? storySubPanelRef.current
+          : drawerRef.current;
+        if (!scope) return;
         const focusable = Array.from(
-          drawerRef.current.querySelectorAll<HTMLElement>(
+          scope.querySelectorAll<HTMLElement>(
             'a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])'
           )
-        );
+        ).filter((el) => {
+          if (showStorySubPanelRef.current) return true;
+          return !el.closest('[aria-hidden="true"]');
+        });
         if (focusable.length === 0) return;
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
@@ -156,7 +185,7 @@ export function MenuDrawer({
       document.removeEventListener("keydown", handleKeyDown);
       triggerRef?.current?.focus();
     };
-  }, [isOpen, onClose, triggerRef]);
+  }, [isOpen, onClose, triggerRef, closeStorySubPanel]);
 
   const handleTabSelect = (id: DepartmentId) => {
     if (id === activeTab) return;
@@ -585,10 +614,18 @@ export function MenuDrawer({
 
           {/* 11. BOTTOM LINKS (no newsletter form) */}
           <div className="mx-[20px] mt-[18px] mb-[28px] border-t border-sand-300 divide-y divide-sand-300 text-[14px]">
-            <Link
-              href="/our-story"
-              onClick={onClose}
-              className="min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            <button
+              ref={storyTriggerRef}
+              type="button"
+              aria-expanded={showStorySubPanel}
+              aria-controls="drawer-story-subpanel"
+              onClick={() => {
+                setShowStorySubPanel(true);
+                window.setTimeout(() => {
+                  storyBackBtnRef.current?.focus();
+                }, 40);
+              }}
+              className="w-full min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
             >
               <span>Our story</span>
               <ChevronRight
@@ -597,7 +634,7 @@ export function MenuDrawer({
                 className="text-cocoa-500"
                 aria-hidden="true"
               />
-            </Link>
+            </button>
 
             <Link
               href="/contact"
@@ -738,6 +775,107 @@ export function MenuDrawer({
                   </div>
                 )}
               </div>
+            )}
+          </div>
+        </div>
+
+        {/* OUR STORY SUB-PANEL (slides in from right inside drawer) */}
+        <div
+          id="drawer-story-subpanel"
+          ref={storySubPanelRef}
+          aria-hidden={!showStorySubPanel}
+          className={cn(
+            "absolute inset-0 z-20 bg-cream-50 flex flex-col overflow-y-auto transition-transform duration-[280ms] ease-out motion-reduce:transition-none",
+            showStorySubPanel
+              ? "translate-x-0"
+              : "translate-x-full pointer-events-none"
+          )}
+        >
+          <div className="h-[56px] shrink-0 bg-sand-100 border-b border-sand-300 px-3 flex items-center gap-2">
+            <button
+              ref={storyBackBtnRef}
+              type="button"
+              tabIndex={showStorySubPanel ? undefined : -1}
+              onClick={closeStorySubPanel}
+              aria-label="Back to main menu"
+              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-cocoa-900 hover:bg-cream-50/70 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            >
+              <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
+            </button>
+            <span className="font-body text-[15px] font-semibold tracking-[0.06em] uppercase text-cocoa-900">
+              OUR STORY
+            </span>
+          </div>
+
+          <nav aria-label="Our story" className="px-[20px] divide-y divide-sand-300">
+            {visibleStoryLinks().map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                tabIndex={showStorySubPanel ? undefined : -1}
+                onClick={onClose}
+                className="min-h-[52px] flex items-center justify-between font-body text-[16px] text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+              >
+                <span>{item.label}</span>
+                <ChevronRight
+                  size={16}
+                  strokeWidth={1.5}
+                  className="text-cocoa-500"
+                  aria-hidden="true"
+                />
+              </Link>
+            ))}
+          </nav>
+
+          <div className="mx-[20px] mt-[18px] mb-[28px] border-t border-sand-300 divide-y divide-sand-300 text-[14px]">
+            <Link
+              href="/contact"
+              tabIndex={showStorySubPanel ? undefined : -1}
+              onClick={onClose}
+              className="min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            >
+              <span>Contact us</span>
+              <ChevronRight
+                size={16}
+                strokeWidth={1.5}
+                className="text-cocoa-500"
+                aria-hidden="true"
+              />
+            </Link>
+
+            {user ? (
+              <Link
+                href="/account"
+                tabIndex={showStorySubPanel ? undefined : -1}
+                onClick={onClose}
+                className="min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+              >
+                <span>My account</span>
+                <ChevronRight
+                  size={16}
+                  strokeWidth={1.5}
+                  className="text-cocoa-500"
+                  aria-hidden="true"
+                />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                tabIndex={showStorySubPanel ? undefined : -1}
+                onClick={() => {
+                  onClose();
+                  window.setTimeout(() => onOpenAccount(), 40);
+                }}
+                className="w-full min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 text-left focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+              >
+                <span>Sign in / My account</span>
+                <ChevronRight
+                  size={16}
+                  strokeWidth={1.5}
+                  className="text-cocoa-500"
+                  aria-hidden="true"
+                />
+              </button>
             )}
           </div>
         </div>

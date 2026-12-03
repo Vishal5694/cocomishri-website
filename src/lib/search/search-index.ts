@@ -1,5 +1,6 @@
 import { mainNav, type DepartmentId } from "@/lib/navigation";
 import { DRAWER_TAB_CONTENT, DRAWER_OCCASIONS } from "@/lib/drawer-config";
+import { visibleStoryLinks } from "@/lib/story/story-nav";
 import type { ImageKey } from "@/lib/images";
 import type { DrawerImageKey } from "@/lib/drawer-images";
 
@@ -104,6 +105,29 @@ const HELP_ENTRIES: SearchEntry[] = [
     hint: "Help",
     keywords: ["our story", "about", "mishri", "brand"],
   },
+  ...visibleStoryLinks()
+    .filter(
+      (item) =>
+        item.href !== "/our-story" &&
+        item.href !== "/our-story#made-under-our-watch"
+    )
+    .map((item) => {
+      const extraKeywords: Record<string, string[]> = {
+        "/our-story/family": ["family", "founders", "team", "people"],
+        "/journal": ["journal", "stories", "little stories", "blog", "notes"],
+        "/our-story/lullabies": ["lullabies", "music", "playlist", "playlists", "spotify"],
+        "/our-story/press": ["press", "news", "media", "articles"],
+        "/our-story/work-with-us": ["work with us", "careers", "jobs", "hiring"],
+      };
+      return {
+        id: `story-${item.href.replace(/\W+/g, "-")}`,
+        label: item.label,
+        href: item.href,
+        group: "help" as const,
+        hint: "Our story",
+        keywords: [item.label.toLowerCase(), ...(extraKeywords[item.href] ?? [])],
+      };
+    }),
   {
     id: "help-fabric-care",
     label: "Fabric & care",

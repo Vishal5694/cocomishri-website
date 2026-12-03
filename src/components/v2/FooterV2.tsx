@@ -7,6 +7,7 @@ import { Mail, Phone, ChevronDown } from "lucide-react";
 import { asset } from "@/lib/asset";
 import { footerColumns } from "@/lib/navigation";
 import { siteConfig } from "@/lib/site-config";
+import { visibleStoryLinks } from "@/lib/story/story-nav";
 import { CurrentYear } from "@/components/layout/CurrentYear";
 import { cn } from "@/lib/utils";
 
@@ -105,6 +106,19 @@ export function FooterV2() {
 
   const quickCol = footerColumns[0];
   const aboutCol = footerColumns[1];
+  const storyLinks = visibleStoryLinks();
+  const aboutStoryLinks = storyLinks
+    .filter((item) => item.href !== "/our-story/lullabies")
+    .map((item) =>
+      item.href === "/our-story" ? { ...item, label: "Our story" } : item
+    );
+  const aboutExtraLinks = aboutCol.links.filter(
+    (link) => link.href === "/fabric-care" || link.href === "/contact"
+  );
+  const aboutLinks = [...aboutStoryLinks, ...aboutExtraLinks];
+  const showLullabiesBlock = storyLinks.some(
+    (item) => item.href === "/our-story/lullabies"
+  );
 
   const cinIsPlaceholder =
     !siteConfig.legal.cin || siteConfig.legal.cin.startsWith("PLACEHOLDER");
@@ -285,7 +299,7 @@ export function FooterV2() {
                     openCol === aboutCol.title ? "block" : "hidden md:block"
                   )}
                 >
-                  {aboutCol.links.map((link) => (
+                  {aboutLinks.map((link) => (
                     <li key={link.href} className="md:leading-[18px]">
                       <Link
                         href={link.href}
@@ -357,6 +371,21 @@ export function FooterV2() {
                   </span>
                 </p>
               </div>
+
+              {/* Mishri lullabies block under Quick links (when visible) */}
+              {showLullabiesBlock ? (
+                <div className="lg:row-start-2 lg:col-start-1 md:pr-6 lg:px-[14px] min-[1200px]:px-[28px] mt-[28px] pt-5 md:pt-0 border-t border-sand-300 md:border-t-0">
+                  <Link
+                    href="/our-story/lullabies"
+                    className="font-heading text-[18px] leading-[22px] font-medium text-cocoa-900 hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                  >
+                    Mishri lullabies
+                  </Link>
+                  <p className="mt-1 font-body text-[12px] leading-[18px] text-cocoa-700">
+                    Playlists for naps, play and car rides
+                  </p>
+                </div>
+              ) : null}
 
               {/* Copyright aligned to left edge of About us column */}
               <div className="md:col-start-2 lg:row-start-2 lg:col-start-3 lg:col-end-6 md:px-6 lg:px-[14px] min-[1200px]:px-[28px] mt-[28px] pt-5 md:pt-0 border-t border-sand-300 md:border-t-0 text-center md:text-left">

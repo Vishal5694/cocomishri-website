@@ -4,6 +4,8 @@ import { Section } from "@/components/ui/Section";
 import { BrandImage } from "@/components/ui/BrandImage";
 import { Button } from "@/components/ui/button";
 import { Sparkle } from "@/components/ui/sparkle";
+import { Container } from "@/components/layout/Container";
+import { MoreFromStory } from "@/components/story/MoreFromStory";
 
 export const metadata: Metadata = {
   title: "Our Story",
@@ -295,6 +297,12 @@ export default function OurStoryPage() {
           </div>
         </div>
       </Section>
+
+      <div className="bg-cream-50 pb-12">
+        <Container>
+          <MoreFromStory excludeHref="/our-story" />
+        </Container>
+      </div>
     </div>
   );
 }
