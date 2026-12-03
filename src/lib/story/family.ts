@@ -3,6 +3,7 @@ export interface FamilyMember {
   role: string;
   note: string;
   photo?: string;
+  secondPhoto?: string;
   group: "founders" | "team";
 }
 

@@ -17,6 +17,7 @@ import {
   ChevronLeft,
   Check,
   Globe,
+  Mail,
 } from "lucide-react";
 import { type DepartmentId } from "@/lib/navigation";
 import {
@@ -40,6 +41,7 @@ import { cn } from "@/lib/utils";
 import { HEADER_CONFIG } from "@/lib/header-config";
 import { getBrandHex } from "@/lib/brand-colors";
 import { visibleStoryLinks } from "@/lib/story/story-nav";
+import { PRE_FOOTER_CONFIG } from "@/lib/pre-footer-config";
 
 interface MenuDrawerProps {
   isOpen: boolean;
@@ -84,7 +86,11 @@ export function MenuDrawer({
   const [showGlobalNote, setShowGlobalNote] = React.useState(false);
   const [showRecentList, setShowRecentList] = React.useState(false);
   const [suppressCloseRing, setSuppressCloseRing] = React.useState(false);
+  const [suppressBackRing, setSuppressBackRing] = React.useState(false);
   const [showStorySubPanel, setShowStorySubPanel] = React.useState(false);
+  const [newsletterEmail, setNewsletterEmail] = React.useState("");
+  const [newsletterError, setNewsletterError] = React.useState("");
+  const [newsletterSubscribed, setNewsletterSubscribed] = React.useState(false);
 
   const drawerRef = React.useRef<HTMLDivElement>(null);
   const closeBtnRef = React.useRef<HTMLButtonElement>(null);
@@ -141,6 +147,7 @@ export function MenuDrawer({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Tab") {
         setSuppressCloseRing(false);
+        setSuppressBackRing(false);
       }
       if (e.key === "Escape") {
         if (showStorySubPanelRef.current) {
@@ -221,6 +228,204 @@ export function MenuDrawer({
   const drawerBgHex = getBrandHex(cfg.drawerBg);
   const tabContent = DRAWER_TAB_CONTENT[activeTab];
   const isGiftsTab = activeTab === "gifting";
+
+  const handleNewsletterSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(newsletterEmail.trim())) {
+      setNewsletterError("Please enter a valid email address.");
+      return;
+    }
+    setNewsletterError("");
+    setNewsletterSubscribed(true);
+    setNewsletterEmail("");
+  };
+
+  const renderLowerSection = (hiddenFromTab: boolean) => {
+    const ti = hiddenFromTab ? -1 : undefined;
+    return (
+      <div className="mt-[10px] bg-sand-100">
+        <div className="px-[20px] divide-y divide-sand-300 text-[15px]">
+          {user ? (
+            <Link
+              href="/account"
+              tabIndex={ti}
+              onClick={onClose}
+              className="min-h-[48px] flex items-center gap-3 font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            >
+              <User size={20} strokeWidth={1.5} className="text-cocoa-700 shrink-0" aria-hidden="true" />
+              <span>My account</span>
+            </Link>
+          ) : (
+            <button
+              type="button"
+              tabIndex={ti}
+              onClick={() => {
+                onClose();
+                window.setTimeout(() => onOpenAccount(), 40);
+              }}
+              className="w-full min-h-[48px] flex items-center gap-3 font-body text-cocoa-900 hover:text-blush-700 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            >
+              <User size={20} strokeWidth={1.5} className="text-cocoa-700 shrink-0" aria-hidden="true" />
+              <span>Sign in</span>
+            </button>
+          )}
+
+          <Link
+            href="/wishlist"
+            tabIndex={ti}
+            onClick={onClose}
+            className="min-h-[48px] flex items-center gap-3 font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+          >
+            <Heart size={20} strokeWidth={1.5} className="text-cocoa-700 shrink-0" aria-hidden="true" />
+            <span>Wishlist</span>
+          </Link>
+
+          <Link
+            href="/contact"
+            tabIndex={ti}
+            onClick={onClose}
+            className="min-h-[48px] flex items-center gap-3 font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+          >
+            <Mail size={20} strokeWidth={1.5} className="text-cocoa-700 shrink-0" aria-hidden="true" />
+            <span>Contact</span>
+          </Link>
+
+          <div className="py-1">
+            <div className="min-h-[48px] flex items-center justify-between gap-2 text-[14px]">
+              <div className="flex items-center gap-2">
+                <Globe size={20} strokeWidth={1.5} className="text-cocoa-700 shrink-0" aria-hidden="true" />
+                {cfg.showCountryInDrawer ? (
+                  <>
+                    <button
+                      type="button"
+                      tabIndex={ti}
+                      onClick={() => setShowGlobalNote(false)}
+                      className={cn(
+                        "min-h-[44px] px-1 inline-flex items-center gap-1 cursor-pointer",
+                        !showGlobalNote
+                          ? "font-semibold underline underline-offset-4"
+                          : "text-cocoa-700 hover:text-cocoa-900"
+                      )}
+                    >
+                      <span>India</span>
+                      {!showGlobalNote && (
+                        <Check size={14} strokeWidth={2} className="text-blush-700" />
+                      )}
+                    </button>
+                    <span className="text-cocoa-500">|</span>
+                    <button
+                      type="button"
+                      tabIndex={ti}
+                      onClick={() => setShowGlobalNote(true)}
+                      className={cn(
+                        "min-h-[44px] px-1 inline-flex items-center cursor-pointer",
+                        showGlobalNote
+                          ? "font-semibold underline underline-offset-4"
+                          : "text-cocoa-700 hover:text-cocoa-900"
+                      )}
+                    >
+                      Global
+                    </button>
+                  </>
+                ) : (
+                  <span className="font-semibold text-cocoa-900">India</span>
+                )}
+              </div>
+
+              <div className="flex items-center gap-3">
+                {siteConfig.social.instagram?.url ? (
+                  <a
+                    href={siteConfig.social.instagram.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={ti}
+                    aria-label="Cocomishri on Instagram"
+                    className="min-w-[36px] min-h-[44px] inline-flex items-center justify-center text-cocoa-900 hover:text-blush-700"
+                  >
+                    <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden="true">
+                      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                    </svg>
+                  </a>
+                ) : null}
+                {siteConfig.social.facebook?.url ? (
+                  <a
+                    href={siteConfig.social.facebook.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabIndex={ti}
+                    aria-label="Cocomishri on Facebook"
+                    className="min-w-[36px] min-h-[44px] inline-flex items-center justify-center text-cocoa-900 hover:text-blush-700"
+                  >
+                    <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden="true">
+                      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
+                    </svg>
+                  </a>
+                ) : null}
+              </div>
+            </div>
+
+            {cfg.showCountryInDrawer && showGlobalNote && (
+              <div className="mb-3 p-3 rounded-[12px] bg-cream-50 text-xs text-cocoa-700 leading-relaxed space-y-1">
+                <p>{siteConfig.countries.global.note}</p>
+                <a
+                  href={`mailto:${siteConfig.email}`}
+                  tabIndex={ti}
+                  className="inline-block font-semibold text-blush-700 underline underline-offset-2"
+                >
+                  {siteConfig.email}
+                </a>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="px-[20px] py-[20px] border-t border-sand-300 space-y-3">
+          <h3 className="font-heading text-[20px] font-medium text-cocoa-900">
+            {PRE_FOOTER_CONFIG.newsletter.title}
+          </h3>
+          <p className="text-[14px] text-cocoa-700 leading-relaxed">
+            Get {PRE_FOOTER_CONFIG.newsletter.offerPercent}% off your first order, and be the first to know about new collections, little stories and restocks.
+          </p>
+
+          {newsletterSubscribed ? (
+            <p className="text-[13px] font-medium text-sage-700">
+              {PRE_FOOTER_CONFIG.newsletter.successText}
+            </p>
+          ) : (
+            <form onSubmit={handleNewsletterSubmit} className="space-y-2">
+              <div className="flex items-center gap-2 border-b border-cocoa-900 pb-1">
+                <input
+                  type="email"
+                  tabIndex={ti}
+                  value={newsletterEmail}
+                  onChange={(e) => {
+                    setNewsletterEmail(e.target.value);
+                    if (newsletterError) setNewsletterError("");
+                  }}
+                  placeholder={PRE_FOOTER_CONFIG.newsletter.placeholder}
+                  aria-label={PRE_FOOTER_CONFIG.newsletter.placeholder}
+                  className="flex-1 min-w-0 h-10 bg-transparent text-sm text-cocoa-900 placeholder:text-cocoa-500 outline-none"
+                />
+                <button
+                  type="submit"
+                  tabIndex={ti}
+                  className="min-h-[44px] px-1 text-[12px] font-semibold tracking-[0.08em] uppercase underline underline-offset-4 text-cocoa-900 hover:text-blush-700 cursor-pointer whitespace-nowrap"
+                >
+                  SIGN ME UP
+                </button>
+              </div>
+              {newsletterError ? (
+                <p className="text-xs text-blush-700 font-medium">{newsletterError}</p>
+              ) : null}
+            </form>
+          )}
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex">
@@ -310,6 +515,8 @@ export function MenuDrawer({
           </div>
         </div>
 
+        {/* Panels wrapper below TOP ROW */}
+        <div className="relative flex-1 overflow-hidden flex flex-col">
         {/* Scrollable body */}
         <div className="flex-1 overflow-y-auto">
           {/* 2. SEARCH BAR */}
@@ -612,20 +819,22 @@ export function MenuDrawer({
             ))}
           </div>
 
-          {/* 11. BOTTOM LINKS (no newsletter form) */}
-          <div className="mx-[20px] mt-[18px] mb-[28px] border-t border-sand-300 divide-y divide-sand-300 text-[14px]">
+          {/* 11. BOTTOM LINKS */}
+          <div className="mx-[20px] mt-[18px] border-t border-b border-sand-300 divide-y divide-sand-300 text-[15px]">
             <button
               ref={storyTriggerRef}
               type="button"
               aria-expanded={showStorySubPanel}
               aria-controls="drawer-story-subpanel"
-              onClick={() => {
+              onClick={(e) => {
+                const viaKeyboard = e.currentTarget.matches(":focus-visible");
+                setSuppressBackRing(!viaKeyboard);
                 setShowStorySubPanel(true);
                 window.setTimeout(() => {
                   storyBackBtnRef.current?.focus();
                 }, 40);
               }}
-              className="w-full min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+              className="w-full min-h-[48px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
             >
               <span>Our story</span>
               <ChevronRight
@@ -636,60 +845,13 @@ export function MenuDrawer({
               />
             </button>
 
-            <Link
-              href="/contact"
-              onClick={onClose}
-              className="min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-            >
-              <span>Contact us</span>
-              <ChevronRight
-                size={16}
-                strokeWidth={1.5}
-                className="text-cocoa-500"
-                aria-hidden="true"
-              />
-            </Link>
-
-            {user ? (
-              <Link
-                href="/account"
-                onClick={onClose}
-                className="min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-              >
-                <span>My account</span>
-                <ChevronRight
-                  size={16}
-                  strokeWidth={1.5}
-                  className="text-cocoa-500"
-                  aria-hidden="true"
-                />
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  window.setTimeout(() => onOpenAccount(), 40);
-                }}
-                className="w-full min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 text-left focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-              >
-                <span>Sign in / My account</span>
-                <ChevronRight
-                  size={16}
-                  strokeWidth={1.5}
-                  className="text-cocoa-500"
-                  aria-hidden="true"
-                />
-              </button>
-            )}
-
             {cfg.showRecentlyViewed && recentlyViewed.length > 0 && (
               <div>
                 <button
                   type="button"
                   onClick={() => setShowRecentList((prev) => !prev)}
                   aria-expanded={showRecentList}
-                  className="w-full min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 text-left focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                  className="w-full min-h-[48px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 text-left focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                 >
                   <span>Recently viewed ({recentlyViewed.length})</span>
                   <ChevronRight
@@ -719,67 +881,12 @@ export function MenuDrawer({
                 )}
               </div>
             )}
-
-            {cfg.showCountryInDrawer && (
-              <div className="py-1">
-                <div className="flex items-center gap-2 text-[14px]">
-                  <Globe
-                    size={16}
-                    strokeWidth={1.5}
-                    className="text-cocoa-700 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowGlobalNote(false)}
-                    className={cn(
-                      "min-h-[44px] px-1 inline-flex items-center gap-1",
-                      !showGlobalNote
-                        ? "font-semibold underline underline-offset-4"
-                        : "text-cocoa-700 hover:text-cocoa-900"
-                    )}
-                  >
-                    <span>India</span>
-                    {!showGlobalNote && (
-                      <Check
-                        size={14}
-                        strokeWidth={2}
-                        className="text-blush-700"
-                      />
-                    )}
-                  </button>
-                  <span className="text-cocoa-500">|</span>
-                  <button
-                    type="button"
-                    onClick={() => setShowGlobalNote(true)}
-                    className={cn(
-                      "min-h-[44px] px-1 inline-flex items-center",
-                      showGlobalNote
-                        ? "font-semibold underline underline-offset-4"
-                        : "text-cocoa-700 hover:text-cocoa-900"
-                    )}
-                  >
-                    Global
-                  </button>
-                </div>
-
-                {showGlobalNote && (
-                  <div className="mb-2 p-3 rounded-[12px] bg-sand-100 text-xs text-cocoa-700 leading-relaxed space-y-1">
-                    <p>{siteConfig.countries.global.note}</p>
-                    <a
-                      href={`mailto:${siteConfig.email}`}
-                      className="inline-block font-semibold text-blush-700 underline underline-offset-2"
-                    >
-                      {siteConfig.email}
-                    </a>
-                  </div>
-                )}
-              </div>
-            )}
           </div>
+
+          {renderLowerSection(false)}
         </div>
 
-        {/* OUR STORY SUB-PANEL (slides in from right inside drawer) */}
+        {/* OUR STORY SUB-PANEL (slides in from right inside drawer below top bar) */}
         <div
           id="drawer-story-subpanel"
           ref={storySubPanelRef}
@@ -797,8 +904,12 @@ export function MenuDrawer({
               type="button"
               tabIndex={showStorySubPanel ? undefined : -1}
               onClick={closeStorySubPanel}
+              onBlur={() => setSuppressBackRing(false)}
               aria-label="Back to main menu"
-              className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-cocoa-900 hover:bg-cream-50/70 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+              className={cn(
+                "min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-cocoa-900 hover:bg-cream-50/70 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2",
+                suppressBackRing && "focus-visible:!outline-none"
+              )}
             >
               <ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true" />
             </button>
@@ -814,7 +925,7 @@ export function MenuDrawer({
                 href={item.href}
                 tabIndex={showStorySubPanel ? undefined : -1}
                 onClick={onClose}
-                className="min-h-[52px] flex items-center justify-between font-body text-[16px] text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                className="min-h-[52px] flex items-center justify-between font-body text-[17px] text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
               >
                 <span>{item.label}</span>
                 <ChevronRight
@@ -827,57 +938,8 @@ export function MenuDrawer({
             ))}
           </nav>
 
-          <div className="mx-[20px] mt-[18px] mb-[28px] border-t border-sand-300 divide-y divide-sand-300 text-[14px]">
-            <Link
-              href="/contact"
-              tabIndex={showStorySubPanel ? undefined : -1}
-              onClick={onClose}
-              className="min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-            >
-              <span>Contact us</span>
-              <ChevronRight
-                size={16}
-                strokeWidth={1.5}
-                className="text-cocoa-500"
-                aria-hidden="true"
-              />
-            </Link>
-
-            {user ? (
-              <Link
-                href="/account"
-                tabIndex={showStorySubPanel ? undefined : -1}
-                onClick={onClose}
-                className="min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-              >
-                <span>My account</span>
-                <ChevronRight
-                  size={16}
-                  strokeWidth={1.5}
-                  className="text-cocoa-500"
-                  aria-hidden="true"
-                />
-              </Link>
-            ) : (
-              <button
-                type="button"
-                tabIndex={showStorySubPanel ? undefined : -1}
-                onClick={() => {
-                  onClose();
-                  window.setTimeout(() => onOpenAccount(), 40);
-                }}
-                className="w-full min-h-[44px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 text-left focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-              >
-                <span>Sign in / My account</span>
-                <ChevronRight
-                  size={16}
-                  strokeWidth={1.5}
-                  className="text-cocoa-500"
-                  aria-hidden="true"
-                />
-              </button>
-            )}
-          </div>
+          {renderLowerSection(!showStorySubPanel)}
+        </div>
         </div>
       </div>
     </div>

@@ -5,12 +5,22 @@ export interface CareerRole {
   note: string;
 }
 
+export interface CareerDepartment {
+  title: string;
+  text: string;
+  roles: string[];
+}
+
 export const CAREERS: {
   intro: string | null;
+  departments: CareerDepartment[];
   roles: CareerRole[];
-  apply: { email?: string; whatsapp?: string };
+  location: string | null;
+  apply: { email?: string; whatsapp?: string } | null;
 } = {
   intro: null,
+  departments: [],
   roles: [],
-  apply: {},
+  location: null,
+  apply: null,
 };
