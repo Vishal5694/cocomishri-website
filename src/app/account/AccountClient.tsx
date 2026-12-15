@@ -34,7 +34,7 @@ export function AccountClient() {
 
   return (
     <section className="py-10 sm:py-16 px-4 sm:px-6 max-w-4xl mx-auto space-y-8">
-      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-sand-300">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-sand-300">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-cocoa-700 mb-1">
             Your Account
@@ -52,7 +52,7 @@ export function AccountClient() {
           <LogOut size={16} />
           <span>Sign out</span>
         </button>
-      </header>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div

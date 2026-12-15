@@ -20,7 +20,7 @@ export function StoryPageShell({
   return (
     <section className="w-full bg-cream-50 py-12 lg:py-16">
       <Container>
-        <header className="max-w-[640px] space-y-3">
+        <div className="max-w-[640px] space-y-3">
           {!hideEyebrow ? (
             <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-caramel-700">
               OUR STORY
@@ -34,7 +34,7 @@ export function StoryPageShell({
               {intro}
             </p>
           ) : null}
-        </header>
+        </div>
 
         <div className="mt-10">{children}</div>
 

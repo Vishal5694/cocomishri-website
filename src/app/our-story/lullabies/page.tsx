@@ -22,7 +22,7 @@ export default function LullabiesPage() {
       <Container>
         {items.length === 0 ? (
           <div className="space-y-8">
-            <header className="max-w-[640px] space-y-3">
+            <div className="max-w-[640px] space-y-3">
               <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-caramel-700">
                 OUR STORY
               </p>
@@ -32,7 +32,7 @@ export default function LullabiesPage() {
               <p className="text-base lg:text-[17px] text-cocoa-700">
                 Playlists for naps, play and car rides.
               </p>
-            </header>
+            </div>
             <div className="rounded-[16px] border border-sand-300 bg-sand-100/60 p-8 text-center">
               <p className="text-base text-cocoa-700">
                 Our first playlists are on the way.

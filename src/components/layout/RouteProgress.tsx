@@ -128,7 +128,7 @@ export function RouteProgress() {
                     transitionResolveRef.current = null;
                     resolve();
                   }
-                }, 1500);
+                }, 700);
                 router.push(targetHref);
               })
           );

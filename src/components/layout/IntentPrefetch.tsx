@@ -1,11 +1,16 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 const IDLE_ROUTES = [
   "/",
   "/our-story",
+  "/our-story/family",
+  "/our-story/lullabies",
+  "/our-story/press",
+  "/our-story/work-with-us",
+  "/journal",
   "/bag",
   "/search",
   "/customisation",
@@ -13,6 +18,9 @@ const IDLE_ROUTES = [
   "/wishlist",
   "/account",
 ] as const;
+
+const BATCH_SIZE = 4;
+const BATCH_DELAY_MS = 150;
 
 function stripBasePath(pathname: string): string {
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -24,6 +32,7 @@ function stripBasePath(pathname: string): string {
 
 export function IntentPrefetch() {
   const router = useRouter();
+  const pathname = usePathname();
   const prefetchedRef = React.useRef<Set<string>>(new Set());
 
   const prefetchRoute = React.useCallback(
@@ -77,9 +86,58 @@ export function IntentPrefetch() {
     ).connection;
     if (conn?.saveData === true) return;
 
+    let cancelled = false;
+    const batchTimers: number[] = [];
+
     const runIdlePrefetch = () => {
+      if (cancelled) return;
+      const currentRoute = stripBasePath(window.location.pathname);
+      const queue: string[] = [];
+      const seen = new Set<string>();
+
+      const enqueue = (rawPath: string) => {
+        const route = stripBasePath(rawPath);
+        if (
+          route === currentRoute ||
+          prefetchedRef.current.has(route) ||
+          seen.has(route)
+        ) {
+          return;
+        }
+        seen.add(route);
+        queue.push(route);
+      };
+
       for (const route of IDLE_ROUTES) {
-        prefetchRoute(route);
+        enqueue(route);
+      }
+
+      const anchors = document.querySelectorAll<HTMLAnchorElement>("a[href]");
+      for (const anchor of anchors) {
+        if (anchor.hasAttribute("download")) continue;
+        if (anchor.getAttribute("target") === "_blank") continue;
+        const rawHref = anchor.getAttribute("href");
+        if (!rawHref || rawHref.startsWith("#")) continue;
+
+        try {
+          const url = new URL(anchor.href, window.location.href);
+          if (url.origin !== window.location.origin) continue;
+          enqueue(url.pathname);
+        } catch {
+          // Ignore malformed URLs
+        }
+      }
+
+      for (let i = 0; i < queue.length; i += BATCH_SIZE) {
+        const batch = queue.slice(i, i + BATCH_SIZE);
+        const batchIndex = i / BATCH_SIZE;
+        const timerId = window.setTimeout(() => {
+          if (cancelled) return;
+          for (const route of batch) {
+            prefetchRoute(route);
+          }
+        }, batchIndex * BATCH_DELAY_MS);
+        batchTimers.push(timerId);
       }
     };
 
@@ -88,14 +146,28 @@ export function IntentPrefetch() {
       cancelIdleCallback?: (id: number) => void;
     };
 
+    let idleId: number | undefined;
+    let fallbackTimer: number | undefined;
+
     if (typeof win.requestIdleCallback === "function") {
-      const id = win.requestIdleCallback(runIdlePrefetch, { timeout: 2500 });
-      return () => win.cancelIdleCallback?.(id);
+      idleId = win.requestIdleCallback(runIdlePrefetch, { timeout: 2500 });
+    } else {
+      fallbackTimer = window.setTimeout(runIdlePrefetch, 2000);
     }
 
-    const timer = window.setTimeout(runIdlePrefetch, 2000);
-    return () => window.clearTimeout(timer);
-  }, [prefetchRoute]);
+    return () => {
+      cancelled = true;
+      if (idleId !== undefined) {
+        win.cancelIdleCallback?.(idleId);
+      }
+      if (fallbackTimer !== undefined) {
+        window.clearTimeout(fallbackTimer);
+      }
+      for (const id of batchTimers) {
+        window.clearTimeout(id);
+      }
+    };
+  }, [pathname, prefetchRoute]);
 
   return null;
 }
