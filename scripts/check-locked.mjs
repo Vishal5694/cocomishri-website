@@ -95,6 +95,47 @@ if (!fs.existsSync(chromePath)) {
     );
     failed = true;
   }
+  if (!chromeSrc.includes('"/our-story"')) {
+    console.error(
+      'LOCKED: SiteChrome transparent-hero routes must include "/our-story". Ask the owner, then run npm run lock:approve.'
+    );
+    failed = true;
+  }
+}
+
+const storyPagePath = path.resolve(process.cwd(), "src/app/our-story/page.tsx");
+if (!fs.existsSync(storyPagePath)) {
+  console.error(
+    "LOCKED: /our-story section order changed. Ask the owner, then run npm run lock:approve."
+  );
+  failed = true;
+} else {
+  const storySrc = stripComments(fs.readFileSync(storyPagePath, "utf8"));
+  const expectedStoryOrder = [
+    "data-transparent-header",
+    'id="intro"',
+    "<StoryMosaic",
+    'id="our-little-mishri"',
+    'id="it-all-began-with-her"',
+    "<MomentsTicker",
+    "<PhilosophyGrid",
+    "Ours is a family where careful stitches",
+    'href="/our-story/work-with-us"',
+    'id="our-workshop"',
+    "{collabPhoto.src",
+  ];
+  let prevStoryIdx = -1;
+  for (const token of expectedStoryOrder) {
+    const idx = storySrc.indexOf(token);
+    if (idx === -1 || idx < prevStoryIdx) {
+      console.error(
+        "LOCKED: /our-story section order changed. Ask the owner, then run npm run lock:approve."
+      );
+      failed = true;
+      break;
+    }
+    prevStoryIdx = idx;
+  }
 }
 
 if (failed) {

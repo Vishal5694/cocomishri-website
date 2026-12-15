@@ -106,11 +106,7 @@ const HELP_ENTRIES: SearchEntry[] = [
     keywords: ["our story", "about", "mishri", "brand"],
   },
   ...visibleStoryLinks()
-    .filter(
-      (item) =>
-        item.href !== "/our-story" &&
-        item.href !== "/our-story#made-under-our-watch"
-    )
+    .filter((item) => item.href !== "/our-story")
     .map((item) => {
       const extraKeywords: Record<string, string[]> = {
         "/our-story/family": ["family", "founders", "team", "people"],

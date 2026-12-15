@@ -21,3 +21,17 @@ To approve a change: `npm run lock:approve`.
 15. **Home image slots** — `src/lib/home-images.ts`
 
 Photo swaps (sample → real shoot photos) are still allowed when the owner asks, followed by `npm run lock:approve`.
+
+## Our story page — LOCKED by the owner (2026-12-16)
+- `src/app/our-story/page.tsx`
+- `src/components/story/DashedEmblem.tsx`
+- `src/components/story/DoubleCrystalFrame.tsx`
+- `src/components/story/MomentsTicker.tsx`
+- `src/components/story/PhilosophyGrid.tsx`
+- `src/components/story/StoryMosaic.tsx`
+- `src/components/story/StoryPicture.tsx`
+- `src/lib/story/story-images.ts`
+- `src/lib/story/story-nav.ts`
+- `public/images/story/founders-family.webp`
+
+Photo swaps (samples → owner's real photos: hero, workshop, founders) and real data for collaborations/careers are allowed when the owner asks, followed by `npm run lock:approve`.

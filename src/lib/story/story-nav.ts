@@ -14,11 +14,6 @@ export interface StoryNavItem {
 export const STORY_NAV: readonly StoryNavItem[] = [
   { label: "About us", href: "/our-story", always: true },
   { label: "Meet the family", href: "/our-story/family", has: FAMILY.length > 0 },
-  {
-    label: "Made under our own watch",
-    href: "/our-story#made-under-our-watch",
-    always: true,
-  },
   { label: "Little stories", href: "/journal", has: STORIES.length > 0 },
   {
     label: "Mishri lullabies",

@@ -229,10 +229,6 @@ export const footerColumns: FooterColumn[] = [
     title: "About us",
     links: [
       { label: "Our story", href: "/our-story" },
-      {
-        label: "Made under our own watch",
-        href: "/our-story#made-under-our-watch",
-      },
       { label: "Fabric & care", href: "/fabric-care" },
       { label: "Contact us", href: "/contact" },
     ],
@@ -539,7 +535,6 @@ export const drawerMore: DrawerSubMenu[] = [
     label: "Our Story",
     links: [
       { label: "Our story", href: "/our-story" },
-      { label: "Made under our own watch", href: "/our-story#made-under-our-watch" },
       { label: "Fabric & care", href: "/fabric-care" },
     ],
   },

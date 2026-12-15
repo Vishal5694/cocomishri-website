@@ -40,5 +40,15 @@
   "src/components/v2/FooterV2.tsx": "e074b7776155e11e3d18128b126d3168524a2ec0cf17eb110d24fe7a441b2636",
   "src/components/layout/WhatsAppFloat.tsx": "dfa67ca4e0e9a897747a0a17d61ea1a3b239decb894520fb9b84e4f9d075932e",
   "src/lib/drawer-config.ts": "f747f2c644c5c4a4a2f94da7ea64f7f7c4e902bd56120ffeae2872ac49bd4000",
-  "src/lib/drawer-images.ts": "8f4febf10a59691672854092d77600d96da059a20313ad4193bf8e4212e4ed5b"
+  "src/lib/drawer-images.ts": "8f4febf10a59691672854092d77600d96da059a20313ad4193bf8e4212e4ed5b",
+  "src/app/our-story/page.tsx": "db087e8f1c5438c8821f7fb98afbf63e6bf611a23c2ade96a2806a4df6fb642e",
+  "src/components/story/DashedEmblem.tsx": "a72ca03f4648b28f66618e6088189db8ce3ad8fe74defb4b1d8a8436d26cca9e",
+  "src/components/story/DoubleCrystalFrame.tsx": "9700fed0ea8f7095479682435d17ef8997abcf2c90f070a1f3c10f985cf6d853",
+  "src/components/story/MomentsTicker.tsx": "678144c278f152693f52bb5c208f20e8e0a99a18b0b5ddbd8aa85efa25fdc7d2",
+  "src/components/story/PhilosophyGrid.tsx": "be1857f6a16100be591a600d24e5b1dcd624f1cb4f66a7fdde028e208f352824",
+  "src/components/story/StoryMosaic.tsx": "7aad2c6e4d46990320d820d6559969a8c86031934fa7429f51901589cc9bb27a",
+  "src/components/story/StoryPicture.tsx": "a26b78a2c8e4d53bcf6b7b7eeda84f3c6b5e94fe7795610b18bc2d53c500bd24",
+  "src/lib/story/story-images.ts": "212d72669c9392823fe8783f710a838549f581ddd5286a3f18486eb4991079fa",
+  "src/lib/story/story-nav.ts": "2cb62f0ac9cea8b474c3b25f2a0641eef1dd7b8b293578be061014f0a4354209",
+  "public/images/story/founders-family.webp": "9f74cfdabb5a0793398cd1295deed817ce71315f120736a352789f054c02ff38"
 }
