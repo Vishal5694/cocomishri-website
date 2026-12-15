@@ -5,7 +5,11 @@ import { ArrowDown } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
 import { Sparkle } from "@/components/ui/sparkle";
-import { DashedEmblem } from "@/components/story/DashedEmblem";
+import {
+  DashedEmblem,
+  MishriCrystalIcon,
+} from "@/components/story/DashedEmblem";
+import { MomentsTicker } from "@/components/story/MomentsTicker";
 import { EmblemDivider } from "@/components/story/EmblemDivider";
 import { StripedFrame } from "@/components/story/StripedFrame";
 import { StoryPicture } from "@/components/story/StoryPicture";
@@ -156,48 +160,73 @@ export default function OurStoryPage() {
         </div>
       </section>
 
-      {/* 5) IT ALL BEGAN WITH HER (id it-all-began-with-her) */}
+      {/* 5) MADE BY PARENTS, FOR LITTLE ONES (id it-all-began-with-her) */}
       <section
         id="it-all-began-with-her"
-        className="px-4 sm:px-6 pb-[56px] md:pb-[96px] scroll-mt-0"
+        className="pt-0 pb-[56px] md:pb-[96px] scroll-mt-0"
       >
-        <StripedFrame className="max-w-[1100px] mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-[42%_1fr] gap-8 md:gap-12 items-center">
-            <div className="relative aspect-[4/5] rounded-[8px] overflow-hidden bg-sand-100">
-              <StoryPicture
-                imageKey="founders"
-                sizes="(min-width: 768px) 420px, 100vw"
-              />
-            </div>
+        <div className="px-4 sm:px-6">
+          <div className="max-w-[1140px] mx-auto border border-sand-300 rounded-[6px] p-[10px]">
+            <div className="relative border border-sand-300 rounded-[4px] py-[28px] px-[20px] md:py-[56px] md:px-[60px]">
+              <span
+                aria-hidden="true"
+                className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-cream-50 px-[14px] flex items-center justify-center"
+              >
+                <MishriCrystalIcon size={20} />
+              </span>
 
-            <div className="space-y-4 max-w-[520px]">
-              <h2 className="font-heading font-medium text-[clamp(28px,2.6vw,38px)] leading-[1.2] text-cocoa-900">
-                It all began with her
-              </h2>
-              <div className="space-y-4 text-[16px] md:text-[17px] leading-[1.75] text-cocoa-700">
-                <p>
-                  Every brand has a beginning. Ours began with a tiny heartbeat
-                  and a whole new world.
-                </p>
-                <p>
-                  When our daughter Adira came into our lives, everything
-                  changed. Our days got busier, our nights got shorter, and our
-                  hearts got fuller than we thought possible.
-                </p>
-                <p>
-                  As her naming ceremony came closer, we wanted one simple thing
-                  for her: an outfit as soft and pure as she was. It had to be
-                  something she could wear comfortably in our arms, through all
-                  the blessings, hugs and photographs.
-                </p>
-                <p>
-                  That question stayed with us long after the ceremony was over.
-                  Slowly, it turned into a dream.
-                </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-[32px] md:gap-[60px] items-center">
+                <div className="bg-paper pt-[14px] px-[14px] pb-[56px] shadow-[0_10px_30px_rgba(69,33,4,0.10)] -rotate-[1.5deg] md:-rotate-2 md:hover:rotate-0 transition-transform duration-[400ms] ease-out motion-reduce:transition-none motion-reduce:transform-none">
+                  <div className="relative aspect-[3/2] overflow-hidden bg-sand-100">
+                    <StoryPicture
+                      imageKey="founders"
+                      sizes="(min-width: 768px) 460px, 100vw"
+                      imgClassName="object-[center_30%]"
+                    />
+                  </div>
+                  <p className="mt-[14px] text-center font-heading italic font-normal text-[17px] md:text-[20px] text-cocoa-700">
+                    where it all began
+                  </p>
+                </div>
+
+                <div>
+                  <h2 className="font-body font-light uppercase text-[26px] md:text-[34px] leading-[1.1] tracking-[0.01em] text-cocoa-900 mb-[22px]">
+                    Made by parents,
+                    <br className="hidden md:block" /> for little ones.
+                  </h2>
+                  <div className="space-y-[14px] font-body font-light text-[16px] leading-[1.7] text-cocoa-700">
+                    <p>
+                      We&apos;re a family-run label that believes the clothes
+                      children grow up in matter as much as the moments they
+                      grow up in. Every piece we make is one we&apos;d happily
+                      put on our own child.
+                    </p>
+                    <p>
+                      We blend the warmth of Indian traditions with simple,
+                      modern design: gentle colours, soft fabrics and easy
+                      shapes, for everyday play and for the big days, from
+                      naming ceremonies to first birthdays.
+                    </p>
+                    <p>
+                      And we make it all under our own watch. We check the
+                      fabric, the stitching and the finish, so every piece
+                      reaches you with the same care as the very first one.
+                    </p>
+                  </div>
+                </div>
               </div>
+
+              <span
+                aria-hidden="true"
+                className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 bg-cream-50 px-[14px] flex items-center justify-center"
+              >
+                <MishriCrystalIcon size={20} />
+              </span>
             </div>
           </div>
-        </StripedFrame>
+        </div>
+
+        <MomentsTicker />
       </section>
 
       {/* 6) MADE UNDER OUR OWN WATCH (id made-under-our-watch) */}

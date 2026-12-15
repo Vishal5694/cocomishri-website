@@ -84,10 +84,11 @@ export const STORY_IMAGES: Record<StoryImageKey, StoryImageEntry> = {
     sampleSrc: u("1588497883177-f82b883ad0af"),
     alt: "Hands guiding cream fabric through a sewing machine",
   },
+  // owner will replace this photo later.
   founders: {
-    src: images["story-ch1"].src,
-    sampleSrc: images["story-ch1"].sampleSrc ?? u("1686668108595-3c2171a8fc78"),
-    alt: "A parent holding their baby at home in calm natural light",
+    src: "/images/story/founders-family.webp",
+    sampleSrc: null,
+    alt: "The Cocomishri family together, holding a newborn baby",
   },
   "watch-1": {
     src: images["story-ch3"].src,

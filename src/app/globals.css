@@ -19,6 +19,7 @@
   --color-sage-500: #98A865;
   --color-sage-100: #EEF0DF;
   --color-cream-50: #FCF8F2;
+  --color-paper: #FFFFFF;
   --color-sand-100: #F4EADD;
   --color-sand-300: #E3CFB6;
   --color-amber-500: #D27821;
@@ -144,6 +145,23 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--color-caramel-700);
+}
+
+@keyframes moments-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-moments-marquee {
+  animation: moments-marquee 30s linear infinite;
+}
+
+.group:hover .animate-moments-marquee {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
