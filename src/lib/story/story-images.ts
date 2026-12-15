@@ -38,11 +38,11 @@ export const HERO_BLUR_DATA_URL =
   "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSI5Ij48cmVjdCB3aWR0aD0iMTYiIGhlaWdodD0iOSIgZmlsbD0iIzQ1MjEwNCIvPjwvc3ZnPg==";
 
 export const STORY_IMAGES: Record<StoryImageKey, StoryImageEntry> = {
-  // Owner's real photos (locked in public/images/home/hero/*.webp — never marked as sample)
+  // TODO: replace with the new hero image (wide, calm, mid-tones, empty centre).
   hero: {
-    src: "/images/home/hero/hero-sweet.webp",
-    sampleSrc: null,
-    alt: "A mother cuddling her newborn wrapped in a teddy-print swaddle",
+    src: null,
+    sampleSrc: u("1796691444920-30906e59c6fb"),
+    alt: "A calm, sunlit nursery with a wooden crib",
   },
   "mosaic-1": {
     src: "/images/home/hero/hero-moments.webp",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowDown } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
 import { Sparkle } from "@/components/ui/sparkle";
@@ -44,45 +45,64 @@ export default function OurStoryPage() {
   return (
     <div className="flex flex-col w-full bg-cream-50 overflow-x-clip">
       {/* 1) HERO */}
-      <section className="relative w-full h-[78vh] md:h-[calc(100vh-72px)] md:min-h-[560px] md:max-h-[860px] overflow-hidden bg-cocoa-900">
+      <section className="relative w-full h-[78vh] md:h-[calc(100vh-72px)] md:min-h-[560px] md:max-h-[900px] overflow-hidden bg-cocoa-900">
         <StoryPicture
           imageKey="hero"
           priority
           sizes="100vw"
           blurDataURL={HERO_BLUR_DATA_URL}
-          imgClassName="grayscale"
+          imgClassName="object-[center_55%]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-cocoa-900/30"
+          className="absolute inset-0"
+          style={{
+            // Nicobar's .26 centre stop for the final mid-tone hero photo; raised to .36 for sample photo contrast
+            background:
+              "radial-gradient(55% 45% at 50% 50%, rgba(0,0,0,.36) 0%, rgba(0,0,0,.12) 65%, rgba(0,0,0,.06) 100%)",
+          }}
         />
 
-        <span
-          aria-hidden="true"
-          className="hidden md:block absolute left-[48px] top-1/2 -translate-y-1/2 -translate-x-1/2 -rotate-90 font-body text-[13px] tracking-[0.16em] uppercase text-cream-50/85 whitespace-nowrap"
-        >
-          ESTD. 2026
-        </span>
+        <div className="relative z-10 h-full flex items-center justify-center px-4">
+          <div className="flex items-center justify-center gap-[14px] md:gap-[56px]">
+            <p
+              aria-hidden="true"
+              className="[writing-mode:vertical-rl] rotate-180 font-body font-medium text-[11px] md:text-[14px] tracking-[0.2em] uppercase text-white whitespace-nowrap [text-shadow:0_1px_12px_rgba(0,0,0,0.2)]"
+            >
+              Estd. 2026
+            </p>
 
-        <span
-          aria-hidden="true"
-          className="hidden md:block absolute right-[48px] top-1/2 -translate-y-1/2 translate-x-1/2 rotate-90 font-body text-[13px] tracking-[0.16em] uppercase text-cream-50/85 whitespace-nowrap"
-        >
-          ESTD. 2026
-        </span>
+            <h1 className="font-body font-light uppercase tracking-[0.01em] leading-[1.1] text-white text-center text-[22px] md:text-[34px] w-[230px] md:w-[430px] [text-shadow:0_1px_12px_rgba(0,0,0,0.2)]">
+              Where little dreams wear love
+            </h1>
 
-        <div className="relative z-10 h-full flex flex-col items-center justify-center text-center px-6">
-          <h1 className="font-heading font-medium text-cream-50 text-[clamp(36px,5vw,68px)] leading-[1.1] max-w-[16ch]">
-            Where little dreams wear love
-          </h1>
-          <p className="md:hidden mt-4 font-body text-[13px] tracking-[0.16em] uppercase text-cream-50/85">
-            ESTD. 2026
-          </p>
+            <p
+              aria-hidden="true"
+              className="[writing-mode:vertical-rl] font-body font-medium text-[11px] md:text-[14px] tracking-[0.2em] uppercase text-white whitespace-nowrap [text-shadow:0_1px_12px_rgba(0,0,0,0.2)]"
+            >
+              Estd. 2026
+            </p>
+          </div>
         </div>
+
+        <a
+          href="#intro"
+          aria-label="Scroll to our story"
+          className="absolute left-1/2 -translate-x-1/2 bottom-[22px] md:bottom-[28px] z-10 flex flex-col items-center gap-[8px] text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded-sm"
+        >
+          <span className="font-body text-[10px] uppercase tracking-[0.2em] text-white whitespace-nowrap">
+            Our story
+          </span>
+          <ArrowDown
+            strokeWidth={1.6}
+            className="w-[14px] h-[14px] text-white"
+            aria-hidden="true"
+          />
+        </a>
       </section>
 
       {/* 2) INTRO */}
-      <section className="py-[56px] md:py-[96px]">
+      <section id="intro" className="py-[56px] md:py-[96px] scroll-mt-[72px]">
         <Container>
           <div className="max-w-[1040px] mx-auto grid grid-cols-1 md:grid-cols-[5fr_80px_6fr] gap-4 md:gap-8 items-center">
             <h2 className="font-heading font-medium text-[clamp(30px,3.2vw,44px)] leading-[1.18] text-cocoa-900">
