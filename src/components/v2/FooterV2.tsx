@@ -106,7 +106,9 @@ export function FooterV2() {
 
   const quickCol = footerColumns[0];
   const aboutCol = footerColumns[1];
-  const storyLinks = visibleStoryLinks();
+  const storyLinks = visibleStoryLinks().filter(
+    (l) => l.href !== "/our-story#made-under-our-watch"
+  );
   const aboutStoryLinks = storyLinks
     .filter((item) => item.href !== "/our-story/lullabies")
     .map((item) =>

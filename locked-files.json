@@ -37,7 +37,7 @@
   "src/lib/community-config.ts": "cd11d0b2377c7c586655f6989c44a10b8994f1bfc631ac3f7c971281714c6626",
   "src/components/layout/PreFooter.tsx": "e57c7c3308ea5bb6a30c2660de96205ba38c4108cd1c56c2019537417e16190e",
   "src/lib/pre-footer-config.ts": "d781d63a91f5c5caf1bfd8a443f1155aadc0637f7a81c80f32a655157fa9e1a2",
-  "src/components/v2/FooterV2.tsx": "7ccc67bb5bc00f1421050a7d0d90574ed17ad24ebc986830e29ab98cca562132",
+  "src/components/v2/FooterV2.tsx": "e074b7776155e11e3d18128b126d3168524a2ec0cf17eb110d24fe7a441b2636",
   "src/components/layout/WhatsAppFloat.tsx": "dfa67ca4e0e9a897747a0a17d61ea1a3b239decb894520fb9b84e4f9d075932e",
   "src/lib/drawer-config.ts": "f747f2c644c5c4a4a2f94da7ea64f7f7c4e902bd56120ffeae2872ac49bd4000",
   "src/lib/drawer-images.ts": "8f4febf10a59691672854092d77600d96da059a20313ad4193bf8e4212e4ed5b"
