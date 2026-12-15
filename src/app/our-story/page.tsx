@@ -102,7 +102,7 @@ export default function OurStoryPage() {
       </section>
 
       {/* 2) INTRO */}
-      <section id="intro" className="py-[56px] md:py-[96px] scroll-mt-[72px]">
+      <section id="intro" className="py-[56px] md:py-[96px] scroll-mt-0">
         <Container>
           <div className="max-w-[1040px] mx-auto grid grid-cols-1 md:grid-cols-[5fr_80px_6fr] gap-4 md:gap-8 items-center">
             <h2 className="font-heading font-medium text-[clamp(30px,3.2vw,44px)] leading-[1.18] text-cocoa-900">
@@ -136,7 +136,7 @@ export default function OurStoryPage() {
       {/* 4) WHAT'S A MISHRI? (id our-little-mishri) */}
       <section
         id="our-little-mishri"
-        className="py-[56px] md:py-[96px] scroll-mt-[96px]"
+        className="py-[56px] md:py-[96px] scroll-mt-0"
       >
         <Container>
           <div className="max-w-[1040px] mx-auto grid grid-cols-1 md:grid-cols-[5fr_80px_6fr] gap-4 md:gap-8 items-center">
@@ -169,7 +169,7 @@ export default function OurStoryPage() {
       {/* 5) IT ALL BEGAN WITH HER (id it-all-began-with-her) */}
       <section
         id="it-all-began-with-her"
-        className="px-4 sm:px-6 pb-[56px] md:pb-[96px] scroll-mt-[96px]"
+        className="px-4 sm:px-6 pb-[56px] md:pb-[96px] scroll-mt-0"
       >
         <StripedFrame className="max-w-[1100px] mx-auto">
           <div className="grid grid-cols-1 md:grid-cols-[42%_1fr] gap-8 md:gap-12 items-center">
@@ -213,7 +213,7 @@ export default function OurStoryPage() {
       {/* 6) MADE UNDER OUR OWN WATCH (id made-under-our-watch) */}
       <section
         id="made-under-our-watch"
-        className="max-w-[1240px] w-full mx-auto px-4 sm:px-6 pb-[56px] md:pb-[96px] scroll-mt-[96px]"
+        className="max-w-[1240px] w-full mx-auto px-4 sm:px-6 pb-[56px] md:pb-[96px] scroll-mt-0"
       >
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-0 items-stretch">
           <div className="bg-sand-100 p-8 md:p-[56px] flex flex-col justify-center">
@@ -296,7 +296,7 @@ export default function OurStoryPage() {
       {/* 7) SOFTNESS YOU CAN FEEL (id softness-you-can-feel) — mirrored on desktop; text first on phone */}
       <section
         id="softness-you-can-feel"
-        className="max-w-[1240px] w-full mx-auto px-4 sm:px-6 pb-[56px] md:pb-[96px] scroll-mt-[96px]"
+        className="max-w-[1240px] w-full mx-auto px-4 sm:px-6 pb-[56px] md:pb-[96px] scroll-mt-0"
       >
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-0 items-stretch">
           <div className="order-1 lg:order-2 bg-blush-100 p-8 md:p-[56px] flex flex-col justify-center">
@@ -478,7 +478,7 @@ export default function OurStoryPage() {
       {/* 10) OUR PROMISE (id our-promise) — always last before "More from our story" */}
       <section
         id="our-promise"
-        className="w-full bg-sand-100 py-[56px] md:py-[96px] px-4 scroll-mt-[96px]"
+        className="w-full bg-sand-100 py-[56px] md:py-[96px] px-4 scroll-mt-0"
       >
         <div className="max-w-[640px] mx-auto text-center space-y-6">
           <h2 className="font-heading font-medium text-[clamp(30px,3.2vw,44px)] leading-[1.18] text-cocoa-900">
