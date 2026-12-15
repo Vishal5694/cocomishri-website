@@ -2,16 +2,12 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown } from "lucide-react";
-import { Container } from "@/components/layout/Container";
-import { Button } from "@/components/ui/button";
-import { Sparkle } from "@/components/ui/sparkle";
 import { DashedEmblem } from "@/components/story/DashedEmblem";
 import { DoubleCrystalFrame } from "@/components/story/DoubleCrystalFrame";
 import { MomentsTicker } from "@/components/story/MomentsTicker";
 import { PhilosophyGrid } from "@/components/story/PhilosophyGrid";
 import { StoryPicture } from "@/components/story/StoryPicture";
 import { StoryMosaic } from "@/components/story/StoryMosaic";
-import { MoreFromStory } from "@/components/story/MoreFromStory";
 import {
   HERO_BLUR_DATA_URL,
   resolveStoryImage,
@@ -409,77 +405,6 @@ export default function OurStoryPage() {
           </DoubleCrystalFrame>
         </section>
       ) : null}
-
-      {/* 10) OUR PROMISE (id our-promise) — always last before "More from our story" */}
-      <section
-        id="our-promise"
-        className="w-full bg-sand-100 py-[56px] md:py-[96px] px-4 scroll-mt-0"
-      >
-        <div className="max-w-[640px] mx-auto text-center space-y-6">
-          <h2 className="font-heading font-medium text-[clamp(30px,3.2vw,44px)] leading-[1.18] text-cocoa-900">
-            Our promise to you
-          </h2>
-
-          <div className="max-w-[520px] mx-auto text-left">
-            <ul className="space-y-4">
-              <li className="flex items-start gap-3 text-[16px] md:text-[17px] leading-[1.75] text-cocoa-900">
-                <Sparkle
-                  size={16}
-                  className="text-amber-500 shrink-0 mt-1.5"
-                  aria-hidden="true"
-                />
-                <span>Clothes that feel as good as they look</span>
-              </li>
-              <li className="flex items-start gap-3 text-[16px] md:text-[17px] leading-[1.75] text-cocoa-900">
-                <Sparkle
-                  size={16}
-                  className="text-amber-500 shrink-0 mt-1.5"
-                  aria-hidden="true"
-                />
-                <span>Quality that stays the same, piece after piece</span>
-              </li>
-              <li className="flex items-start gap-3 text-[16px] md:text-[17px] leading-[1.75] text-cocoa-900">
-                <Sparkle
-                  size={16}
-                  className="text-amber-500 shrink-0 mt-1.5"
-                  aria-hidden="true"
-                />
-                <span>Prices that are honest and fair for families</span>
-              </li>
-              <li className="flex items-start gap-3 text-[16px] md:text-[17px] leading-[1.75] text-cocoa-900">
-                <Sparkle
-                  size={16}
-                  className="text-amber-500 shrink-0 mt-1.5"
-                  aria-hidden="true"
-                />
-                <span>
-                  In every stitch, the same love we have for our own little one
-                </span>
-              </li>
-            </ul>
-          </div>
-
-          <p className="font-heading italic text-[22px] leading-snug text-cocoa-700 pt-2">
-            From our family to yours, welcome to Cocomishri.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <Link href="/shop">
-              <Button variant="primary">Shop the collection</Button>
-            </Link>
-            <Link href="/collections/occasions">
-              <Button variant="secondary">Shop occasions</Button>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* MORE FROM OUR STORY */}
-      <div className="pb-12">
-        <Container>
-          <MoreFromStory excludeHref="/our-story" />
-        </Container>
-      </div>
     </div>
   );
 }
