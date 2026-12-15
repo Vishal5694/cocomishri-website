@@ -130,37 +130,30 @@ export default function OurStoryPage() {
         <StoryMosaic />
       </section>
 
-      {/* 4) WHAT'S A MISHRI? (id our-little-mishri) */}
+      {/* 4) SMALL CRYSTALS, BIG BLESSINGS (id our-little-mishri) */}
       <section
         id="our-little-mishri"
-        className="py-[56px] md:py-[96px] scroll-mt-0"
+        className="py-[56px] md:py-[112px] scroll-mt-0"
       >
-        <Container>
-          <div className="max-w-[1040px] mx-auto grid grid-cols-1 md:grid-cols-[5fr_80px_6fr] gap-4 md:gap-8 items-center">
-            <h2 className="font-heading font-medium text-[clamp(30px,3.2vw,44px)] leading-[1.18] text-cocoa-900">
-              What&apos;s a Mishri?
+        <div className="max-w-[1240px] mx-auto px-6">
+          <div className="grid grid-cols-1 md:grid-cols-[400px_140px_1fr] items-start md:items-center">
+            <h2 className="font-body font-light uppercase text-[26px] md:text-[34px] leading-[1.1] tracking-[0.01em] text-cocoa-900">
+              Small crystals,
+              <br className="hidden md:block" /> big blessings
             </h2>
 
-            <EmblemDivider />
+            <DashedEmblem icon="crystal" />
 
-            <div className="max-w-[520px] space-y-4 text-[16px] md:text-[17px] leading-[1.75] text-cocoa-700">
-              <p>
-                At home, Adira has never been just Adira. She is our Mishri.
-              </p>
-              <p>
-                Mishri is the little crystal of sugar that Indian homes have
-                always kept close. It&apos;s offered in blessings, shared in
-                celebrations and given to children with love. It&apos;s simple,
-                pure and sweet, and it makes every moment a little better.
-                That&apos;s exactly what she is to us.
-              </p>
-              <p>
-                So when our dream became a brand, the name had to carry her.
-                Cocomishri was born.
-              </p>
-            </div>
+            <p className="md:justify-self-end md:max-w-[500px] font-body font-light text-[16px] leading-[1.7] text-cocoa-700">
+              A pinch of mishri is never just sugar. In Indian homes, it carries
+              a wish, a blessing, a little love passed from one hand to another,
+              at temples, naming ceremonies and every happy moment in between.
+              We believe the clothes children grow up in should feel the same
+              way: small things, made with care, that quietly hold a lot of love
+              and stay close through every milestone.
+            </p>
           </div>
-        </Container>
+        </div>
       </section>
 
       {/* 5) IT ALL BEGAN WITH HER (id it-all-began-with-her) */}
