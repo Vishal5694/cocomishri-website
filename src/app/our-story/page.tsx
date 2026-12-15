@@ -103,7 +103,7 @@ export default function OurStoryPage() {
       </section>
 
       {/* 2) INTRO */}
-      <section id="intro" className="py-[56px] md:py-[112px] scroll-mt-0">
+      <section id="intro" className="py-[56px] md:py-[96px] scroll-mt-0">
         <div className="max-w-[1240px] mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-[400px_140px_1fr] items-start md:items-center">
             <h2 className="font-body font-light uppercase text-[26px] md:text-[34px] leading-[1.1] tracking-[0.01em] text-cocoa-900">
@@ -133,7 +133,7 @@ export default function OurStoryPage() {
       {/* 4) SMALL CRYSTALS, BIG BLESSINGS (id our-little-mishri) */}
       <section
         id="our-little-mishri"
-        className="pt-[48px] pb-[32px] md:pt-[96px] md:pb-[48px] scroll-mt-0"
+        className="py-[56px] md:py-[96px] scroll-mt-0"
       >
         <div className="max-w-[1240px] mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-[400px_140px_1fr] items-start md:items-center">
