@@ -33,7 +33,8 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     basePath && pathname.startsWith(basePath)
       ? pathname.slice(basePath.length) || "/"
       : pathname;
-  const isTransparentHeroRoute = normalized === "/" || normalized === "/v2";
+  const isTransparentHeroRoute =
+    normalized === "/" || normalized === "/v2" || normalized === "/our-story";
 
   const content = (
     <>

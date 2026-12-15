@@ -37,7 +37,10 @@ export default function OurStoryPage() {
   return (
     <div className="flex flex-col w-full bg-cream-50 overflow-x-clip">
       {/* 1) HERO */}
-      <section className="relative w-full h-[78vh] md:h-[calc(100vh-72px)] md:min-h-[560px] md:max-h-[900px] overflow-hidden bg-cocoa-900">
+      <section
+        data-transparent-header
+        className="relative w-full h-[88svh] md:h-[100svh] md:min-h-[600px] md:max-h-[960px] overflow-hidden bg-cocoa-900"
+      >
         <StoryPicture
           imageKey="hero"
           priority
@@ -54,8 +57,12 @@ export default function OurStoryPage() {
               "radial-gradient(55% 45% at 50% 50%, rgba(0,0,0,.36) 0%, rgba(0,0,0,.12) 65%, rgba(0,0,0,.06) 100%)",
           }}
         />
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-[160px] bg-gradient-to-b from-cocoa-900/35 to-transparent pointer-events-none"
+        />
 
-        <div className="relative z-10 h-full flex items-center justify-center px-4">
+        <div className="relative z-10 h-full flex items-center justify-center px-4 pt-16 lg:pt-[72px]">
           <div className="flex items-center justify-center gap-[14px] md:gap-[56px]">
             <p
               aria-hidden="true"
