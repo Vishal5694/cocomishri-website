@@ -45,46 +45,44 @@ export const STORY_IMAGES: Record<StoryImageKey, StoryImageEntry> = {
     alt: "A calm, sunlit nursery with a wooden crib",
   },
   "mosaic-1": {
-    src: "/images/home/hero/hero-moments.webp",
-    sampleSrc: null,
-    alt: "A newborn in a printed sleepsuit and bonnet yawning on a green blanket",
+    src: null,
+    sampleSrc: u("1596433904500-97b901c5d274"),
+    alt: "Soft folded clothes stacked on a wooden stool",
   },
-  "mosaic-4": {
-    src: "/images/home/hero/hero-dreams.webp",
-    sampleSrc: null,
-    alt: "A baby sleeping cheek to cheek with their mother on a cream blanket",
-  },
-  "mosaic-6": {
-    src: "/images/home/hero/hero-thread.webp",
-    sampleSrc: null,
-    alt: "A smiling baby in an orange cap and floral top on a cream knit blanket",
-  },
-
-  // Unique sample photos (preview only, babies/toddlers/fabric/sewing/folding)
   "mosaic-2": {
     src: null,
-    sampleSrc: u("1569974641446-22542de88536"),
-    alt: "A baby dressed in a soft everyday cotton outfit",
+    sampleSrc: u("1661966893793-33e6af441f45"),
+    alt: "A toddler in a smocked denim dress looking up",
   },
   "mosaic-3": {
     src: null,
-    sampleSrc: u("1777462985111-9da64fb2e6e6"),
-    alt: "A baby resting comfortably in breathable cotton",
+    sampleSrc: u("1575304180743-49fb3fba066e"),
+    alt: "A baby's bare feet on soft white sheets",
+  },
+  "mosaic-4": {
+    src: null,
+    sampleSrc: u("1568288796918-03e7d93306bd"),
+    alt: "Hands stitching fabric with a needle and thread",
   },
   "mosaic-5": {
     src: null,
-    sampleSrc: u("1549588974-98aae09c3845"),
-    alt: "A toddler wearing soft cotton kidswear",
+    sampleSrc: u("1721150643106-ac9f24ca84c1"),
+    alt: "A baby in a printed romper lying on a peach sheet",
+  },
+  "mosaic-6": {
+    src: null,
+    sampleSrc: u("1637110276019-df15ad496674"),
+    alt: "A hand holding soft, light linen fabric",
   },
   "mosaic-7": {
     src: null,
-    sampleSrc: u("1724891793770-49b41a5c9731"),
-    alt: "A baby in comfortable natural-fibre clothing",
+    sampleSrc: u("1596433904493-c7ae3d6d179f"),
+    alt: "Folded soft clothes on a wooden crate beside a plant",
   },
   "mosaic-8": {
     src: null,
-    sampleSrc: u("1777397660834-67c6d0eabe15"),
-    alt: "A little one playing in a soft cotton piece",
+    sampleSrc: u("1588497883177-f82b883ad0af"),
+    alt: "Hands guiding cream fabric through a sewing machine",
   },
   founders: {
     src: images["story-ch1"].src,

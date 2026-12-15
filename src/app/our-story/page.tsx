@@ -105,7 +105,7 @@ export default function OurStoryPage() {
       {/* 2) INTRO */}
       <section id="intro" className="py-[56px] md:py-[112px] scroll-mt-0">
         <div className="max-w-[1240px] mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-[338px_140px_1fr] items-start md:items-center">
+          <div className="grid grid-cols-1 md:grid-cols-[400px_140px_1fr] items-start md:items-center">
             <h2 className="font-body font-light uppercase text-[26px] md:text-[34px] leading-[1.1] tracking-[0.01em] text-cocoa-900">
               What does modern
               <br className="hidden md:block" /> Indian kidswear
@@ -126,7 +126,7 @@ export default function OurStoryPage() {
       </section>
 
       {/* 3) PHOTO MOSAIC */}
-      <section aria-label="Story moments" className="w-full">
+      <section aria-label="Story moments" className="w-full pt-0 pb-[56px] md:pb-[112px]">
         <StoryMosaic />
       </section>
 
