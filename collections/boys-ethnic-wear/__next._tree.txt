@@ -1,7 +1,7 @@
-:HL["/cocomishri-website/_next/static/chunks/06uu6hg_m71re.css","style"]
+:HL["/cocomishri-website/_next/static/chunks/1imuwxub7s8f8.css","style"]
 :HL["/cocomishri-website/_next/static/media/0069d14c43d1997c-s.p.380f-mwhk0aej.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/cocomishri-website/_next/static/media/4f1208595d1bf7cb-s.p.12300bye02fof.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"boys-ethnic-wear","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"collections","h":96,"c":"$Q2"}]]
-0:{"b":"ZogZFH3jzBneue3fCHtAX","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"nj7whrQtHrLt-Qse_L7vE","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
