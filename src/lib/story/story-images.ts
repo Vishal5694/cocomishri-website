@@ -1,4 +1,3 @@
-import { images } from "@/lib/images";
 import { asset } from "@/lib/asset";
 
 export type StoryImageKey =
@@ -91,44 +90,44 @@ export const STORY_IMAGES: Record<StoryImageKey, StoryImageEntry> = {
     alt: "The Cocomishri family together, holding a newborn baby",
   },
   "watch-1": {
-    src: images["story-ch3"].src,
-    sampleSrc: images["story-ch3"].sampleSrc ?? u("1773511237767-0e324389922a"),
-    alt: "Hands sewing and checking fabric stitching",
+    src: null,
+    sampleSrc: u("1753162658094-86e570c6a707"),
+    alt: "A designer working on paper sewing patterns in a studio",
   },
   "watch-2": {
     src: null,
-    sampleSrc: u("1621198059871-0d5f9b449233"),
-    alt: "Close-up of soft cotton fabric",
+    sampleSrc: u("1758221213140-f45ab78d0478"),
+    alt: "Two wooden spools of white thread on a table",
   },
   "watch-3": {
     src: null,
-    sampleSrc: u("1608365151231-7dbed3034787"),
-    alt: "Baby in a softly stitched cotton garment",
+    sampleSrc: u("1517677208171-0bc6725a3e60"),
+    alt: "Hands holding a stack of soft knitted fabrics",
   },
   "watch-4": {
     src: null,
-    sampleSrc: u("1578178107900-e8ef3855b9cf"),
-    alt: "Toddler wearing a finished cotton outfit",
+    sampleSrc: u("1764298493253-e49696c110e7"),
+    alt: "Hands stitching soft white fabric",
   },
   "soft-1": {
     src: null,
-    sampleSrc: u("1582212742235-a2500f31cb39"),
-    alt: "A baby asleep in soft light-blue pyjamas",
+    sampleSrc: u("1773243086679-20c427d28092"),
+    alt: "A newborn asleep on a soft knitted blanket",
   },
   "soft-2": {
     src: null,
-    sampleSrc: u("1599624427857-461fd60c23e5"),
-    alt: "A baby wrapped in breathable cotton",
+    sampleSrc: u("1508883006770-5e013e5e6f73"),
+    alt: "A toddler crawling on a wooden floor",
   },
   "soft-3": {
     src: null,
-    sampleSrc: u("1661600500531-aa1e8bd7cc11"),
-    alt: "A baby sleeping in a plain soft onesie",
+    sampleSrc: u("1758570183728-cac33ef2e943"),
+    alt: "A baby's hand resting on a soft sheet",
   },
   "soft-4": {
     src: null,
-    sampleSrc: u("1647650096640-c5c608e1d259"),
-    alt: "A baby's hand resting on a soft knitted cotton outfit",
+    sampleSrc: u("1744424705155-6865edddfb74"),
+    alt: "A baby in a soft muslin romper lying on a blanket",
   },
   "work-1": {
     src: null,
