@@ -67,18 +67,18 @@ export default function OurStoryPage() {
           <div className="flex items-center justify-center gap-[14px] md:gap-[56px]">
             <p
               aria-hidden="true"
-              className="[writing-mode:vertical-rl] rotate-180 font-body font-medium text-[11px] md:text-[14px] tracking-[0.2em] uppercase text-white whitespace-nowrap [text-shadow:0_1px_12px_rgba(0,0,0,0.2)]"
+              className="[writing-mode:vertical-rl] rotate-180 font-body font-medium text-[11px] md:text-[14px] tracking-[0.2em] uppercase text-cream-50 whitespace-nowrap [text-shadow:0_1px_12px_rgba(0,0,0,0.2)]"
             >
               Estd. 2026
             </p>
 
-            <h1 className="font-body font-light uppercase tracking-[0.01em] leading-[1.1] text-white text-center text-[22px] md:text-[34px] w-[230px] md:w-[430px] [text-shadow:0_1px_12px_rgba(0,0,0,0.2)]">
+            <h1 className="font-body font-light uppercase tracking-[0.01em] leading-[1.1] !text-cream-50 text-center text-[22px] md:text-[34px] w-[230px] md:w-[430px] [text-shadow:0_1px_12px_rgba(0,0,0,0.2)]">
               Where little dreams wear love
             </h1>
 
             <p
               aria-hidden="true"
-              className="[writing-mode:vertical-rl] font-body font-medium text-[11px] md:text-[14px] tracking-[0.2em] uppercase text-white whitespace-nowrap [text-shadow:0_1px_12px_rgba(0,0,0,0.2)]"
+              className="[writing-mode:vertical-rl] font-body font-medium text-[11px] md:text-[14px] tracking-[0.2em] uppercase text-cream-50 whitespace-nowrap [text-shadow:0_1px_12px_rgba(0,0,0,0.2)]"
             >
               Estd. 2026
             </p>
@@ -88,14 +88,14 @@ export default function OurStoryPage() {
         <a
           href="#intro"
           aria-label="Scroll to our story"
-          className="absolute left-1/2 -translate-x-1/2 bottom-[22px] md:bottom-[28px] z-10 flex flex-col items-center gap-[8px] text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 rounded-sm"
+          className="absolute left-1/2 -translate-x-1/2 bottom-[22px] md:bottom-[28px] z-10 flex flex-col items-center gap-[8px] text-cream-50 [text-shadow:0_1px_12px_rgba(0,0,0,0.2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream-50/80 rounded-sm"
         >
-          <span className="font-body text-[10px] uppercase tracking-[0.2em] text-white whitespace-nowrap">
+          <span className="font-body text-[10px] uppercase tracking-[0.2em] text-cream-50 whitespace-nowrap">
             Our story
           </span>
           <ArrowDown
             strokeWidth={1.6}
-            className="w-[14px] h-[14px] text-white"
+            className="w-[14px] h-[14px] text-cream-50"
             aria-hidden="true"
           />
         </a>
