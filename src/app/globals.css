@@ -164,17 +164,22 @@
   animation-play-state: paused;
 }
 
-@keyframes page-enter {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-.page-enter {
-  animation: page-enter 320ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+header {
+  view-transition-name: site-header;
+}
+
+.site-topbar {
+  view-transition-name: site-topbar;
+}
+
+a[aria-label="Chat with Cocomishri on WhatsApp"] {
+  view-transition-name: site-whatsapp;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -188,7 +193,9 @@
     scroll-behavior: auto !important;
   }
 
-  .page-enter {
-    animation: none;
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

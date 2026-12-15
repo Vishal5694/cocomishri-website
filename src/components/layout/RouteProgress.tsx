@@ -1,13 +1,23 @@
 "use client";
 
 import * as React from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+
+function stripBasePath(pathname: string): string {
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  if (basePath && pathname.startsWith(basePath)) {
+    return pathname.slice(basePath.length) || "/";
+  }
+  return pathname || "/";
+}
 
 export function RouteProgress() {
   const pathname = usePathname();
+  const router = useRouter();
   const isInitialRef = React.useRef(true);
   const activeRef = React.useRef(false);
   const timersRef = React.useRef<number[]>([]);
+  const transitionResolveRef = React.useRef<(() => void) | null>(null);
 
   const [visible, setVisible] = React.useState(false);
   const [width, setWidth] = React.useState(0);
@@ -22,6 +32,10 @@ export function RouteProgress() {
   }, []);
 
   const finish = React.useCallback(() => {
+    if (transitionResolveRef.current) {
+      transitionResolveRef.current();
+      transitionResolveRef.current = null;
+    }
     if (!activeRef.current) return;
     activeRef.current = false;
     clearTimers();
@@ -89,7 +103,36 @@ export function RouteProgress() {
         const url = new URL(anchor.href, window.location.href);
         if (url.origin !== window.location.origin) return;
         if (url.pathname === window.location.pathname) return;
+
         start();
+
+        const doc = document as Document & {
+          startViewTransition?: (cb: () => Promise<void> | void) => unknown;
+        };
+        const reduced = window.matchMedia?.(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+        if (typeof doc.startViewTransition === "function" && !reduced) {
+          e.preventDefault();
+          const targetHref = stripBasePath(url.pathname) + url.search + url.hash;
+          doc.startViewTransition(
+            () =>
+              new Promise<void>((resolve) => {
+                if (transitionResolveRef.current) {
+                  transitionResolveRef.current();
+                }
+                transitionResolveRef.current = resolve;
+                window.setTimeout(() => {
+                  if (transitionResolveRef.current === resolve) {
+                    transitionResolveRef.current = null;
+                    resolve();
+                  }
+                }, 1500);
+                router.push(targetHref);
+              })
+          );
+        }
       } catch {
         // Ignore malformed URLs
       }
@@ -108,7 +151,7 @@ export function RouteProgress() {
       window.removeEventListener("popstate", onPopState);
       clearTimers();
     };
-  }, [clearTimers, start]);
+  }, [clearTimers, router, start]);
 
   React.useEffect(() => {
     if (isInitialRef.current) {

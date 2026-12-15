@@ -10,6 +10,7 @@ import { FooterV2 } from "@/components/v2/FooterV2";
 import { WhatsAppFloat } from "./WhatsAppFloat";
 import { ScrollToTop } from "./ScrollToTop";
 import { RouteProgress } from "./RouteProgress";
+import { IntentPrefetch } from "./IntentPrefetch";
 import { Toaster } from "@/components/ui/Toast";
 import {
   CustomizerProvider,
@@ -41,7 +42,10 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const content = (
     <>
       <RouteProgress />
-      <TopBar />
+      <IntentPrefetch />
+      <div className="site-topbar">
+        <TopBar />
+      </div>
       <SiteHeader />
       <main
         id="main"
