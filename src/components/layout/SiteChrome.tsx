@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/header/SiteHeader";
 import { PreFooter } from "@/components/layout/PreFooter";
 import { FooterV2 } from "@/components/v2/FooterV2";
 import { WhatsAppFloat } from "./WhatsAppFloat";
+import { ScrollToTop } from "./ScrollToTop";
 import { Toaster } from "@/components/ui/Toast";
 import {
   CustomizerProvider,
@@ -47,6 +48,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
           !isTransparentHeroRoute && "pt-16 lg:pt-[72px]"
         )}
       >
+        <ScrollToTop />
         {children}
       </main>
       <PreFooter />

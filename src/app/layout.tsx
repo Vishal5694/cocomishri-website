@@ -39,6 +39,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${fraunces.variable} ${nunitoSans.variable}`}
     >
       <body className="min-h-screen flex flex-col bg-cream-50 text-cocoa-900">
