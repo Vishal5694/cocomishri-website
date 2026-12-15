@@ -5,6 +5,7 @@ import { ArrowDown } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
 import { Sparkle } from "@/components/ui/sparkle";
+import { DashedEmblem } from "@/components/story/DashedEmblem";
 import { EmblemDivider } from "@/components/story/EmblemDivider";
 import { StripedFrame } from "@/components/story/StripedFrame";
 import { StoryPicture } from "@/components/story/StoryPicture";
@@ -102,30 +103,26 @@ export default function OurStoryPage() {
       </section>
 
       {/* 2) INTRO */}
-      <section id="intro" className="py-[56px] md:py-[96px] scroll-mt-0">
-        <Container>
-          <div className="max-w-[1040px] mx-auto grid grid-cols-1 md:grid-cols-[5fr_80px_6fr] gap-4 md:gap-8 items-center">
-            <h2 className="font-heading font-medium text-[clamp(30px,3.2vw,44px)] leading-[1.18] text-cocoa-900">
-              Comfort, quality and a fair price.
+      <section id="intro" className="py-[56px] md:py-[112px] scroll-mt-0">
+        <div className="max-w-[1240px] mx-auto px-6">
+          <div className="grid grid-cols-1 md:grid-cols-[338px_140px_1fr] items-start md:items-center">
+            <h2 className="font-body font-light uppercase text-[26px] md:text-[34px] leading-[1.1] tracking-[0.01em] text-cocoa-900">
+              What does modern
+              <br className="hidden md:block" /> Indian kidswear
+              <br className="hidden md:block" /> look like?
             </h2>
 
-            <EmblemDivider />
+            <DashedEmblem />
 
-            <div className="max-w-[520px] space-y-4 text-[16px] md:text-[17px] leading-[1.75] text-cocoa-700">
-              <p>
-                When we searched for our daughter&apos;s naming ceremony outfit,
-                most of what we found was shimmery, stiff and scratchy, made to
-                look good in pictures but not to feel good on a baby&apos;s
-                delicate skin. The few outfits that were truly soft and well made
-                cost far more than most families could reasonably pay.
-              </p>
-              <p>
-                We kept asking each other: &ldquo;Why should parents have to
-                choose between comfort, quality and a fair price?&rdquo;
-              </p>
-            </div>
+            <p className="md:justify-self-end md:max-w-[500px] font-body font-light text-[16px] leading-[1.7] text-cocoa-700">
+              Somewhere between heavy festive outfits and plain everyday basics,
+              we found a quieter space: simple shapes, gentle colours and little
+              Indian touches, made for how children really live today.
+              We&apos;re not just dressing little ones. We&apos;re shaping a
+              modern Indian way to grow up in comfort.
+            </p>
           </div>
-        </Container>
+        </div>
       </section>
 
       {/* 3) PHOTO MOSAIC */}
