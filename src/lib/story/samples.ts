@@ -184,3 +184,8 @@ export const COLLABS_SAMPLE: readonly { name: string }[] = Array.from(
 
 export const COLLAB_TEXT_SAMPLE =
   "A few lines about the people and brands we work with will go here.";
+
+export const COLLAB_PARAGRAPHS_SAMPLE = [
+  "We handpick the people and brands we work with. A few lines about our partners will go here, with their names in bold.",
+  "Partner names and details will be added soon.",
+] as const;

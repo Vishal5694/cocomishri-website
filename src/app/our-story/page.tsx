@@ -5,14 +5,10 @@ import { ArrowDown } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/ui/button";
 import { Sparkle } from "@/components/ui/sparkle";
-import {
-  DashedEmblem,
-  MishriCrystalIcon,
-} from "@/components/story/DashedEmblem";
+import { DashedEmblem } from "@/components/story/DashedEmblem";
+import { DoubleCrystalFrame } from "@/components/story/DoubleCrystalFrame";
 import { MomentsTicker } from "@/components/story/MomentsTicker";
 import { PhilosophyGrid } from "@/components/story/PhilosophyGrid";
-import { EmblemDivider } from "@/components/story/EmblemDivider";
-import { StripedFrame } from "@/components/story/StripedFrame";
 import { StoryPicture } from "@/components/story/StoryPicture";
 import { StoryMosaic } from "@/components/story/StoryMosaic";
 import { MoreFromStory } from "@/components/story/MoreFromStory";
@@ -20,8 +16,8 @@ import {
   HERO_BLUR_DATA_URL,
   resolveStoryImage,
 } from "@/lib/story/story-images";
-import { CAREERS } from "@/lib/story/careers";
 import { COLLABS, COLLAB_TEXT } from "@/lib/story/collaborations";
+import { COLLAB_PARAGRAPHS_SAMPLE } from "@/lib/story/samples";
 import { asset } from "@/lib/asset";
 
 export const metadata: Metadata = {
@@ -31,21 +27,15 @@ export const metadata: Metadata = {
 };
 
 export default function OurStoryPage() {
+  const workBand = resolveStoryImage("work-band");
   const work1 = resolveStoryImage("work-1");
   const work2 = resolveStoryImage("work-2");
   const work3 = resolveStoryImage("work-3");
+  const collabPhoto = resolveStoryImage("collab-photo");
 
-  // Section 8 (Work with us): ONLY when real careers data or real work photos exist
-  const showWorkSection =
-    Boolean(CAREERS.intro) ||
-    CAREERS.roles.length > 0 ||
-    CAREERS.departments.length > 0 ||
-    (Boolean(work1.src) && !work1.isSample) ||
-    (Boolean(work2.src) && !work2.isSample) ||
-    (Boolean(work3.src) && !work3.isSample);
-
-  // Section 9 (Collaborations): ONLY when COLLABS has real items
-  const showCollabSection = COLLABS.length > 0;
+  const showSamples = process.env.NEXT_PUBLIC_SHOW_SAMPLE_PRODUCTS === "true";
+  const isCollabSample = COLLABS.length === 0 && showSamples;
+  const showCollabSection = COLLABS.length > 0 || showSamples;
   const collabUrl = COLLABS.find((c) => Boolean(c.url))?.url;
 
   return (
@@ -167,64 +157,48 @@ export default function OurStoryPage() {
         className="pt-0 pb-[56px] md:pb-[96px] scroll-mt-0"
       >
         <div className="px-4 sm:px-6">
-          <div className="max-w-[1140px] mx-auto border border-sand-300 rounded-[6px] p-[10px]">
-            <div className="relative border border-sand-300 rounded-[4px] py-[28px] px-[20px] md:py-[56px] md:px-[60px]">
-              <span
-                aria-hidden="true"
-                className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-cream-50 px-[14px] flex items-center justify-center"
-              >
-                <MishriCrystalIcon size={20} />
-              </span>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-[32px] md:gap-[60px] items-center">
-                <div className="bg-paper pt-[14px] px-[14px] pb-[56px] shadow-[0_10px_30px_rgba(69,33,4,0.10)] -rotate-[1.5deg] md:-rotate-2 md:hover:rotate-0 transition-transform duration-[400ms] ease-out motion-reduce:transition-none motion-reduce:transform-none">
-                  <div className="relative aspect-[3/2] overflow-hidden bg-sand-100">
-                    <StoryPicture
-                      imageKey="founders"
-                      sizes="(min-width: 768px) 460px, 100vw"
-                      imgClassName="object-[center_30%]"
-                    />
-                  </div>
-                  <p className="mt-[14px] text-center font-heading italic font-normal text-[17px] md:text-[20px] text-cocoa-700">
-                    where it all began
-                  </p>
+          <DoubleCrystalFrame>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-[32px] md:gap-[60px] items-center">
+              <div className="bg-paper pt-[14px] px-[14px] pb-[56px] shadow-[0_10px_30px_rgba(69,33,4,0.10)] -rotate-[1.5deg] md:-rotate-2 md:hover:rotate-0 transition-transform duration-[400ms] ease-out motion-reduce:transition-none motion-reduce:transform-none">
+                <div className="relative aspect-[3/2] overflow-hidden bg-sand-100">
+                  <StoryPicture
+                    imageKey="founders"
+                    sizes="(min-width: 768px) 460px, 100vw"
+                    imgClassName="object-[center_30%]"
+                  />
                 </div>
-
-                <div>
-                  <h2 className="font-body font-light uppercase text-[26px] md:text-[34px] leading-[1.1] tracking-[0.01em] text-cocoa-900 mb-[22px]">
-                    Made by parents,
-                    <br className="hidden md:block" /> for little ones.
-                  </h2>
-                  <div className="space-y-[14px] font-body font-light text-[16px] leading-[1.7] text-cocoa-700">
-                    <p>
-                      We&apos;re a family-run label that believes the clothes
-                      children grow up in matter as much as the moments they
-                      grow up in. Every piece we make is one we&apos;d happily
-                      put on our own child.
-                    </p>
-                    <p>
-                      We blend the warmth of Indian traditions with simple,
-                      modern design: gentle colours, soft fabrics and easy
-                      shapes, for everyday play and for the big days, from
-                      naming ceremonies to first birthdays.
-                    </p>
-                    <p>
-                      And we make it all under our own watch. We check the
-                      fabric, the stitching and the finish, so every piece
-                      reaches you with the same care as the very first one.
-                    </p>
-                  </div>
-                </div>
+                <p className="mt-[14px] text-center font-heading italic font-normal text-[17px] md:text-[20px] text-cocoa-700">
+                  where it all began
+                </p>
               </div>
 
-              <span
-                aria-hidden="true"
-                className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 bg-cream-50 px-[14px] flex items-center justify-center"
-              >
-                <MishriCrystalIcon size={20} />
-              </span>
+              <div>
+                <h2 className="font-body font-light uppercase text-[26px] md:text-[34px] leading-[1.1] tracking-[0.01em] text-cocoa-900 mb-[22px]">
+                  Made by parents,
+                  <br className="hidden md:block" /> for little ones.
+                </h2>
+                <div className="space-y-[14px] font-body font-light text-[16px] leading-[1.7] text-cocoa-700">
+                  <p>
+                    We&apos;re a family-run label that believes the clothes
+                    children grow up in matter as much as the moments they grow
+                    up in. Every piece we make is one we&apos;d happily put on
+                    our own child.
+                  </p>
+                  <p>
+                    We blend the warmth of Indian traditions with simple, modern
+                    design: gentle colours, soft fabrics and easy shapes, for
+                    everyday play and for the big days, from naming ceremonies
+                    to first birthdays.
+                  </p>
+                  <p>
+                    And we make it all under our own watch. We check the fabric,
+                    the stitching and the finish, so every piece reaches you
+                    with the same care as the very first one.
+                  </p>
+                </div>
+              </div>
             </div>
-          </div>
+          </DoubleCrystalFrame>
         </div>
 
         <MomentsTicker />
@@ -233,113 +207,206 @@ export default function OurStoryPage() {
       {/* 6) OUR DESIGN PHILOSOPHY + MINDFULNESS AT COCOMISHRI */}
       <PhilosophyGrid />
 
-      {/* 8) WORK WITH US — ONLY when real careers data or real work photos exist */}
-      {showWorkSection ? (
-        <section className="w-full pb-[56px] md:pb-[96px]">
-          <div className="relative w-full h-[300px] md:h-[420px] bg-caramel-700 overflow-hidden">
-            {work1.src ? (
-              <>
-                <StoryPicture imageKey="work-1" sizes="100vw" />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-cocoa-900/45"
-                />
-              </>
-            ) : null}
+      {/* 7) CULTURE LINE */}
+      <section className="pt-0 pb-[56px] md:pb-[96px]">
+        <div className="max-w-[1000px] mx-auto px-6 text-center">
+          <p className="font-body font-light uppercase text-[22px] md:text-[30px] leading-[1.25] text-cocoa-900">
+            Ours is a family where careful stitches and little feet share the
+            same table.
+          </p>
+        </div>
+      </section>
 
-            <div className="relative z-10 h-full flex items-center justify-center px-6 text-center">
-              <h2 className="font-heading font-medium text-cream-50 text-[clamp(30px,3.2vw,44px)]">
-                Work with us
-              </h2>
-            </div>
+      {/* 8) WORK WITH US BAND */}
+      <section className="w-full pt-0 pb-[56px] md:pb-[96px]">
+        <Link
+          href="/our-story/work-with-us"
+          aria-label="Work with us"
+          className="group relative block w-full h-[360px] md:h-[696px] overflow-hidden bg-cocoa-900 hover:no-underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+        >
+          {workBand.src ? (
+            <Image
+              src={workBand.src}
+              alt={workBand.alt}
+              fill
+              sizes="100vw"
+              loading="lazy"
+              className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            />
+          ) : null}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{ backgroundColor: "rgba(43,20,3,0.35)" }}
+          />
+          <div className="relative z-10 h-full flex items-center justify-center px-6 text-center">
+            <span className="font-body font-normal uppercase text-[26px] md:text-[34px] tracking-[0.02em] text-cream-50">
+              Work with us
+            </span>
+          </div>
+        </Link>
+      </section>
+
+      {/* 9) OUR WORKSHOP */}
+      <section id="our-workshop" className="pt-0 pb-[56px] md:pb-[96px] scroll-mt-0">
+        <div className="max-w-[640px] mx-auto px-6 text-center">
+          <div className="space-y-[14px] font-body font-light text-[15px] leading-[1.75] text-cocoa-700">
+            <p>
+              Every Cocomishri piece is made in our own workshop in Faridabad,
+              inside a family home filled with natural light. It&apos;s where
+              patterns are drawn, fabric is cut and every seam is stitched and
+              checked.
+            </p>
+            <p>
+              Right now, we&apos;re a small team of six: the four of us, our
+              master ji and our tailor, working side by side on every piece.
+            </p>
+            <p>
+              And every afternoon, work pauses for a tea break, chai in hand and
+              fabric swatches still on the table.
+            </p>
           </div>
 
-          <Container className="pt-10 md:pt-12 space-y-8">
-            <div className="max-w-[520px] mx-auto text-center space-y-4">
-              {CAREERS.intro ? (
-                <p className="text-[16px] md:text-[17px] leading-[1.75] text-cocoa-700">
-                  {CAREERS.intro}
-                </p>
-              ) : null}
-              <Link
-                href="/our-story/work-with-us"
-                className="min-h-[44px] inline-flex items-center font-body text-[13px] font-semibold tracking-[0.16em] uppercase underline underline-offset-4 text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+          <div className="mt-[14px]">
+            <Link
+              href="/our-story/family"
+              className="min-h-[44px] inline-flex items-center font-body font-semibold text-[12px] uppercase tracking-[0.16em] text-cocoa-900 hover:text-blush-700 hover:no-underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            >
+              <span className="border-b border-cocoa-900 pb-[3px]">
+                Meet the family &rarr;
+              </span>
+            </Link>
+          </div>
+        </div>
+
+        <div className="mt-[56px] max-w-[1320px] mx-auto px-6">
+          <div className="flex md:grid md:grid-cols-3 gap-[8px] overflow-x-auto snap-x snap-mandatory pb-2 md:pb-0">
+            {/* work-1: arch-clipped photo inside blush-100 tile */}
+            <div className="shrink-0 w-[80vw] md:w-auto aspect-[4/5] bg-blush-100 snap-start overflow-hidden">
+              <div
+                className="relative w-full h-full overflow-hidden"
+                style={{ borderRadius: "50% 50% 0 0 / 38% 38% 0 0" }}
               >
-                Know more
-              </Link>
-            </div>
-
-            <div className="flex md:grid md:grid-cols-3 gap-4 overflow-x-auto snap-x snap-mandatory pb-2 md:pb-0">
-              {(["work-1", "work-2", "work-3"] as const).map((key) => (
-                <div
-                  key={key}
-                  className="relative shrink-0 w-[72vw] sm:w-[46vw] md:w-auto aspect-[4/5] rounded-[8px] overflow-hidden bg-sand-100 snap-start"
-                >
-                  <StoryPicture
-                    imageKey={key}
-                    sizes="(min-width: 768px) 380px, 72vw"
+                {work1.src ? (
+                  <Image
+                    src={work1.src}
+                    alt={work1.alt}
+                    fill
+                    sizes="(min-width: 768px) 430px, 80vw"
+                    loading="lazy"
+                    className="object-cover"
                   />
-                </div>
-              ))}
+                ) : (
+                  <div className="flex items-center justify-center w-full h-full">
+                    <Image
+                      src={asset("/brand/mascot.svg")}
+                      alt={work1.alt}
+                      width={96}
+                      height={96}
+                      loading="lazy"
+                      className="w-20 h-20 object-contain opacity-80"
+                    />
+                  </div>
+                )}
+              </div>
             </div>
-          </Container>
-        </section>
-      ) : null}
 
-      {/* 9) COLLABORATIONS — ONLY when COLLABS has real items */}
+            {[work2, work3].map((photo, idx) => (
+              <div
+                key={idx}
+                className="relative shrink-0 w-[80vw] md:w-auto aspect-[4/5] bg-sand-100 snap-start overflow-hidden"
+              >
+                {photo.src ? (
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    fill
+                    sizes="(min-width: 768px) 430px, 80vw"
+                    loading="lazy"
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="flex items-center justify-center w-full h-full">
+                    <Image
+                      src={asset("/brand/mascot.svg")}
+                      alt={photo.alt}
+                      width={96}
+                      height={96}
+                      loading="lazy"
+                      className="w-20 h-20 object-contain opacity-80"
+                    />
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 10) COLLABORATIONS */}
       {showCollabSection ? (
-        <section className="px-4 sm:px-6 pb-[56px] md:pb-[96px]">
-          <StripedFrame className="max-w-[1100px] mx-auto">
-            <div className="grid grid-cols-1 md:grid-cols-[45%_auto_1fr] gap-6 md:gap-8 items-center">
-              <div className="grid grid-cols-3 gap-3 justify-items-center">
-                {COLLABS.map((partner, idx) => (
-                  <div
-                    key={`${partner.name}-${idx}`}
-                    className="w-24 h-24 rounded-[8px] bg-sand-100 flex items-center justify-center p-2 text-center"
-                  >
-                    {partner.logo ? (
-                      <Image
-                        src={asset(partner.logo)}
-                        alt={partner.name}
-                        width={64}
-                        height={64}
-                        className="max-w-[64px] max-h-[64px] object-contain grayscale"
-                      />
-                    ) : (
-                      <span className="text-[11px] font-medium text-cocoa-700 leading-tight">
-                        {partner.name}
-                      </span>
-                    )}
+        <section className="px-4 sm:px-6 pt-0 pb-[56px] md:pb-[96px]">
+          <DoubleCrystalFrame>
+            {isCollabSample ? (
+              <span className="inline-block mb-4 px-2.5 py-0.5 rounded-pill bg-caramel-100 text-caramel-700 text-[11px] font-semibold uppercase tracking-wider">
+                Sample
+              </span>
+            ) : null}
+
+            <div className="grid grid-cols-1 md:grid-cols-[45%_80px_1fr] gap-4 md:gap-8 items-center">
+              <div className="relative aspect-[4/3] overflow-hidden bg-sand-100">
+                {collabPhoto.src ? (
+                  <Image
+                    src={collabPhoto.src}
+                    alt={collabPhoto.alt}
+                    fill
+                    sizes="(min-width: 768px) 460px, 100vw"
+                    loading="lazy"
+                    className="object-cover"
+                  />
+                ) : (
+                  <div className="flex items-center justify-center w-full h-full">
+                    <Image
+                      src={asset("/brand/mascot.svg")}
+                      alt={collabPhoto.alt}
+                      width={96}
+                      height={96}
+                      loading="lazy"
+                      className="w-20 h-20 object-contain opacity-80"
+                    />
                   </div>
-                ))}
+                )}
               </div>
 
-              <EmblemDivider />
+              <DashedEmblem icon="crystal" className="md:w-[80px]" />
 
-              <div className="space-y-3 max-w-[520px]">
-                <h2 className="font-heading font-medium text-[clamp(28px,2.6vw,38px)] leading-[1.2] text-cocoa-900">
-                  Made better, together
-                </h2>
-                {COLLAB_TEXT ? (
-                  <p className="text-[16px] md:text-[17px] leading-[1.75] text-cocoa-700">
-                    {COLLAB_TEXT}
-                  </p>
-                ) : null}
-                {collabUrl ? (
-                  <div className="pt-1">
-                    <a
-                      href={collabUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-[44px] inline-flex items-center font-body text-[13px] font-semibold tracking-[0.16em] uppercase underline underline-offset-4 text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-                    >
-                      Know more
-                    </a>
-                  </div>
-                ) : null}
+              <div className="space-y-[14px] font-body font-light text-[14px] leading-[1.65] text-cocoa-700">
+                {isCollabSample ? (
+                  COLLAB_PARAGRAPHS_SAMPLE.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))
+                ) : (
+                  <>
+                    {COLLAB_TEXT ? <p>{COLLAB_TEXT}</p> : null}
+                    {collabUrl ? (
+                      <div className="pt-1">
+                        <a
+                          href={collabUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="min-h-[44px] inline-flex items-center font-body font-semibold text-[12px] uppercase tracking-[0.16em] text-cocoa-900 hover:text-blush-700 hover:no-underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                        >
+                          <span className="border-b border-cocoa-900 pb-[3px]">
+                            Know more &rarr;
+                          </span>
+                        </a>
+                      </div>
+                    ) : null}
+                  </>
+                )}
               </div>
             </div>
-          </StripedFrame>
+          </DoubleCrystalFrame>
         </section>
       ) : null}
 

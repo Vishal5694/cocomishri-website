@@ -31,13 +31,20 @@ export function MishriCrystalIcon({
 
 export interface DashedEmblemProps {
   icon?: "sparkle" | "crystal";
+  className?: string;
 }
 
-export function DashedEmblem({ icon = "sparkle" }: DashedEmblemProps) {
+export function DashedEmblem({
+  icon = "sparkle",
+  className,
+}: DashedEmblemProps) {
   return (
     <div
       aria-hidden="true"
-      className="flex flex-row md:flex-col items-center justify-center my-6 md:my-0 w-full md:w-[140px] shrink-0"
+      className={cn(
+        "flex flex-row md:flex-col items-center justify-center my-6 md:my-0 w-full md:w-[140px] shrink-0",
+        className
+      )}
     >
       <span className="w-[5px] h-[5px] rounded-full bg-cocoa-900 shrink-0" />
       <span className="w-[42px] h-0 border-t md:w-0 md:h-[42px] md:border-t-0 md:border-l border-dashed border-cocoa-900 shrink-0" />

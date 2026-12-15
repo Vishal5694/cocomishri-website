@@ -21,7 +21,9 @@ export type StoryImageKey =
   | "soft-4"
   | "work-1"
   | "work-2"
-  | "work-3";
+  | "work-3"
+  | "work-band"
+  | "collab-photo";
 
 export interface StoryImageEntry {
   src: string | null;
@@ -129,20 +131,31 @@ export const STORY_IMAGES: Record<StoryImageKey, StoryImageEntry> = {
     sampleSrc: u("1744424705155-6865edddfb74"),
     alt: "A baby in a soft muslin romper lying on a blanket",
   },
+  // TODO: replace with real workshop photos.
+  "work-band": {
+    src: null,
+    sampleSrc: u("1521401415461-83e7162b8e64"),
+    alt: "A tailor stitching fabric at a sewing machine",
+  },
   "work-1": {
     src: null,
-    sampleSrc: u("1530047625168-4b29bfbbe1fc"),
-    alt: "A parent holding a baby in soft cotton",
+    sampleSrc: u("1626784579980-db39c1a13aa9"),
+    alt: "Sewing at a sunlit worktable",
   },
   "work-2": {
     src: null,
-    sampleSrc: u("1662916269397-3c1a71515735"),
-    alt: "Soft cotton babywear prepared by hand",
+    sampleSrc: u("1767968037382-8eb9c564339f"),
+    alt: "Clothes hanging on a rail in soft daylight",
   },
   "work-3": {
     src: null,
-    sampleSrc: u("1700751616070-f7ed13448630"),
-    alt: "Finished baby garments ready for families",
+    sampleSrc: u("1630748662359-40a2105640c7"),
+    alt: "A cup of chai for the afternoon tea break",
+  },
+  "collab-photo": {
+    src: null,
+    sampleSrc: u("1748762930327-162abaad6854"),
+    alt: "Rolls of colourful patterned fabric",
   },
 };
 
