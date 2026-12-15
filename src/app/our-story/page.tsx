@@ -126,14 +126,14 @@ export default function OurStoryPage() {
       </section>
 
       {/* 3) PHOTO MOSAIC */}
-      <section aria-label="Story moments" className="w-full pt-0 pb-[56px] md:pb-[112px]">
+      <section aria-label="Story moments" className="w-full py-0">
         <StoryMosaic />
       </section>
 
       {/* 4) SMALL CRYSTALS, BIG BLESSINGS (id our-little-mishri) */}
       <section
         id="our-little-mishri"
-        className="py-[56px] md:py-[112px] scroll-mt-0"
+        className="pt-[48px] pb-[32px] md:pt-[96px] md:pb-[48px] scroll-mt-0"
       >
         <div className="max-w-[1240px] mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-[400px_140px_1fr] items-start md:items-center">
