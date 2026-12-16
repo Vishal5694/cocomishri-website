@@ -136,7 +136,7 @@ export function ProductIntro({ product }: { product: ProductDetail }) {
                 <dd className="font-body font-normal text-[14.5px] text-cocoa-900 flex items-center gap-2">
                   <span
                     aria-hidden="true"
-                    className="w-[12px] h-[12px] rounded-[2px] border border-cocoa-900/10 shrink-0"
+                    className="w-[12px] h-[12px] rounded-[2px] border border-cocoa-900/25 shrink-0"
                     style={{ backgroundColor: product.colour.hex }}
                   />
                   <span>{product.colour.name}</span>

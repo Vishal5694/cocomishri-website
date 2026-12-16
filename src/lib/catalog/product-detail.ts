@@ -50,8 +50,8 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     ageLabel: "3–12 months",
     images: [
       {
-        src: u("1600377202759-e783ff47dff7"),
-        alt: "Sample cotton jhabla set",
+        src: u("1602863211758-e35574d21b22"),
+        alt: "Baby in a soft teal cotton top sitting on a bed",
       },
     ],
   },
@@ -70,8 +70,8 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     ageLabel: "0–3 months",
     images: [
       {
-        src: u("1515563562861-4d2514edb3e3"),
-        alt: "Sample muslin romper",
+        src: u("1780329942969-eb17bf426e37"),
+        alt: "Baby in a printed cotton romper lying on a blue sheet",
       },
     ],
   },
@@ -90,8 +90,8 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     ageLabel: "4–12 years",
     images: [
       {
-        src: u("1751450236048-aa1981f7bc2d"),
-        alt: "Sample kurta set",
+        src: u("1767796704735-f4bbd932c297"),
+        alt: "Little boy in a maroon festive kurta",
       },
     ],
   },
@@ -130,8 +130,8 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     ageLabel: "0–3 months",
     images: [
       {
-        src: u("1530047625168-4b29bfbbe1fc"),
-        alt: "Sample bodysuit",
+        src: u("1738023924766-fdf74c30d5c0"),
+        alt: "Baby in a long-sleeve bodysuit sitting on a white bed",
       },
     ],
   },
@@ -150,8 +150,8 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     ageLabel: "1–3 years",
     images: [
       {
-        src: u("1621198059871-0d5f9b449233"),
-        alt: "Sample dungaree",
+        src: u("1670577628542-e5ab31abe30b"),
+        alt: "Baby in denim dungarees on a wooden floor",
       },
     ],
   },
