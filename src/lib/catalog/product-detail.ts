@@ -21,10 +21,11 @@ export interface ColourSibling {
   image: string;
 }
 
-export interface MatchFamilyItem {
+export interface ProductLook {
+  id: string;
   title: string;
-  href: string;
-  image: string;
+  image: ProductImage;
+  productSlugs: string[];
 }
 
 export interface WearItForItem {
@@ -60,7 +61,7 @@ export interface ProductDetail {
   description?: string;
   care?: string[];
   colourSiblings?: ColourSibling[];
-  matchFamily?: MatchFamilyItem[];
+  looks?: ProductLook[];
   wearItFor?: WearItForItem[];
   details?: ProductDetailFeature[];
 }
@@ -147,6 +148,18 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     description:
       "SAMPLE ONLY: An airy cotton jhabla set with gentle front ties, made for warm afternoons, naming ceremonies, and easy changes.",
     care: SAMPLE_CARE,
+    // SAMPLE looks — replace with real styled shoots
+    looks: [
+      {
+        id: "jhabla-naming-look",
+        title: "Naming ceremony look",
+        image: {
+          src: u("1602863211758-e35574d21b22"),
+          alt: "Baby in a soft teal cotton top sitting on a bed",
+        },
+        productSlugs: ["sample-product-1", "sample-product-2"],
+      },
+    ],
   },
   {
     slug: "sample-product-2",
@@ -205,6 +218,18 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     description:
       "SAMPLE ONLY: A light muslin romper with soft leg snaps for peaceful naps and gentle newborn skin.",
     care: SAMPLE_CARE,
+    // SAMPLE looks — replace with real styled shoots
+    looks: [
+      {
+        id: "romper-nap-look",
+        title: "Nap time look",
+        image: {
+          src: u("1780329942969-eb17bf426e37"),
+          alt: "Baby in a printed cotton romper lying on a blue sheet",
+        },
+        productSlugs: ["sample-product-2", "sample-product-5"],
+      },
+    ],
   },
   {
     slug: "sample-product-3",
@@ -263,6 +288,18 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     description:
       "SAMPLE ONLY: A soft cotton kurta and pyjama set designed for family celebrations without any scratchy seams.",
     care: SAMPLE_CARE,
+    // SAMPLE looks — replace with real styled shoots
+    looks: [
+      {
+        id: "kurta-festive-look",
+        title: "Festive look",
+        image: {
+          src: u("1767796704735-f4bbd932c297"),
+          alt: "Little boy in a maroon festive kurta",
+        },
+        productSlugs: ["sample-product-3", "sample-product-6"],
+      },
+    ],
   },
   {
     slug: "sample-product-4",
@@ -409,16 +446,26 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
       "SAMPLE ONLY: A breezy sunshine-yellow frock cut from soft breathable cotton with gentle gathers at the waist, delicate lace trim, and easy front buttons—made for first birthdays, family photos, and warm afternoons.",
     care: SAMPLE_CARE,
     colourSiblings: [],
-    matchFamily: [
+    // SAMPLE looks — replace with real styled shoots
+    looks: [
       {
-        title: "Sibling set",
-        href: "/customisation",
-        image: u("1597294151491-1d22b38698d6"),
+        id: "birthday-look",
+        title: "Birthday look",
+        image: {
+          src: u("1611003967145-fb3960072424"),
+          alt: "Birthday look with yellow cotton frock",
+          focus: { x: 50, y: 40 },
+        },
+        productSlugs: ["sample-product-4", "sample-product-5"],
       },
       {
-        title: "Mother & daughter",
-        href: "/customisation",
-        image: u("1578178107900-e8ef3855b9cf"),
+        id: "family-photos-look",
+        title: "Family photos look",
+        image: {
+          src: u("1625132903377-2f57b75b8a85"),
+          alt: "Family photos look",
+        },
+        productSlugs: ["sample-product-4", "sample-product-6"],
       },
     ],
   },
@@ -479,6 +526,18 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     description:
       "SAMPLE ONLY: An everyday envelope-neck bodysuit with flat seams that stays cosy under swaddles or on its own.",
     care: SAMPLE_CARE,
+    // SAMPLE looks — replace with real styled shoots
+    looks: [
+      {
+        id: "bodysuit-everyday-look",
+        title: "Everyday look",
+        image: {
+          src: u("1738023924766-fdf74c30d5c0"),
+          alt: "Baby in a long-sleeve bodysuit sitting on a white bed",
+        },
+        productSlugs: ["sample-product-5", "sample-product-1"],
+      },
+    ],
   },
   {
     slug: "sample-product-6",
@@ -549,6 +608,18 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     description:
       "SAMPLE ONLY: Roomy cotton dungarees with adjustable straps and soft cuffs built for crawling and playground adventures.",
     care: SAMPLE_CARE,
+    // SAMPLE looks — replace with real styled shoots
+    looks: [
+      {
+        id: "dungaree-play-look",
+        title: "Playdate look",
+        image: {
+          src: u("1670577628542-e5ab31abe30b"),
+          alt: "Baby in denim dungarees on a wooden floor",
+        },
+        productSlugs: ["sample-product-6", "sample-product-3"],
+      },
+    ],
   },
 ];
 

@@ -11,9 +11,12 @@ import {
   Plus,
   Ruler,
   Share2,
+  ShoppingBag,
   Truck,
 } from "lucide-react";
 import { PinDeliveryCheck } from "@/components/bag/PinDeliveryCheck";
+import { LookDialog } from "@/components/product/LookDialog";
+import { GalleryViewer } from "@/components/product/GalleryViewer";
 import { MishriCrystalIcon } from "@/components/story/DashedEmblem";
 import { cropStyle } from "@/lib/catalog/image-crop";
 import {
@@ -56,6 +59,16 @@ export function BuySection({ product }: { product: ProductDetail }) {
   const [carouselIdx, setCarouselIdx] = React.useState(0);
   const [stickyTop, setStickyTop] = React.useState<number>(HEADER_OFFSET);
   const [showMiniBar, setShowMiniBar] = React.useState(false);
+  const [lookDialogState, setLookDialogState] = React.useState<{
+    open: boolean;
+    index: number;
+    target: HTMLElement | null;
+  }>({ open: false, index: 0, target: null });
+  const [viewerState, setViewerState] = React.useState<{
+    open: boolean;
+    index: number;
+    target: HTMLElement | null;
+  }>({ open: false, index: 0, target: null });
 
   const panelRef = React.useRef<HTMLDivElement>(null);
   const carouselRef = React.useRef<HTMLDivElement>(null);
@@ -364,15 +377,46 @@ export function BuySection({ product }: { product: ProductDetail }) {
                 key={`${img.src}-${idx}`}
                 className="relative w-full aspect-[4/5] overflow-hidden bg-sand-100"
               >
-                <Image
-                  src={img.src}
-                  alt={img.alt}
-                  fill
-                  loading={idx < 2 ? "eager" : "lazy"}
-                  sizes="(min-width:1024px) 32vw, 100vw"
-                  className="object-cover"
-                  style={cropStyle(img.focus, img.zoom)}
-                />
+                <button
+                  type="button"
+                  aria-label={`View larger photo ${idx + 1} of ${gallery.length}`}
+                  onClick={(e) =>
+                    setViewerState({
+                      open: true,
+                      index: idx,
+                      target: e.currentTarget,
+                    })
+                  }
+                  className="relative block w-full h-full cursor-zoom-in focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-[-2px]"
+                >
+                  <Image
+                    src={img.src}
+                    alt={img.alt}
+                    fill
+                    loading={idx < 2 ? "eager" : "lazy"}
+                    sizes="(min-width:1024px) 32vw, 100vw"
+                    className="object-cover"
+                    style={cropStyle(img.focus, img.zoom)}
+                  />
+                </button>
+
+                {idx === 0 && product.looks && product.looks.length > 0 ? (
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={(e) =>
+                      setLookDialogState({
+                        open: true,
+                        index: 0,
+                        target: e.currentTarget,
+                      })
+                    }
+                    className="absolute bottom-3 right-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-cream-50 text-cocoa-900 px-3 py-1.5 text-[11px] font-semibold underline underline-offset-2 shadow-sm hover:bg-sand-100 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700"
+                  >
+                    <ShoppingBag size={12} aria-hidden="true" />
+                    <span>SHOP THE LOOK</span>
+                  </button>
+                ) : null}
               </div>
             ))}
           </div>
@@ -390,15 +434,46 @@ export function BuySection({ product }: { product: ProductDetail }) {
                     key={`${img.src}-m-${idx}`}
                     className="relative shrink-0 w-full aspect-[4/5] overflow-hidden bg-sand-100 snap-start"
                   >
-                    <Image
-                      src={img.src}
-                      alt={img.alt}
-                      fill
-                      loading={idx === 0 ? "eager" : "lazy"}
-                      sizes="100vw"
-                      className="object-cover"
-                      style={cropStyle(img.focus, img.zoom)}
-                    />
+                    <button
+                      type="button"
+                      aria-label={`View larger photo ${idx + 1} of ${gallery.length}`}
+                      onClick={(e) =>
+                        setViewerState({
+                          open: true,
+                          index: idx,
+                          target: e.currentTarget,
+                        })
+                      }
+                      className="relative block w-full h-full cursor-zoom-in"
+                    >
+                      <Image
+                        src={img.src}
+                        alt={img.alt}
+                        fill
+                        loading={idx === 0 ? "eager" : "lazy"}
+                        sizes="100vw"
+                        className="object-cover"
+                        style={cropStyle(img.focus, img.zoom)}
+                      />
+                    </button>
+
+                    {idx === 0 && product.looks && product.looks.length > 0 ? (
+                      <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        onClick={(e) =>
+                          setLookDialogState({
+                            open: true,
+                            index: 0,
+                            target: e.currentTarget,
+                          })
+                        }
+                        className="absolute bottom-3 left-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-cream-50 text-cocoa-900 px-3 py-1.5 text-[11px] font-semibold underline underline-offset-2 shadow-sm cursor-pointer"
+                      >
+                        <ShoppingBag size={12} aria-hidden="true" />
+                        <span>SHOP THE LOOK</span>
+                      </button>
+                    ) : null}
                   </div>
                 ))}
               </div>
@@ -704,33 +779,42 @@ export function BuySection({ product }: { product: ProductDetail }) {
               })}
             </div>
 
-            {/* l) MATCH THE FAMILY */}
-            {product.matchFamily && product.matchFamily.length > 0 ? (
+            {/* l) SHOP THE LOOK */}
+            {product.looks && product.looks.length > 0 ? (
               <div className="mt-[44px]">
                 <h3 className="font-body font-semibold text-[16px] uppercase tracking-[0.04em] text-cocoa-900 mb-3">
-                  MATCH THE FAMILY
+                  SHOP THE LOOK
                 </h3>
-                <div className="grid grid-cols-2 gap-3">
-                  {product.matchFamily.map((item) => (
-                    <Link
-                      key={item.title}
-                      href={item.href}
-                      className="group block hover:no-underline"
+                <div className="grid grid-cols-2 gap-[10px]">
+                  {product.looks.map((look, idx) => (
+                    <button
+                      key={look.id}
+                      type="button"
+                      aria-haspopup="dialog"
+                      onClick={(e) =>
+                        setLookDialogState({
+                          open: true,
+                          index: idx,
+                          target: e.currentTarget,
+                        })
+                      }
+                      className="group block text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                     >
                       <div className="relative w-full aspect-[4/5] overflow-hidden bg-sand-100">
                         <Image
-                          src={item.image}
-                          alt={item.title}
+                          src={look.image.src}
+                          alt={look.image.alt}
                           fill
                           loading="lazy"
                           sizes="200px"
                           className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                          style={cropStyle(look.image.focus, look.image.zoom)}
                         />
                       </div>
                       <p className="mt-2 font-body text-[12px] text-cocoa-900 group-hover:underline">
-                        {item.title}
+                        {look.title}
                       </p>
-                    </Link>
+                    </button>
                   ))}
                 </div>
               </div>
@@ -838,6 +922,25 @@ export function BuySection({ product }: { product: ProductDetail }) {
           </button>
         </div>
       ) : null}
+
+      <LookDialog
+        open={lookDialogState.open}
+        looks={product.looks ?? []}
+        initialIndex={lookDialogState.index}
+        currentProductSlug={product.slug}
+        returnTarget={lookDialogState.target}
+        onClose={() =>
+          setLookDialogState((prev) => ({ ...prev, open: false }))
+        }
+      />
+
+      <GalleryViewer
+        open={viewerState.open}
+        images={gallery}
+        initialIndex={viewerState.index}
+        returnTarget={viewerState.target}
+        onClose={() => setViewerState((prev) => ({ ...prev, open: false }))}
+      />
     </>
   );
 }
