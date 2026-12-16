@@ -55,3 +55,16 @@ Photo swaps (samples → owner's real photos: hero, workshop, founders) and real
 Section order in `src/app/products/[slug]/page.tsx`: `ProductIntro` → `CollectionBand` → `WearItFor` → `ProductDetails` → `BuySection` → `MoreToLove` → `CustomStory` → `ShopByCategory`.
 
 Unlocked data/content files (still editable): `src/lib/catalog/product-detail.ts`, `src/lib/catalog/collection-bands.ts`, `src/lib/catalog/pdp-extras.ts`, `src/lib/mock/*`.
+
+## Trials (not locked)
+- `/products-v2/[slug]` (`src/app/products-v2/[slug]/page.tsx`, `src/components/product-v2/*`, `src/lib/catalog/image-crop-v2.ts`) — buy-first trial product page (`noindex`, not linked from menus):
+  - `/products-v2/sample-product-1`
+  - `/products-v2/sample-product-2`
+  - `/products-v2/sample-product-3`
+  - `/products-v2/sample-product-4`
+  - `/products-v2/sample-product-5`
+  - `/products-v2/sample-product-6`
+  - `/products-v2/sample-product-7`
+  - `/products-v2/sample-product-8`
+  - `/products-v2/sample-product-9`
+  - `/products-v2/sample-product-10`
