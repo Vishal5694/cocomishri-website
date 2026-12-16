@@ -1,4 +1,5 @@
 // SAMPLE ONLY — replace with real catalogue data (Supabase) before launch. No real facts here.
+import { siteConfig } from "@/lib/site-config";
 
 export type AgeGroup = "newborn" | "infant" | "toddler" | "kids"; // 0–3M, 3–12M, 1–3Y, 4–12Y
 export type Gender = "girls" | "boys" | "unisex";
@@ -31,7 +32,7 @@ export interface ProductLook {
 export interface WearItForItem {
   occasion: string;
   line: string;
-  image: { src: string; alt: string };
+  image: ProductImage;
 }
 
 export interface ProductDetailFeature {
@@ -55,6 +56,7 @@ export interface ProductDetail {
   fabric: string;
   ageLabel: string;
   collectionSlug: string | null;
+  collections?: string[];
   images: ProductImage[];
   gallery?: ProductImage[];
   sizes?: ProductSizeOption[];
@@ -80,8 +82,6 @@ export const GENDER_LABELS: Record<Gender, string> = {
   unisex: "Unisex",
 };
 
-import { siteConfig } from "@/lib/site-config";
-
 const u = (id: string) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1000&q=85`;
 
@@ -91,11 +91,164 @@ const SAMPLE_CARE: string[] = [
   "Sample care text — replace: Do not bleach or wring.",
 ];
 
+function ownGallery(base: ProductImage): ProductImage[] {
+  return [
+    base,
+    {
+      src: base.src,
+      alt: `${base.alt} — neckline view`,
+      focus: { x: 50, y: 32 },
+      zoom: 2.2,
+    },
+    {
+      src: base.src,
+      alt: `${base.alt} — fabric close-up`,
+      focus: { x: 50, y: 52 },
+      zoom: 2.0,
+    },
+    {
+      src: base.src,
+      alt: `${base.alt} — left detail`,
+      focus: { x: 38, y: 44 },
+      zoom: 2.6,
+    },
+    {
+      src: base.src,
+      alt: `${base.alt} — right detail`,
+      focus: { x: 62, y: 44 },
+      zoom: 2.6,
+    },
+    {
+      src: base.src,
+      alt: `${base.alt} — hem view`,
+      focus: { x: 50, y: 68 },
+      zoom: 2.2,
+    },
+  ];
+}
+
+function ownDetails(base: ProductImage): ProductDetailFeature[] {
+  return [
+    {
+      label: "Neckline",
+      title: "Gentle round finish",
+      line: "SAMPLE ONLY: Softly bound neckline with neat stitching inside and out.",
+      image: {
+        src: base.src,
+        alt: `${base.alt} — neckline close-up`,
+        focus: { x: 50, y: 34 },
+        zoom: 2.6,
+      },
+    },
+    {
+      label: "Fabric",
+      title: "Breathable natural cotton",
+      line: "SAMPLE ONLY: Light woven cotton that softens with every wash.",
+      image: {
+        src: base.src,
+        alt: `${base.alt} — fabric close-up`,
+        focus: { x: 50, y: 52 },
+        zoom: 2.4,
+      },
+    },
+    {
+      label: "Hem",
+      title: "Easy everyday movement",
+      line: "SAMPLE ONLY: Roomy cut and clean hem built for play and naps.",
+      image: {
+        src: base.src,
+        alt: `${base.alt} — hem close-up`,
+        focus: { x: 50, y: 68 },
+        zoom: 2.4,
+      },
+    },
+  ];
+}
+
+function ownWearItFor(
+  base: ProductImage,
+  occasions: readonly [string, string, string],
+  lines: readonly [string, string, string]
+): WearItForItem[] {
+  return [
+    {
+      occasion: occasions[0],
+      line: lines[0],
+      image: {
+        src: base.src,
+        alt: base.alt,
+        focus: { x: 50, y: 40 },
+        zoom: 1,
+      },
+    },
+    {
+      occasion: occasions[1],
+      line: lines[1],
+      image: {
+        src: base.src,
+        alt: `${base.alt} — closer view`,
+        focus: { x: 46, y: 48 },
+        zoom: 1.25,
+      },
+    },
+    {
+      occasion: occasions[2],
+      line: lines[2],
+      image: {
+        src: base.src,
+        alt: `${base.alt} — detail view`,
+        focus: { x: 54, y: 52 },
+        zoom: 1.35,
+      },
+    },
+  ];
+}
+
+const p1Img: ProductImage = {
+  src: u("1602863211758-e35574d21b22"),
+  alt: "Baby in a soft teal cotton top sitting on a bed",
+};
+const p2Img: ProductImage = {
+  src: u("1780329942969-eb17bf426e37"),
+  alt: "Baby in a printed cotton romper lying on a blue sheet",
+};
+const p3Img: ProductImage = {
+  src: u("1767796704735-f4bbd932c297"),
+  alt: "Little boy in a maroon festive kurta",
+};
+const p5Img: ProductImage = {
+  src: u("1738023924766-fdf74c30d5c0"),
+  alt: "Baby in a long-sleeve bodysuit sitting on a white bed",
+};
+const p6Img: ProductImage = {
+  src: u("1670577628542-e5ab31abe30b"),
+  alt: "Baby in denim dungarees on a wooden floor",
+};
+const p7Img: ProductImage = {
+  src: u("1625132903377-2f57b75b8a85"),
+  alt: "Little girl in an orange frock, hands on her cheeks",
+};
+const p8Img: ProductImage = {
+  src: u("1597294151491-1d22b38698d6"),
+  alt: "Sample festive lehenga",
+};
+const p9Img: ProductImage = {
+  src: u("1578178107900-e8ef3855b9cf"),
+  alt: "Baby girl in a white frock sitting on a rug",
+};
+const p10Img: ProductImage = {
+  src: u("1611003963492-7b2a5e79f7a8"),
+  alt: "Toddler girl twirling in a yellow cotton frock",
+  focus: { x: 46, y: 52 },
+  zoom: 1.5,
+};
+
 const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
   {
     slug: "sample-product-1",
     name: "Sample cotton jhabla set",
     price: 799,
+    badge: "New",
     ageGroup: "infant",
     gender: "unisex",
     category: "Jhablas",
@@ -105,50 +258,33 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Cream", hex: "#F4EADD" },
     fabric: "100% cotton",
     ageLabel: "3–12 months",
-    collectionSlug: "first-birthday",
-    badge: "New",
+    collectionSlug: "naming-ceremony",
+    collections: [
+      "naming-ceremony",
+      "first-birthday",
+      "festive",
+      "everyday-comfort",
+    ],
     images: [
+      p1Img,
       {
-        src: u("1602863211758-e35574d21b22"),
-        alt: "Baby in a soft teal cotton top sitting on a bed",
-      },
-      {
-        src: u("1602863211758-e35574d21b22"),
+        src: p1Img.src,
         alt: "Close-up of teal cotton top",
         focus: { x: 50, y: 45 },
         zoom: 1.6,
       },
     ],
-    wearItFor: [
-      {
-        occasion: "Naming ceremony",
-        line: "Breathable cotton with gentle front ties for blessings, cuddles and long family afternoons.",
-        image: {
-          src: u("1602863211758-e35574d21b22"),
-          alt: "Baby in a soft teal cotton top sitting on a bed",
-        },
-      },
-      {
-        occasion: "Afternoon naps",
-        line: "Light enough to layer under a soft muslin swaddle when it is time to rest.",
-        image: {
-          src: u("1578178107900-e8ef3855b9cf"),
-          alt: "Baby girl in a white frock sitting on a rug",
-        },
-      },
-    ],
-    gallery: [
-      {
-        src: u("1602863211758-e35574d21b22"),
-        alt: "Baby in a soft teal cotton top sitting on a bed",
-      },
-      {
-        src: u("1602863211758-e35574d21b22"),
-        alt: "Close-up of teal cotton top",
-        focus: { x: 50, y: 45 },
-        zoom: 1.6,
-      },
-    ],
+    wearItFor: ownWearItFor(
+      p1Img,
+      ["Naming ceremony", "Afternoon naps", "Family visits"],
+      [
+        "SAMPLE ONLY: Breathable cotton with gentle front ties for blessings and cuddles.",
+        "SAMPLE ONLY: Light enough to layer under a soft muslin swaddle during naps.",
+        "SAMPLE ONLY: Easy front ties make changes calm and quick at grandparents' home.",
+      ]
+    ),
+    details: ownDetails(p1Img),
+    gallery: ownGallery(p1Img),
     sizes: siteConfig.ageGroups.slice(0, 3).map((label) => ({ label })),
     loveIt: [
       "Airy cotton weave keeps little ones cool all afternoon.",
@@ -163,10 +299,7 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
       {
         id: "jhabla-naming-look",
         title: "Naming ceremony look",
-        image: {
-          src: u("1602863211758-e35574d21b22"),
-          alt: "Baby in a soft teal cotton top sitting on a bed",
-        },
+        image: p1Img,
         productSlugs: ["sample-product-1", "sample-product-2"],
       },
     ],
@@ -184,49 +317,28 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Sage", hex: "#98A865" },
     fabric: "100% cotton muslin",
     ageLabel: "0–3 months",
-    collectionSlug: "first-birthday",
+    collectionSlug: "everyday-comfort",
+    collections: ["everyday-comfort", "first-birthday", "naming-ceremony"],
     images: [
+      p2Img,
       {
-        src: u("1780329942969-eb17bf426e37"),
-        alt: "Baby in a printed cotton romper lying on a blue sheet",
-      },
-      {
-        src: u("1780329942969-eb17bf426e37"),
+        src: p2Img.src,
         alt: "Close-up of printed cotton romper",
         focus: { x: 50, y: 45 },
         zoom: 1.6,
       },
     ],
-    wearItFor: [
-      {
-        occasion: "Nap time",
-        line: "Soft muslin and easy leg snaps so sleepy babies stay comfortable all afternoon.",
-        image: {
-          src: u("1780329942969-eb17bf426e37"),
-          alt: "Baby in a printed cotton romper lying on a blue sheet",
-        },
-      },
-      {
-        occasion: "Morning strolls",
-        line: "Add a light knit bonnet and pram blanket for crisp morning walks.",
-        image: {
-          src: u("1625132903377-2f57b75b8a85"),
-          alt: "Little girl in an orange frock, hands on her cheeks",
-        },
-      },
-    ],
-    gallery: [
-      {
-        src: u("1780329942969-eb17bf426e37"),
-        alt: "Baby in a printed cotton romper lying on a blue sheet",
-      },
-      {
-        src: u("1780329942969-eb17bf426e37"),
-        alt: "Close-up of printed cotton romper",
-        focus: { x: 50, y: 45 },
-        zoom: 1.6,
-      },
-    ],
+    wearItFor: ownWearItFor(
+      p2Img,
+      ["Nap time", "Morning strolls", "Tummy time"],
+      [
+        "SAMPLE ONLY: Soft muslin and easy leg snaps so sleepy babies stay comfortable.",
+        "SAMPLE ONLY: Pair with a light knit bonnet for crisp morning walks.",
+        "SAMPLE ONLY: Roomy fit leaves plenty of space for stretching and kicking.",
+      ]
+    ),
+    details: ownDetails(p2Img),
+    gallery: ownGallery(p2Img),
     sizes: siteConfig.ageGroups.slice(0, 4).map((label) => ({ label })),
     loveIt: [
       "Breathable cotton muslin softens with every wash.",
@@ -241,10 +353,7 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
       {
         id: "romper-nap-look",
         title: "Nap time look",
-        image: {
-          src: u("1780329942969-eb17bf426e37"),
-          alt: "Baby in a printed cotton romper lying on a blue sheet",
-        },
+        image: p2Img,
         productSlugs: ["sample-product-2", "sample-product-5"],
       },
     ],
@@ -262,47 +371,28 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Caramel", hex: "#D18F5A" },
     fabric: "100% cotton",
     ageLabel: "4–12 years",
-    collectionSlug: "first-birthday",
+    collectionSlug: "festive",
+    collections: ["festive", "first-birthday"],
     images: [
+      p3Img,
       {
-        src: u("1767796704735-f4bbd932c297"),
-        alt: "Little boy in a maroon festive kurta",
-      },
-      {
-        src: u("1767796704735-f4bbd932c297"),
+        src: p3Img.src,
         alt: "Close-up of maroon festive kurta",
         focus: { x: 50, y: 45 },
         zoom: 1.6,
       },
     ],
-    wearItFor: [
-      {
-        occasion: "Family puja",
-        line: "Traditional silhouettes in soft cotton so little ones sit comfortably through morning rituals.",
-        image: {
-          src: u("1767796704735-f4bbd932c297"),
-          alt: "Little boy in a maroon festive kurta",
-        },
-      },
-      {
-        occasion: "Festive evenings",
-        line: "Easy to pair with soft mojris or bare feet for Diwali and family dinners.",
-        image: {
-          src: u("1625132903377-2f57b75b8a85"),
-          alt: "Little girl in an orange frock, hands on her cheeks",
-        },
-      },
-    ],
-    gallery: [
-      {
-        src: u("1767796704735-f4bbd932c297"),
-        alt: "Little boy in a maroon festive kurta",
-      },
-      {
-        src: u("1625132903377-2f57b75b8a85"),
-        alt: "Little girl in an orange frock, hands on her cheeks",
-      },
-    ],
+    wearItFor: ownWearItFor(
+      p3Img,
+      ["Family puja", "Festive evenings", "Wedding mornings"],
+      [
+        "SAMPLE ONLY: Traditional silhouettes in soft cotton for comfortable morning rituals.",
+        "SAMPLE ONLY: Easy to pair with soft mojris or bare feet for family dinners.",
+        "SAMPLE ONLY: Breathable weave keeps kids cool through long celebrations.",
+      ]
+    ),
+    details: ownDetails(p3Img),
+    gallery: ownGallery(p3Img),
     sizes: siteConfig.ageGroups.slice(2, 6).map((label) => ({ label })),
     loveIt: [
       "Soft cotton keeps festive days comfortable from morning to night.",
@@ -317,10 +407,7 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
       {
         id: "kurta-festive-look",
         title: "Festive look",
-        image: {
-          src: u("1767796704735-f4bbd932c297"),
-          alt: "Little boy in a maroon festive kurta",
-        },
+        image: p3Img,
         productSlugs: ["sample-product-3", "sample-product-6"],
       },
     ],
@@ -329,6 +416,7 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     slug: "sample-product-4",
     name: "Sunshine twirl frock",
     price: 1099,
+    badge: "New",
     ageGroup: "toddler",
     gender: "girls",
     category: "Frocks",
@@ -339,7 +427,7 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     fabric: "100% cotton",
     ageLabel: "1–3 years",
     collectionSlug: "first-birthday",
-    badge: "New",
+    collections: ["first-birthday", "festive", "naming-ceremony"],
     images: [
       {
         src: u("1611003963492-7b2a5e79f7a8"),
@@ -367,16 +455,20 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         occasion: "Family photos",
         line: "Pair it with a cream cardigan for a soft, warm look in every family picture.",
         image: {
-          src: u("1625132903377-2f57b75b8a85"),
-          alt: "Little girl in an orange frock, hands on her cheeks",
+          src: u("1611003963492-7b2a5e79f7a8"),
+          alt: "Toddler girl twirling in a yellow cotton frock",
+          focus: { x: 46, y: 52 },
+          zoom: 1.4,
         },
       },
       {
         occasion: "Everyday play",
         line: "Easy enough for the park: add sandals and let them run.",
         image: {
-          src: u("1578178107900-e8ef3855b9cf"),
-          alt: "Baby girl in a white frock sitting on a rug",
+          src: u("1611003967145-fb3960072424"),
+          alt: "Gathered skirt of a yellow cotton frock",
+          focus: { x: 50, y: 56 },
+          zoom: 1.8,
         },
       },
     ],
@@ -513,49 +605,28 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Cream", hex: "#F4EADD" },
     fabric: "100% combed cotton",
     ageLabel: "0–3 months",
-    collectionSlug: "first-birthday",
+    collectionSlug: "everyday-comfort",
+    collections: ["everyday-comfort", "naming-ceremony"],
     images: [
+      p5Img,
       {
-        src: u("1738023924766-fdf74c30d5c0"),
-        alt: "Baby in a long-sleeve bodysuit sitting on a white bed",
-      },
-      {
-        src: u("1738023924766-fdf74c30d5c0"),
+        src: p5Img.src,
         alt: "Close-up of long-sleeve bodysuit",
         focus: { x: 50, y: 45 },
         zoom: 1.6,
       },
     ],
-    wearItFor: [
-      {
-        occasion: "Everyday layer",
-        line: "An envelope neckline and flat seams that sit smoothly under cardigans or rompers.",
-        image: {
-          src: u("1738023924766-fdf74c30d5c0"),
-          alt: "Baby in a long-sleeve bodysuit sitting on a white bed",
-        },
-      },
-      {
-        occasion: "Playtime at home",
-        line: "Soft enough on its own for tummy time on a cotton rug.",
-        image: {
-          src: u("1578178107900-e8ef3855b9cf"),
-          alt: "Baby girl in a white frock sitting on a rug",
-        },
-      },
-    ],
-    gallery: [
-      {
-        src: u("1738023924766-fdf74c30d5c0"),
-        alt: "Baby in a long-sleeve bodysuit sitting on a white bed",
-      },
-      {
-        src: u("1738023924766-fdf74c30d5c0"),
-        alt: "Close-up of long-sleeve bodysuit",
-        focus: { x: 50, y: 45 },
-        zoom: 1.6,
-      },
-    ],
+    wearItFor: ownWearItFor(
+      p5Img,
+      ["Everyday layer", "Playtime at home", "Bedtime"],
+      [
+        "SAMPLE ONLY: An envelope neckline and flat seams that sit smoothly under rompers.",
+        "SAMPLE ONLY: Soft enough on its own for tummy time on a cotton rug.",
+        "SAMPLE ONLY: Cosy under a sleep sack or light swaddle at night.",
+      ]
+    ),
+    details: ownDetails(p5Img),
+    gallery: ownGallery(p5Img),
     sizes: siteConfig.ageGroups.slice(0, 3).map((label) => ({ label })),
     loveIt: [
       "Envelope shoulders glide gently over baby's head.",
@@ -570,10 +641,7 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
       {
         id: "bodysuit-everyday-look",
         title: "Everyday look",
-        image: {
-          src: u("1738023924766-fdf74c30d5c0"),
-          alt: "Baby in a long-sleeve bodysuit sitting on a white bed",
-        },
+        image: p5Img,
         productSlugs: ["sample-product-5", "sample-product-1"],
       },
     ],
@@ -591,59 +659,28 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Sage", hex: "#98A865" },
     fabric: "100% cotton",
     ageLabel: "1–3 years",
-    collectionSlug: "first-birthday",
+    collectionSlug: "everyday-comfort",
+    collections: ["everyday-comfort"],
     images: [
+      p6Img,
       {
-        src: u("1670577628542-e5ab31abe30b"),
-        alt: "Baby in denim dungarees on a wooden floor",
-      },
-      {
-        src: u("1670577628542-e5ab31abe30b"),
+        src: p6Img.src,
         alt: "Close-up of denim dungarees",
         focus: { x: 50, y: 45 },
         zoom: 1.6,
       },
     ],
-    wearItFor: [
-      {
-        occasion: "Park mornings",
-        line: "Roomy legs and soft cotton straps built for climbing, crawling and exploring.",
-        image: {
-          src: u("1670577628542-e5ab31abe30b"),
-          alt: "Baby in denim dungarees on a wooden floor",
-        },
-      },
-      {
-        occasion: "Playdates",
-        line: "Layer over a simple cotton tee for an easy, put-together playdate outfit.",
-        image: {
-          src: u("1611003967145-fb3960072424"),
-          alt: "Toddler girl in a yellow frock, arms up, laughing",
-        },
-      },
-      {
-        occasion: "Family outings",
-        line: "Durable enough for travel days while staying gentle on active little knees.",
-        image: {
-          src: u("1578178107900-e8ef3855b9cf"),
-          alt: "Baby girl in a white frock sitting on a rug",
-        },
-      },
-    ],
-    gallery: [
-      {
-        src: u("1670577628542-e5ab31abe30b"),
-        alt: "Baby in denim dungarees on a wooden floor",
-      },
-      {
-        src: u("1611003967145-fb3960072424"),
-        alt: "Toddler girl in a yellow frock, arms up, laughing",
-      },
-      {
-        src: u("1578178107900-e8ef3855b9cf"),
-        alt: "Baby girl in a white frock sitting on a rug",
-      },
-    ],
+    wearItFor: ownWearItFor(
+      p6Img,
+      ["Park mornings", "Playdates", "Family outings"],
+      [
+        "SAMPLE ONLY: Roomy legs and soft cotton straps built for climbing and crawling.",
+        "SAMPLE ONLY: Layer over a simple cotton tee for an easy playdate outfit.",
+        "SAMPLE ONLY: Durable enough for travel days while staying gentle on little knees.",
+      ]
+    ),
+    details: ownDetails(p6Img),
+    gallery: ownGallery(p6Img),
     sizes: siteConfig.ageGroups.slice(2, 6).map((label) => ({ label })),
     loveIt: [
       "Adjustable shoulder straps grow with your little one.",
@@ -658,10 +695,7 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
       {
         id: "dungaree-play-look",
         title: "Playdate look",
-        image: {
-          src: u("1670577628542-e5ab31abe30b"),
-          alt: "Baby in denim dungarees on a wooden floor",
-        },
+        image: p6Img,
         productSlugs: ["sample-product-6", "sample-product-3"],
       },
     ],
@@ -681,22 +715,47 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     fabric: "100% cotton",
     ageLabel: "1–3 years",
     collectionSlug: "first-birthday",
+    collections: ["first-birthday", "festive", "everyday-comfort"],
     images: [
+      p7Img,
       {
-        src: u("1625132903377-2f57b75b8a85"),
-        alt: "Little girl in an orange frock, hands on her cheeks",
-      },
-      {
-        src: u("1625132903377-2f57b75b8a85"),
+        src: p7Img.src,
         alt: "Close-up of orange cotton frock",
         focus: { x: 50, y: 45 },
         zoom: 1.6,
       },
     ],
-    sizes: siteConfig.ageGroups.slice(1, 5).map((label) => ({ label })),
+    wearItFor: ownWearItFor(
+      p7Img,
+      ["Birthday mornings", "Garden play", "Family lunches"],
+      [
+        "SAMPLE ONLY: Cheerful warm-toned cotton that stands out in sunlit party photos.",
+        "SAMPLE ONLY: Breezy sleeveless cut keeps toddlers cool outdoors.",
+        "SAMPLE ONLY: Softly gathered waist moves comfortably through big lunches.",
+      ]
+    ),
+    details: ownDetails(p7Img),
+    gallery: ownGallery(p7Img),
+    sizes: siteConfig.ageGroups
+      .slice(1, 5)
+      .map((label, idx, arr) => ({ label, soldOut: idx === arr.length - 1 })),
+    loveIt: [
+      "Warm orange cotton brightens everyday and festive photos.",
+      "Gentle gathers give plenty of room to spin and play.",
+      "Smooth inside seams protect delicate skin.",
+    ],
     description:
       "SAMPLE ONLY: A soft orange cotton frock tailored for comfortable movement and joyful celebrations.",
     care: SAMPLE_CARE,
+    // SAMPLE looks — replace with real styled shoots
+    looks: [
+      {
+        id: "orange-frock-look",
+        title: "Garden party look",
+        image: p7Img,
+        productSlugs: ["sample-product-7", "sample-product-9"],
+      },
+    ],
   },
   {
     slug: "sample-product-8",
@@ -711,23 +770,46 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Rose", hex: "#D4917F" },
     fabric: "100% cotton",
     ageLabel: "1–3 years",
-    collectionSlug: "first-birthday",
+    collectionSlug: "festive",
+    collections: ["festive", "first-birthday"],
     images: [
+      p8Img,
       {
-        src: u("1597294151491-1d22b38698d6"),
-        alt: "Sample festive lehenga",
-      },
-      {
-        src: u("1597294151491-1d22b38698d6"),
+        src: p8Img.src,
         alt: "Close-up of festive lehenga",
         focus: { x: 50, y: 45 },
         zoom: 1.6,
       },
     ],
+    wearItFor: ownWearItFor(
+      p8Img,
+      ["Diwali evenings", "Family weddings", "Birthday pujas"],
+      [
+        "SAMPLE ONLY: Festive silhouette without heavy sequins or stiff can-can.",
+        "SAMPLE ONLY: Soft elastic waist lets little ones dance comfortably.",
+        "SAMPLE ONLY: Breathable cotton lining keeps skin happy indoors and out.",
+      ]
+    ),
+    details: ownDetails(p8Img),
+    gallery: ownGallery(p8Img),
     sizes: siteConfig.ageGroups.slice(1, 5).map((label) => ({ label })),
+    loveIt: [
+      "Zero scratchy borders or stiff metallic trims.",
+      "Lightweight cotton skirt twirls easily for celebrations.",
+      "Gentle elasticated waist for fuss-free dressing.",
+    ],
     description:
       "SAMPLE ONLY: A lightweight cotton festive lehenga set made for first birthdays and family celebrations.",
     care: SAMPLE_CARE,
+    // SAMPLE looks — replace with real styled shoots
+    looks: [
+      {
+        id: "lehenga-festive-look",
+        title: "Festive celebration look",
+        image: p8Img,
+        productSlugs: ["sample-product-8", "sample-product-3"],
+      },
+    ],
   },
   {
     slug: "sample-product-9",
@@ -742,23 +824,51 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Cream", hex: "#F4EADD" },
     fabric: "100% cotton",
     ageLabel: "3–12 months",
-    collectionSlug: "first-birthday",
+    collectionSlug: "naming-ceremony",
+    collections: [
+      "naming-ceremony",
+      "first-birthday",
+      "festive",
+      "everyday-comfort",
+    ],
     images: [
+      p9Img,
       {
-        src: u("1578178107900-e8ef3855b9cf"),
-        alt: "Baby girl in a white frock sitting on a rug",
-      },
-      {
-        src: u("1578178107900-e8ef3855b9cf"),
+        src: p9Img.src,
         alt: "Close-up of white cotton frock",
         focus: { x: 50, y: 45 },
         zoom: 1.6,
       },
     ],
+    wearItFor: ownWearItFor(
+      p9Img,
+      ["Naming ceremony", "Morning blessings", "Quiet playtime"],
+      [
+        "SAMPLE ONLY: Pure, calm cream-white cotton for blessings and family hugs.",
+        "SAMPLE ONLY: Easy to layer with a soft knit cardigan on cooler mornings.",
+        "SAMPLE ONLY: Relaxed A-line shape keeps little legs free on play mats.",
+      ]
+    ),
+    details: ownDetails(p9Img),
+    gallery: ownGallery(p9Img),
     sizes: siteConfig.ageGroups.slice(0, 4).map((label) => ({ label })),
+    loveIt: [
+      "Timeless cream-white shade for ceremonies and portraits.",
+      "Breathable 100% cotton feels cool on infant skin.",
+      "Easy back opening for quick, calm changes.",
+    ],
     description:
       "SAMPLE ONLY: A gentle white cotton frock designed for delicate skin and effortless comfort.",
     care: SAMPLE_CARE,
+    // SAMPLE looks — replace with real styled shoots
+    looks: [
+      {
+        id: "white-frock-naming-look",
+        title: "Ceremony look",
+        image: p9Img,
+        productSlugs: ["sample-product-9", "sample-product-1"],
+      },
+    ],
   },
   {
     slug: "sample-product-10",
@@ -775,13 +885,9 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     fabric: "100% cotton",
     ageLabel: "1–3 years",
     collectionSlug: "first-birthday",
+    collections: ["first-birthday", "naming-ceremony"],
     images: [
-      {
-        src: u("1611003963492-7b2a5e79f7a8"),
-        alt: "Toddler girl twirling in a yellow cotton frock",
-        focus: { x: 46, y: 52 },
-        zoom: 1.5,
-      },
+      p10Img,
       {
         src: u("1611003967145-fb3960072424"),
         alt: "Toddler girl in a yellow cotton frock, arms raised, laughing",
@@ -789,10 +895,35 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         zoom: 1.25,
       },
     ],
+    wearItFor: ownWearItFor(
+      p10Img,
+      ["First birthdays", "Park afternoons", "Family albums"],
+      [
+        "SAMPLE ONLY: Full-circle skirt flares gently with every spin.",
+        "SAMPLE ONLY: Cool, breathable cotton made for sunny afternoons.",
+        "SAMPLE ONLY: Cheerful yellow shade that stays bright wash after wash.",
+      ]
+    ),
+    details: ownDetails(p10Img),
+    gallery: ownGallery(p10Img),
     sizes: siteConfig.ageGroups.slice(1, 5).map((label) => ({ label })),
+    loveIt: [
+      "Cut with extra fullness for effortless twirls.",
+      "Soft cotton keeps active toddlers comfortable.",
+      "Neat enclosed seams prevent any irritation.",
+    ],
     description:
       "SAMPLE ONLY: A classic twirl-ready cotton frock made for active toddlers.",
     care: SAMPLE_CARE,
+    // SAMPLE looks — replace with real styled shoots
+    looks: [
+      {
+        id: "twirl-frock-look",
+        title: "Birthday twirl look",
+        image: p10Img,
+        productSlugs: ["sample-product-10", "sample-product-5"],
+      },
+    ],
   },
 ];
 

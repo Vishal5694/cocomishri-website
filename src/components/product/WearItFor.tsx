@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import { cropStyle } from "@/lib/catalog/image-crop";
 import type { WearItForItem } from "@/lib/catalog/product-detail";
 import { cn } from "@/lib/utils";
 
@@ -62,7 +63,11 @@ export function WearItFor({ items }: { items?: readonly WearItForItem[] }) {
                 fill
                 sizes="(min-width:1024px) 50vw, 100vw"
                 loading={idx === 0 ? "eager" : "lazy"}
-                className="object-cover object-[50%_30%]"
+                className="object-cover"
+                style={cropStyle(item.image.focus, item.image.zoom, {
+                  x: 50,
+                  y: 30,
+                })}
               />
             </div>
           );

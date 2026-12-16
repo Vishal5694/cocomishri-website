@@ -160,11 +160,12 @@ export function MoreToLove({
 
   const collectionItems = React.useMemo(() => {
     if (!product.collectionSlug) return [];
+    const target = product.collectionSlug;
     return allProducts
       .filter(
         (p) =>
           p.slug !== product.slug &&
-          p.collectionSlug === product.collectionSlug
+          (p.collections?.includes(target) || p.collectionSlug === target)
       )
       .slice(0, 10);
   }, [allProducts, product.slug, product.collectionSlug]);
