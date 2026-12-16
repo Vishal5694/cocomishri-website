@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { MishriCrystalIcon } from "@/components/story/DashedEmblem";
 import { asset } from "@/lib/asset";
+import { cropStyle } from "@/lib/catalog/image-crop";
 import { formatINR } from "@/lib/site-config";
 import {
   AGE_GROUP_LABELS,
@@ -38,9 +39,6 @@ export function ProductIntro({ product }: { product: ProductDetail }) {
   ];
 
   const heroImage = product.images[0];
-  const focusX = heroImage?.focus?.x ?? 50;
-  const focusY = heroImage?.focus?.y ?? 40;
-  const zoom = heroImage?.zoom ?? 1;
 
   return (
     <section className="w-full bg-cream-50 pt-[28px] pb-[56px] lg:pb-[96px]">
@@ -82,11 +80,7 @@ export function ProductIntro({ product }: { product: ProductDetail }) {
                   priority
                   sizes="(min-width:1024px) 472px, 90vw"
                   className="object-cover"
-                  style={{
-                    objectPosition: `${focusX}% ${focusY}%`,
-                    transform: `scale(${zoom})`,
-                    transformOrigin: `${focusX}% ${focusY}%`,
-                  }}
+                  style={cropStyle(heroImage.focus, heroImage.zoom)}
                 />
               ) : (
                 <div className="flex items-center justify-center w-full h-full">

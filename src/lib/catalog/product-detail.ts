@@ -9,6 +9,18 @@ export interface WearItForItem {
   image: { src: string; alt: string };
 }
 
+export interface ProductDetailFeature {
+  label: string;
+  title: string;
+  line: string;
+  image: {
+    src: string;
+    alt: string;
+    focus?: { x: number; y: number };
+    zoom?: number;
+  };
+}
+
 export interface ProductDetail {
   slug: string;
   name: string;
@@ -29,6 +41,7 @@ export interface ProductDetail {
     zoom?: number;
   }[];
   wearItFor?: WearItForItem[];
+  details?: ProductDetailFeature[];
 }
 
 export const AGE_GROUP_LABELS: Record<AgeGroup, string> = {
@@ -210,6 +223,41 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         image: {
           src: u("1578178107900-e8ef3855b9cf"),
           alt: "Baby girl in a white frock sitting on a rug",
+        },
+      },
+    ],
+    details: [
+      {
+        label: "Front",
+        title: "Little buttons, soft lace",
+        line: "A strip of cream lace and three tiny buttons down the front.",
+        image: {
+          src: u("1611003967145-fb3960072424"),
+          focus: { x: 49, y: 38.5 },
+          zoom: 5.2,
+          alt: "Close-up of lace trim and buttons on a yellow frock",
+        },
+      },
+      {
+        label: "Skirt",
+        title: "Gathered for twirls",
+        line: "Soft gathers at the waist so the skirt flares out when they spin.",
+        image: {
+          src: u("1611003967145-fb3960072424"),
+          focus: { x: 50, y: 54 },
+          zoom: 2.6,
+          alt: "Gathered skirt of a yellow cotton frock",
+        },
+      },
+      {
+        label: "Shoulders",
+        title: "Sleeveless and breezy",
+        line: "Neat, soft-edged armholes that keep little arms free on warm days.",
+        image: {
+          src: u("1611003963492-7b2a5e79f7a8"),
+          focus: { x: 62, y: 47 },
+          zoom: 6,
+          alt: "Sleeveless shoulder of a yellow frock",
         },
       },
     ],
