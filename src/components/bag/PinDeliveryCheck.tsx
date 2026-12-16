@@ -7,7 +7,13 @@ import { cn } from "@/lib/utils";
 const PIN_STORAGE_KEY = "cm_pin";
 const PIN_REGEX = /^[1-9][0-9]{5}$/;
 
-export function PinDeliveryCheck() {
+export interface PinDeliveryCheckProps {
+  variant?: "collapsible" | "inline";
+}
+
+export function PinDeliveryCheck({
+  variant = "collapsible",
+}: PinDeliveryCheckProps) {
   const [isOpen, setIsOpen] = React.useState(false);
   const [pin, setPin] = React.useState("");
   const [status, setStatus] = React.useState<"idle" | "valid" | "invalid">("idle");
@@ -48,6 +54,52 @@ export function PinDeliveryCheck() {
       // Ignore storage errors
     }
   };
+
+  if (variant === "inline") {
+    return (
+      <div>
+        <div className="border border-sand-300 bg-paper py-[13px] px-[12px]">
+          <form onSubmit={handleSubmit} className="flex items-center gap-3">
+            <input
+              ref={pinInputRef}
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              autoComplete="postal-code"
+              placeholder="Enter PIN code to check delivery"
+              aria-label="Enter PIN code to check delivery"
+              value={pin}
+              onChange={(e) => {
+                const digits = e.target.value.replace(/\D/g, "").slice(0, 6);
+                setPin(digits);
+                if (status !== "idle") setStatus("idle");
+              }}
+              className="flex-1 min-w-0 bg-transparent text-[13.5px] text-cocoa-900 placeholder:text-cocoa-500 outline-none"
+            />
+            <button
+              type="submit"
+              className="shrink-0 font-body font-semibold text-[11px] tracking-[0.12em] uppercase text-cocoa-900 underline underline-offset-4 hover:text-blush-700 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            >
+              CHECK
+            </button>
+          </form>
+        </div>
+
+        <div aria-live="polite" className="min-h-[20px] mt-1.5">
+          {status === "invalid" ? (
+            <p className="text-[13px] font-medium text-blush-700">
+              Please enter a valid 6-digit PIN code.
+            </p>
+          ) : status === "valid" ? (
+            // TODO Phase 8: replace with Shiprocket serviceability + estimated date.
+            <p className="text-[13px] font-medium text-sage-700">
+              We deliver across India. Exact delivery dates will show here soon.
+            </p>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-[12px] border border-sand-300 bg-cream-50">

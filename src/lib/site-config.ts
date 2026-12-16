@@ -91,7 +91,7 @@ const returnsConfig = {
 };
 
 const registeredAddress =
-  "House No. 20, Lane No. 3, Near Pitanjali Store, Faridabad, Haryana 121005, India";
+  "House No. 20, Lane No. 3, Near Pitanjali Store, Faridabad, Haryana - 121005, India";
 
 export const siteConfig: SiteConfig = {
   name: "Cocomishri",

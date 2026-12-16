@@ -5,7 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Heart,
+  MessageCircle,
   Minus,
+  Phone,
   Plus,
   Ruler,
   Share2,
@@ -130,6 +132,17 @@ export function BuySection({ product }: { product: ProductDetail }) {
       endObserver?.disconnect();
     };
   }, []);
+
+  React.useEffect(() => {
+    if (showMiniBar) {
+      document.body.dataset.productMiniBar = "true";
+    } else {
+      delete document.body.dataset.productMiniBar;
+    }
+    return () => {
+      delete document.body.dataset.productMiniBar;
+    };
+  }, [showMiniBar]);
 
   const skipGender =
     product.gender === "unisex" &&
@@ -641,7 +654,7 @@ export function BuySection({ product }: { product: ProductDetail }) {
               <p className="text-[13px] font-semibold text-cocoa-900 mb-2">
                 Delivery date
               </p>
-              <PinDeliveryCheck />
+              <PinDeliveryCheck variant="inline" />
 
               <div className="mt-3 p-3.5 bg-sand-100 flex items-start gap-3">
                 <Truck
@@ -725,45 +738,64 @@ export function BuySection({ product }: { product: ProductDetail }) {
 
             {/* m) Need-help card */}
             <div
-              className="mt-[40px] p-[14px]"
+              className="mt-[40px] p-[20px]"
               style={{
                 backgroundImage:
-                  "repeating-linear-gradient(135deg, #F8E6DF 0 8px, #FCF8F2 8px 16px)",
+                  "repeating-linear-gradient(134deg, rgba(212,145,127,.55) 0 25px, #FFFFFF 25px 39px)",
               }}
             >
-              <div className="bg-cream-50 py-[18px] px-[20px] space-y-2.5 text-cocoa-700">
-                <div className="flex items-start justify-between gap-3">
-                  <p className="text-[13px] leading-[1.5]">
-                    <span className="block font-semibold text-cocoa-900">
-                      Need any help?
-                    </span>
-                    Talk to us, we&apos;re parents too.
+              <div className="bg-[#FFFDF9] py-[22px] px-[24px]">
+                <div className="flex items-end justify-between gap-3">
+                  <p className="font-body font-light text-[16.5px] leading-[1.3] text-cocoa-900">
+                    Need any help?
+                    <br />
+                    Talk to us, we&apos;re
+                    <br />
+                    parents too.
                   </p>
                   <a
                     href={siteConfig.phoneHref}
-                    className="shrink-0 font-body font-semibold text-[11px] uppercase tracking-[0.14em] text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
+                    className="shrink-0 inline-flex items-center gap-1.5 font-body font-normal text-[14px] tracking-[0.04em] text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
                   >
-                    CALL
+                    <Phone size={18} strokeWidth={1.6} aria-hidden="true" />
+                    <span>CALL</span>
                   </a>
                 </div>
 
-                <div className="flex items-start justify-between gap-3">
-                  <p className="text-[12.5px] leading-[1.5]">
-                    We&apos;re available {siteConfig.supportHours}
+                <div className="mt-[26px] flex items-end justify-between gap-3">
+                  <p className="font-body font-light text-[13.5px] leading-[1.65] text-cocoa-500">
+                    We&apos;re available Mon &ndash; Sat
+                    <br />9 AM to 6 PM (IST)
                   </p>
                   <a
                     href={`https://wa.me/${siteConfig.whatsapp}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="shrink-0 font-body font-semibold text-[11px] uppercase tracking-[0.14em] text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
+                    className="shrink-0 inline-flex items-center gap-1.5 font-body font-normal text-[14px] tracking-[0.04em] text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
                   >
-                    WHATSAPP
+                    <MessageCircle
+                      size={18}
+                      strokeWidth={1.6}
+                      aria-hidden="true"
+                    />
+                    <span>WHATSAPP</span>
                   </a>
                 </div>
 
-                <div className="pt-1 border-t border-sand-300 text-[12px] space-y-0.5">
-                  <p>Email: {siteConfig.emails.care}</p>
-                  <p>Faridabad, Haryana</p>
+                <div className="mt-[24px] font-body font-light text-[11.5px] leading-[1.45] text-cocoa-500 space-y-1">
+                  <p>
+                    Email:{" "}
+                    <a
+                      href={`mailto:${siteConfig.emails.care}`}
+                      className="text-cocoa-500 hover:text-cocoa-900 underline underline-offset-2"
+                    >
+                      {siteConfig.emails.care}
+                    </a>
+                  </p>
+                  <p>
+                    Address: {siteConfig.legal.entityName},{" "}
+                    {siteConfig.legal.address}
+                  </p>
                 </div>
               </div>
             </div>
@@ -772,9 +804,9 @@ export function BuySection({ product }: { product: ProductDetail }) {
         <div ref={sectionEndRef} aria-hidden="true" className="h-px w-full" />
       </section>
 
-      {/* Phone/tablet sticky mini bar — pr-20 keeps WhatsAppFloat clear */}
+      {/* Phone/tablet sticky mini bar — WhatsAppFloat lifts above it via body[data-product-mini-bar] */}
       {showMiniBar ? (
-        <div className="lg:hidden fixed bottom-0 inset-x-0 z-20 bg-cream-50 border-t border-sand-300 px-4 py-2.5 pr-20 flex items-center justify-between gap-3 shadow-[0_-4px_16px_rgba(69,33,4,0.06)]">
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-cream-50 border-t border-sand-300 px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-4px_16px_rgba(69,33,4,0.06)]">
           <div className="min-w-0">
             <p className="font-body font-semibold text-[15px] text-cocoa-900 tabular-nums">
               {formatINR(product.price)}

@@ -199,6 +199,11 @@ header {
 
 a[aria-label="Chat with Cocomishri on WhatsApp"] {
   view-transition-name: site-whatsapp;
+  transition: bottom 200ms ease-out, transform 200ms;
+}
+
+body[data-product-mini-bar="true"] a[aria-label="Chat with Cocomishri on WhatsApp"] {
+  bottom: 76px;
 }
 
 @media (prefers-reduced-motion: reduce) {

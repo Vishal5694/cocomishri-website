@@ -361,10 +361,10 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         zoom: 1.25,
       },
       {
-        src: u("1611003963492-7b2a5e79f7a8"),
-        alt: "Close-up of front buttons on a yellow cotton frock",
-        focus: { x: 49, y: 41 },
-        zoom: 4,
+        src: u("1611003967145-fb3960072424"),
+        alt: "Close-up of lace trim and buttons on a yellow frock",
+        focus: { x: 49, y: 38.5 },
+        zoom: 5.2,
       },
       {
         src: u("1611003967145-fb3960072424"),
@@ -386,9 +386,9 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
       },
       {
         src: u("1611003963492-7b2a5e79f7a8"),
-        alt: "Soft hair bow detail",
-        focus: { x: 55, y: 24 },
-        zoom: 3.6,
+        alt: "Soft hem of a yellow cotton frock",
+        focus: { x: 47, y: 68 },
+        zoom: 2.6,
       },
       {
         src: u("1611003963492-7b2a5e79f7a8"),
