@@ -3,6 +3,12 @@
 export type AgeGroup = "newborn" | "infant" | "toddler" | "kids"; // 0–3M, 3–12M, 1–3Y, 4–12Y
 export type Gender = "girls" | "boys" | "unisex";
 
+export interface WearItForItem {
+  occasion: string;
+  line: string;
+  image: { src: string; alt: string };
+}
+
 export interface ProductDetail {
   slug: string;
   name: string;
@@ -17,6 +23,7 @@ export interface ProductDetail {
   ageLabel: string;
   collectionSlug: string | null;
   images: { src: string; alt: string }[];
+  wearItFor?: WearItForItem[];
 }
 
 export const AGE_GROUP_LABELS: Record<AgeGroup, string> = {
@@ -56,6 +63,24 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         alt: "Baby in a soft teal cotton top sitting on a bed",
       },
     ],
+    wearItFor: [
+      {
+        occasion: "Naming ceremony",
+        line: "Breathable cotton with gentle front ties for blessings, cuddles and long family afternoons.",
+        image: {
+          src: u("1602863211758-e35574d21b22"),
+          alt: "Baby in a soft teal cotton top sitting on a bed",
+        },
+      },
+      {
+        occasion: "Afternoon naps",
+        line: "Light enough to layer under a soft muslin swaddle when it is time to rest.",
+        image: {
+          src: u("1578178107900-e8ef3855b9cf"),
+          alt: "Baby girl in a white frock sitting on a rug",
+        },
+      },
+    ],
   },
   {
     slug: "sample-product-2",
@@ -75,6 +100,24 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
       {
         src: u("1780329942969-eb17bf426e37"),
         alt: "Baby in a printed cotton romper lying on a blue sheet",
+      },
+    ],
+    wearItFor: [
+      {
+        occasion: "Nap time",
+        line: "Soft muslin and easy leg snaps so sleepy babies stay comfortable all afternoon.",
+        image: {
+          src: u("1780329942969-eb17bf426e37"),
+          alt: "Baby in a printed cotton romper lying on a blue sheet",
+        },
+      },
+      {
+        occasion: "Morning strolls",
+        line: "Add a light knit bonnet and pram blanket for crisp morning walks.",
+        image: {
+          src: u("1625132903377-2f57b75b8a85"),
+          alt: "Little girl in an orange frock, hands on her cheeks",
+        },
       },
     ],
   },
@@ -98,6 +141,24 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         alt: "Little boy in a maroon festive kurta",
       },
     ],
+    wearItFor: [
+      {
+        occasion: "Family puja",
+        line: "Traditional silhouettes in soft cotton so little ones sit comfortably through morning rituals.",
+        image: {
+          src: u("1767796704735-f4bbd932c297"),
+          alt: "Little boy in a maroon festive kurta",
+        },
+      },
+      {
+        occasion: "Festive evenings",
+        line: "Easy to pair with soft mojris or bare feet for Diwali and family dinners.",
+        image: {
+          src: u("1625132903377-2f57b75b8a85"),
+          alt: "Little girl in an orange frock, hands on her cheeks",
+        },
+      },
+    ],
   },
   {
     slug: "sample-product-4",
@@ -117,6 +178,32 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
       {
         src: u("1611003967145-fb3960072424"),
         alt: "Toddler girl in a yellow cotton frock, arms raised, laughing",
+      },
+    ],
+    wearItFor: [
+      {
+        occasion: "Birthday party",
+        line: "With a soft hair bow and bare feet, for cake, candles and a lot of twirling.",
+        image: {
+          src: u("1611003967145-fb3960072424"),
+          alt: "Toddler girl in a yellow frock, arms up, laughing",
+        },
+      },
+      {
+        occasion: "Family photos",
+        line: "Pair it with a cream cardigan for a soft, warm look in every family picture.",
+        image: {
+          src: u("1625132903377-2f57b75b8a85"),
+          alt: "Little girl in an orange frock, hands on her cheeks",
+        },
+      },
+      {
+        occasion: "Everyday play",
+        line: "Easy enough for the park: add sandals and let them run.",
+        image: {
+          src: u("1578178107900-e8ef3855b9cf"),
+          alt: "Baby girl in a white frock sitting on a rug",
+        },
       },
     ],
   },
@@ -140,6 +227,24 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         alt: "Baby in a long-sleeve bodysuit sitting on a white bed",
       },
     ],
+    wearItFor: [
+      {
+        occasion: "Everyday layer",
+        line: "An envelope neckline and flat seams that sit smoothly under cardigans or rompers.",
+        image: {
+          src: u("1738023924766-fdf74c30d5c0"),
+          alt: "Baby in a long-sleeve bodysuit sitting on a white bed",
+        },
+      },
+      {
+        occasion: "Playtime at home",
+        line: "Soft enough on its own for tummy time on a cotton rug.",
+        image: {
+          src: u("1578178107900-e8ef3855b9cf"),
+          alt: "Baby girl in a white frock sitting on a rug",
+        },
+      },
+    ],
   },
   {
     slug: "sample-product-6",
@@ -159,6 +264,32 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
       {
         src: u("1670577628542-e5ab31abe30b"),
         alt: "Baby in denim dungarees on a wooden floor",
+      },
+    ],
+    wearItFor: [
+      {
+        occasion: "Park mornings",
+        line: "Roomy legs and soft cotton straps built for climbing, crawling and exploring.",
+        image: {
+          src: u("1670577628542-e5ab31abe30b"),
+          alt: "Baby in denim dungarees on a wooden floor",
+        },
+      },
+      {
+        occasion: "Playdates",
+        line: "Layer over a simple cotton tee for an easy, put-together playdate outfit.",
+        image: {
+          src: u("1611003967145-fb3960072424"),
+          alt: "Toddler girl in a yellow frock, arms up, laughing",
+        },
+      },
+      {
+        occasion: "Family outings",
+        line: "Durable enough for travel days while staying gentle on active little knees.",
+        image: {
+          src: u("1578178107900-e8ef3855b9cf"),
+          alt: "Baby girl in a white frock sitting on a rug",
+        },
       },
     ],
   },
