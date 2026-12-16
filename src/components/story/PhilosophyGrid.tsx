@@ -1,10 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { asset } from "@/lib/asset";
+import { getContent } from "@/content";
 import {
   resolveStoryImage,
   type StoryImageKey,
-} from "@/lib/story/story-images";
+} from "@/content/our-story";
 import { cn } from "@/lib/utils";
 
 function CollageTile({
@@ -130,14 +131,17 @@ function TextPanel({
 }
 
 export function PhilosophyGrid() {
+  const { philosophy } = getContent("ourStory");
+  const { design, mindfulness } = philosophy;
+
   return (
     <section
-      id="made-under-our-watch"
+      id={philosophy.id}
       className="pt-0 pb-[56px] md:pb-[96px] scroll-mt-0"
     >
       <div className="max-w-[1000px] mx-auto px-6 text-center mb-[56px] md:mb-[96px]">
         <p className="font-body font-light uppercase text-[22px] lg:text-[30px] leading-[1.25] text-cocoa-900">
-          No glitter, no fuss. Just softness, and it&apos;ll always be that way.
+          {philosophy.statement}
         </p>
       </div>
 
@@ -147,48 +151,38 @@ export function PhilosophyGrid() {
           <TextPanel
             heading={
               <>
-                Our design
-                <br className="hidden lg:block" /> philosophy
+                {design.headingLines[0]}
+                <br className="hidden lg:block" /> {design.headingLines[1]}
               </>
             }
-            paragraphs={[
-              "Our aim has always been simple: clothes that feel as good as they look, for little ones who never sit still.",
-              "We believe in soft fabrics, easy shapes and gentle colours. Every piece is designed for how children really move: crawling, napping, wriggling and exploring.",
-              "We love the small details too, a neat seam, a soft finish, a little Indian touch, because the little things are what children and parents remember.",
-              "And every piece is made under our own watch. Before anything reaches you, we ask one question: would we put this on our Mishri?",
-            ]}
-            linkText="Meet the family"
-            linkHref="/our-story/family"
+            paragraphs={design.paragraphs}
+            linkText={design.linkText}
+            linkHref={design.linkHref}
           />
-          <CollageBlock keys={["watch-1", "watch-2", "watch-3", "watch-4"]} />
+          <CollageBlock keys={design.imageKeys} />
         </div>
 
         {/* Row 2: Collage B + Text Panel B (phone stacks panel first, then collage) */}
         <div
-          id="softness-you-can-feel"
+          id={mindfulness.id}
           className="grid grid-cols-1 lg:grid-cols-2 gap-[8px] scroll-mt-0"
         >
           <TextPanel
             className="order-1 lg:order-2"
             heading={
               <>
-                Mindfulness
-                <br className="hidden lg:block" /> at Cocomishri
+                {mindfulness.headingLines[0]}
+                <br className="hidden lg:block" /> {mindfulness.headingLines[1]}
               </>
             }
-            boldLine="What does it mean to dress little ones mindfully?"
-            paragraphs={[
-              "A baby can't tell you when something itches. So we always start with the fabric: smooth, breathable and gentle on delicate skin.",
-              "We make every piece under our own watch, so the quality stays the same, piece after piece.",
-              "We keep our prices honest and fair for families, because good clothes for children shouldn't be a luxury.",
-              "Small steps, but they matter to us. For tips on caring for every piece,",
-            ]}
-            linkText="Fabric & care"
-            linkHref="/fabric-care"
+            boldLine={mindfulness.boldLine}
+            paragraphs={mindfulness.paragraphs}
+            linkText={mindfulness.linkText}
+            linkHref={mindfulness.linkHref}
           />
           <CollageBlock
             className="order-2 lg:order-1"
-            keys={["soft-1", "soft-2", "soft-3", "soft-4"]}
+            keys={mindfulness.imageKeys}
           />
         </div>
       </div>

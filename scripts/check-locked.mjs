@@ -113,15 +113,15 @@ if (!fs.existsSync(storyPagePath)) {
   const storySrc = stripComments(fs.readFileSync(storyPagePath, "utf8"));
   const expectedStoryOrder = [
     "data-transparent-header",
-    'id="intro"',
+    "id={content.intro.id}",
     "<StoryMosaic",
-    'id="our-little-mishri"',
-    'id="it-all-began-with-her"',
+    "id={content.mishri.id}",
+    "id={content.founders.id}",
     "<MomentsTicker",
     "<PhilosophyGrid",
-    "Ours is a family where careful stitches",
-    'href="/our-story/work-with-us"',
-    'id="our-workshop"',
+    "content.culture.line",
+    "href={content.workBand.href}",
+    "id={content.workshop.id}",
     "{collabPhoto.src",
   ];
   let prevStoryIdx = -1;

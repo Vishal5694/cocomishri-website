@@ -34,7 +34,7 @@ Photo swaps (sample → real shoot photos) are still allowed when the owner asks
 - `src/lib/story/story-nav.ts`
 - `public/images/story/founders-family.webp`
 
-Photo swaps (samples → owner's real photos: hero, workshop, founders) and real data for collaborations/careers are allowed when the owner asks, followed by `npm run lock:approve`.
+Photo swaps (samples → owner's real photos: hero, workshop, founders) and real data for collaborations/careers are allowed when the owner asks, followed by `npm run lock:approve`. Note: content lives in `src/content` (unlocked, CMS-ready).
 
 ## Product page — locked 2026-12-16
 - `src/app/products/[slug]/page.tsx`

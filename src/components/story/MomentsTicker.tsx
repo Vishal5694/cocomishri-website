@@ -1,18 +1,13 @@
+import { getContent } from "@/content";
 import { MishriCrystalIcon } from "./DashedEmblem";
 
-const MOMENTS = [
-  "Naming ceremony",
-  "First birthday",
-  "Festive days",
-  "Everyday play",
-  "Nap time",
-  "Family weddings",
-];
+const { moments } = getContent("ourStory");
+const MOMENTS = moments.items;
 
 function MomentsList({ isDuplicate = false }: { isDuplicate?: boolean }) {
   return (
     <ul
-      aria-label={isDuplicate ? undefined : "Moments we dress for"}
+      aria-label={isDuplicate ? undefined : moments.ariaLabel}
       aria-hidden={isDuplicate ? true : undefined}
       className={
         isDuplicate

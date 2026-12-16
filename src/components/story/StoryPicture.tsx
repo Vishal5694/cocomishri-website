@@ -3,7 +3,7 @@ import { asset } from "@/lib/asset";
 import {
   resolveStoryImage,
   type StoryImageKey,
-} from "@/lib/story/story-images";
+} from "@/content/our-story";
 import { cn } from "@/lib/utils";
 
 interface StoryPictureProps {

@@ -13,7 +13,9 @@
     "start": "next start",
     "lint": "eslint",
     "lock:check": "node scripts/check-locked.mjs",
-    "lock:approve": "node scripts/approve-locked.mjs"
+    "lock:approve": "node scripts/approve-locked.mjs",
+    "snapshot": "node scripts/content-snapshot.mjs",
+    "snapshot:check": "node scripts/content-snapshot.mjs --check"
   },
   "dependencies": {
     "clsx": "^2.1.1",
