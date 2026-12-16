@@ -113,8 +113,10 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         alt: "Baby in a soft teal cotton top sitting on a bed",
       },
       {
-        src: u("1578178107900-e8ef3855b9cf"),
-        alt: "Baby girl in a white frock sitting on a rug",
+        src: u("1602863211758-e35574d21b22"),
+        alt: "Close-up of teal cotton top",
+        focus: { x: 50, y: 45 },
+        zoom: 1.6,
       },
     ],
     wearItFor: [
@@ -141,8 +143,10 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         alt: "Baby in a soft teal cotton top sitting on a bed",
       },
       {
-        src: u("1578178107900-e8ef3855b9cf"),
-        alt: "Baby girl in a white frock sitting on a rug",
+        src: u("1602863211758-e35574d21b22"),
+        alt: "Close-up of teal cotton top",
+        focus: { x: 50, y: 45 },
+        zoom: 1.6,
       },
     ],
     sizes: siteConfig.ageGroups.slice(0, 3).map((label) => ({ label })),
@@ -187,8 +191,10 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         alt: "Baby in a printed cotton romper lying on a blue sheet",
       },
       {
-        src: u("1625132903377-2f57b75b8a85"),
-        alt: "Little girl in an orange frock, hands on her cheeks",
+        src: u("1780329942969-eb17bf426e37"),
+        alt: "Close-up of printed cotton romper",
+        focus: { x: 50, y: 45 },
+        zoom: 1.6,
       },
     ],
     wearItFor: [
@@ -215,8 +221,10 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         alt: "Baby in a printed cotton romper lying on a blue sheet",
       },
       {
-        src: u("1625132903377-2f57b75b8a85"),
-        alt: "Little girl in an orange frock, hands on her cheeks",
+        src: u("1780329942969-eb17bf426e37"),
+        alt: "Close-up of printed cotton romper",
+        focus: { x: 50, y: 45 },
+        zoom: 1.6,
       },
     ],
     sizes: siteConfig.ageGroups.slice(0, 4).map((label) => ({ label })),
@@ -254,11 +262,17 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Caramel", hex: "#D18F5A" },
     fabric: "100% cotton",
     ageLabel: "4–12 years",
-    collectionSlug: "festive",
+    collectionSlug: "first-birthday",
     images: [
       {
         src: u("1767796704735-f4bbd932c297"),
         alt: "Little boy in a maroon festive kurta",
+      },
+      {
+        src: u("1767796704735-f4bbd932c297"),
+        alt: "Close-up of maroon festive kurta",
+        focus: { x: 50, y: 45 },
+        zoom: 1.6,
       },
     ],
     wearItFor: [
@@ -506,8 +520,10 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         alt: "Baby in a long-sleeve bodysuit sitting on a white bed",
       },
       {
-        src: u("1578178107900-e8ef3855b9cf"),
-        alt: "Baby girl in a white frock sitting on a rug",
+        src: u("1738023924766-fdf74c30d5c0"),
+        alt: "Close-up of long-sleeve bodysuit",
+        focus: { x: 50, y: 45 },
+        zoom: 1.6,
       },
     ],
     wearItFor: [
@@ -534,8 +550,10 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         alt: "Baby in a long-sleeve bodysuit sitting on a white bed",
       },
       {
-        src: u("1578178107900-e8ef3855b9cf"),
-        alt: "Baby girl in a white frock sitting on a rug",
+        src: u("1738023924766-fdf74c30d5c0"),
+        alt: "Close-up of long-sleeve bodysuit",
+        focus: { x: 50, y: 45 },
+        zoom: 1.6,
       },
     ],
     sizes: siteConfig.ageGroups.slice(0, 3).map((label) => ({ label })),
@@ -573,11 +591,17 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Sage", hex: "#98A865" },
     fabric: "100% cotton",
     ageLabel: "1–3 years",
-    collectionSlug: "everyday-comfort",
+    collectionSlug: "first-birthday",
     images: [
       {
         src: u("1670577628542-e5ab31abe30b"),
         alt: "Baby in denim dungarees on a wooden floor",
+      },
+      {
+        src: u("1670577628542-e5ab31abe30b"),
+        alt: "Close-up of denim dungarees",
+        focus: { x: 50, y: 45 },
+        zoom: 1.6,
       },
     ],
     wearItFor: [
@@ -663,8 +687,10 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         alt: "Little girl in an orange frock, hands on her cheeks",
       },
       {
-        src: u("1611003967145-fb3960072424"),
-        alt: "Toddler girl in a yellow cotton frock, arms raised, laughing",
+        src: u("1625132903377-2f57b75b8a85"),
+        alt: "Close-up of orange cotton frock",
+        focus: { x: 50, y: 45 },
+        zoom: 1.6,
       },
     ],
     sizes: siteConfig.ageGroups.slice(1, 5).map((label) => ({ label })),
@@ -692,8 +718,10 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         alt: "Sample festive lehenga",
       },
       {
-        src: u("1625132903377-2f57b75b8a85"),
-        alt: "Little girl in an orange frock, hands on her cheeks",
+        src: u("1597294151491-1d22b38698d6"),
+        alt: "Close-up of festive lehenga",
+        focus: { x: 50, y: 45 },
+        zoom: 1.6,
       },
     ],
     sizes: siteConfig.ageGroups.slice(1, 5).map((label) => ({ label })),
@@ -721,8 +749,10 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         alt: "Baby girl in a white frock sitting on a rug",
       },
       {
-        src: u("1611003963492-7b2a5e79f7a8"),
-        alt: "Toddler girl twirling in a yellow cotton frock",
+        src: u("1578178107900-e8ef3855b9cf"),
+        alt: "Close-up of white cotton frock",
+        focus: { x: 50, y: 45 },
+        zoom: 1.6,
       },
     ],
     sizes: siteConfig.ageGroups.slice(0, 4).map((label) => ({ label })),

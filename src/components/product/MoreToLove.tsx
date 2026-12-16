@@ -22,11 +22,11 @@ function RowHeader({
   viewAllHref?: string;
 }) {
   return (
-    <div className="flex items-center gap-[20px] mb-[28px]">
-      <h2 className="font-heading font-normal text-[26px] lg:text-[32px] leading-[1.15] text-cocoa-900 whitespace-nowrap">
+    <div className="flex items-end lg:items-center justify-between gap-[12px] lg:gap-[20px] mb-[28px]">
+      <h2 className="font-heading font-normal text-[26px] lg:text-[32px] leading-[1.15] text-cocoa-900 lg:whitespace-nowrap">
         {title}
       </h2>
-      <span aria-hidden="true" className="flex-1 h-px bg-sand-300" />
+      <span aria-hidden="true" className="hidden lg:block flex-1 h-px bg-sand-300" />
       {viewAllHref ? (
         <Link
           href={viewAllHref}
