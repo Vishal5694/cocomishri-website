@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { visibleStoryLinks } from "@/lib/story/story-nav";
+import { STORY_SHELL_COPY, visibleStoryLinks } from "@/lib/story/story-nav";
 
 interface MoreFromStoryProps {
   excludeHref: string;
@@ -11,11 +11,11 @@ export function MoreFromStory({ excludeHref }: MoreFromStoryProps) {
 
   return (
     <nav
-      aria-label="More from our story"
+      aria-label={STORY_SHELL_COPY.moreHeading}
       className="pt-10 mt-12 border-t border-sand-300 space-y-4"
     >
       <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-caramel-700">
-        More from our story
+        {STORY_SHELL_COPY.moreHeading}
       </p>
       <div className="flex flex-wrap gap-2.5">
         {links.map((item) => (

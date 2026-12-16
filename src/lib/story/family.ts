@@ -9,3 +9,9 @@ export interface FamilyMember {
 
 export const FAMILY: FamilyMember[] = [];
 export const WORKSHOP_PHOTO: string | null = null;
+
+export const FAMILY_PAGE_COPY = {
+  title: "Meet the family",
+  description:
+    "The people who cut, stitch, check and fold every Cocomishri piece.",
+} as const;

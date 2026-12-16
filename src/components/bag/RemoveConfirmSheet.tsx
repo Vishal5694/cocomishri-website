@@ -4,6 +4,9 @@ import * as React from "react";
 import Image from "next/image";
 import { X } from "lucide-react";
 import type { CartLine } from "@/lib/cart/cart-store";
+import { bagContent } from "@/content/bag";
+
+const sheetText = bagContent.removeSheet;
 
 interface RemoveConfirmSheetProps {
   line: CartLine | null;
@@ -87,7 +90,7 @@ export function RemoveConfirmSheet({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={sheetText.closeAriaLabel}
           className="absolute top-2.5 right-2.5 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-cocoa-700 hover:bg-sand-100 hover:text-cocoa-900 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
         >
           <X size={18} strokeWidth={1.75} />
@@ -109,10 +112,10 @@ export function RemoveConfirmSheet({
               id="remove-sheet-heading"
               className="font-heading text-lg font-medium text-cocoa-900"
             >
-              Remove from bag?
+              {sheetText.title}
             </h2>
             <p className="text-sm text-cocoa-700 leading-snug">
-              Would you like to save it to your wishlist instead?
+              {sheetText.body}
             </p>
           </div>
         </div>
@@ -124,7 +127,7 @@ export function RemoveConfirmSheet({
             onClick={() => onRemove(line)}
             className="min-h-[44px] px-4 rounded-pill border border-cocoa-900 text-cocoa-900 font-body font-semibold text-xs tracking-[0.06em] uppercase hover:bg-sand-100 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
           >
-            REMOVE
+            {sheetText.removeLabel}
           </button>
 
           <button
@@ -132,7 +135,7 @@ export function RemoveConfirmSheet({
             onClick={() => onMoveToWishlist(line)}
             className="min-h-[44px] px-4 rounded-pill bg-cocoa-900 text-cream-50 font-body font-semibold text-xs tracking-[0.06em] uppercase hover:bg-cocoa-700 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
           >
-            MOVE TO WISHLIST
+            {sheetText.moveToWishlistLabel}
           </button>
         </div>
       </div>

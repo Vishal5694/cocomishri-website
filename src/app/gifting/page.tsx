@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import { ComingSoon } from "@/components/layout/ComingSoon";
+import { giftingPageContent } from "@/content/pages/gifting";
 
 export const metadata: Metadata = {
-  title: "Gifting",
+  title: giftingPageContent.metaTitle,
 };
 
 export default function GiftingPage() {
-  return <ComingSoon title="Gifting" eyebrow="Special Moments" />;
+  return (
+    <ComingSoon
+      title={giftingPageContent.title}
+      eyebrow={giftingPageContent.eyebrow}
+    />
+  );
 }

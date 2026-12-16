@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { CustomisationClient } from "@/components/customisation/CustomisationClient";
-import { CUSTOMISATION_CONFIG } from "@/lib/customisation-config";
+import { customisationPageContent } from "@/content/pages/customisation";
 
 export const metadata: Metadata = {
-  title: "Customisation",
-  description: CUSTOMISATION_CONFIG.subtitle,
+  title: customisationPageContent.metaTitle,
+  description: customisationPageContent.metaDescription,
 };
 
 export default function CustomisationPage() {

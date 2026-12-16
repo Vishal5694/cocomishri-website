@@ -3,6 +3,9 @@
 import * as React from "react";
 import { ChevronDown, Truck } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { bagContent } from "@/content/bag";
+
+const pinText = bagContent.pinCheck;
 
 const PIN_STORAGE_KEY = "cm_pin";
 const PIN_REGEX = /^[1-9][0-9]{5}$/;
@@ -66,8 +69,8 @@ export function PinDeliveryCheck({
               inputMode="numeric"
               maxLength={6}
               autoComplete="postal-code"
-              placeholder="Enter PIN code to check delivery"
-              aria-label="Enter PIN code to check delivery"
+              placeholder={pinText.inlinePlaceholder}
+              aria-label={pinText.inlinePlaceholder}
               value={pin}
               onChange={(e) => {
                 const digits = e.target.value.replace(/\D/g, "").slice(0, 6);
@@ -80,7 +83,7 @@ export function PinDeliveryCheck({
               type="submit"
               className="shrink-0 font-body font-semibold text-[11px] tracking-[0.12em] uppercase text-cocoa-900 underline underline-offset-4 hover:text-blush-700 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
             >
-              CHECK
+              {pinText.inlineButtonLabel}
             </button>
           </form>
         </div>
@@ -88,12 +91,12 @@ export function PinDeliveryCheck({
         <div aria-live="polite" className="min-h-[20px] mt-1.5">
           {status === "invalid" ? (
             <p className="text-[13px] font-medium text-blush-700">
-              Please enter a valid 6-digit PIN code.
+              {pinText.invalidPinMessage}
             </p>
           ) : status === "valid" ? (
             // TODO Phase 8: replace with Shiprocket serviceability + estimated date.
             <p className="text-[13px] font-medium text-sage-700">
-              We deliver across India. Exact delivery dates will show here soon.
+              {pinText.validPinMessage}
             </p>
           ) : null}
         </div>
@@ -117,8 +120,12 @@ export function PinDeliveryCheck({
             aria-hidden="true"
           />
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-sm">
-            <span className="font-semibold text-cocoa-900">Check delivery</span>
-            <span className="text-cocoa-700">Enter your PIN code to check.</span>
+            <span className="font-semibold text-cocoa-900">
+              {pinText.collapsibleTitle}
+            </span>
+            <span className="text-cocoa-700">
+              {pinText.collapsibleSubtitle}
+            </span>
           </div>
         </div>
 
@@ -142,8 +149,8 @@ export function PinDeliveryCheck({
               inputMode="numeric"
               maxLength={6}
               autoComplete="postal-code"
-              placeholder="6-digit PIN code"
-              aria-label="6-digit PIN code"
+              placeholder={pinText.collapsiblePlaceholder}
+              aria-label={pinText.collapsiblePlaceholder}
               value={pin}
               onChange={(e) => {
                 const digits = e.target.value.replace(/\D/g, "").slice(0, 6);
@@ -156,19 +163,19 @@ export function PinDeliveryCheck({
               type="submit"
               className="min-h-[44px] px-5 rounded-pill border border-cocoa-900 text-cocoa-900 text-sm font-semibold hover:bg-cocoa-900 hover:text-cream-50 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
             >
-              Check
+              {pinText.collapsibleButtonLabel}
             </button>
           </form>
 
           <div aria-live="polite" className="min-h-[20px]">
             {status === "invalid" ? (
               <p className="text-[13px] font-medium text-blush-700">
-                Please enter a valid 6-digit PIN code.
+                {pinText.invalidPinMessage}
               </p>
             ) : status === "valid" ? (
               // TODO Phase 8: replace with Shiprocket serviceability + estimated date.
               <p className="text-[13px] font-medium text-sage-700">
-                We deliver across India. Exact delivery dates will show here soon.
+                {pinText.validPinMessage}
               </p>
             ) : null}
           </div>

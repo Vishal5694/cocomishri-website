@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import { ComingSoon } from "@/components/layout/ComingSoon";
+import { returnsStartPageContent } from "@/content/pages/returns-start";
 
 export const metadata: Metadata = {
-  title: "Start a Return",
+  title: returnsStartPageContent.metaTitle,
 };
 
 export default function StartReturnPage() {
-  return <ComingSoon title="Start a Return" eyebrow="Support" />;
+  return (
+    <ComingSoon
+      title={returnsStartPageContent.title}
+      eyebrow={returnsStartPageContent.eyebrow}
+    />
+  );
 }

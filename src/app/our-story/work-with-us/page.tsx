@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Mail, MessageCircle } from "lucide-react";
 import { asset } from "@/lib/asset";
-import { CAREERS } from "@/lib/story/careers";
+import { CAREERS, CAREERS_PAGE_COPY } from "@/lib/story/careers";
 import { WORKSHOP_PHOTO } from "@/lib/story/family";
 import {
   CAREERS_SAMPLE,
@@ -21,8 +21,8 @@ const hasRealContent =
   Boolean(CAREERS.intro);
 
 export const metadata: Metadata = {
-  title: "Work with us",
-  description: "Open roles at Cocomishri.",
+  title: CAREERS_PAGE_COPY.title,
+  description: CAREERS_PAGE_COPY.description,
   ...(!hasRealContent ? { robots: { index: false, follow: false } } : {}),
 };
 
@@ -62,17 +62,17 @@ export default function WorkWithUsPage() {
       <Container>
         <div className="space-y-10">
           <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-caramel-700">
-            OUR STORY
+            {CAREERS_PAGE_COPY.eyebrow}
           </p>
 
           {!hasRealContent && !showSample ? (
             <div className="space-y-6">
               <h1 className="font-heading text-[34px] lg:text-[46px] leading-[1.15] font-medium text-cocoa-900">
-                Work with us
+                {CAREERS_PAGE_COPY.title}
               </h1>
               <div className="rounded-[16px] border border-sand-300 bg-sand-100/60 p-8 text-center">
                 <p className="text-base text-cocoa-700">
-                  Open roles will be listed here.
+                  {CAREERS_PAGE_COPY.emptyMessage}
                 </p>
               </div>
             </div>

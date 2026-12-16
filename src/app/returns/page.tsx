@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import { ComingSoon } from "@/components/layout/ComingSoon";
+import { returnsPageContent } from "@/content/pages/returns";
 
 export const metadata: Metadata = {
-  title: "Returns & Exchanges",
+  title: returnsPageContent.metaTitle,
 };
 
 export default function ReturnsPage() {
-  return <ComingSoon title="Returns & Exchanges" eyebrow="Help & Support" />;
+  return (
+    <ComingSoon
+      title={returnsPageContent.title}
+      eyebrow={returnsPageContent.eyebrow}
+    />
+  );
 }

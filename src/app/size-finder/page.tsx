@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { SizeFinderClient } from "@/components/size-finder/SizeFinderClient";
+import { sizeFinderPageContent } from "@/content/pages/size-finder";
 
 export const metadata: Metadata = {
-  title: "Size Finder",
-  description:
-    "Answer a few questions and we'll suggest the right size for your little one.",
+  title: sizeFinderPageContent.metaTitle,
+  description: sizeFinderPageContent.metaDescription,
 };
 
 export default function SizeFinderPage() {

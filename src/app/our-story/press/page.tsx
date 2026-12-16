@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { PRESS } from "@/lib/story/press";
+import { PRESS, PRESS_PAGE_COPY } from "@/lib/story/press";
 import { PRESS_SAMPLE, isSampleStoriesEnabled } from "@/lib/story/samples";
 import { Container } from "@/components/layout/Container";
 import { MoreFromStory } from "@/components/story/MoreFromStory";
@@ -11,8 +11,8 @@ import {
 import { asset } from "@/lib/asset";
 
 export const metadata: Metadata = {
-  title: "In the press",
-  description: "Where Cocomishri has been featured.",
+  title: PRESS_PAGE_COPY.title,
+  description: PRESS_PAGE_COPY.description,
   ...(PRESS.length === 0 ? { robots: { index: false, follow: false } } : {}),
 };
 
@@ -39,7 +39,10 @@ export default function PressPage() {
   return (
     <section className="w-full bg-cream-50 py-12 lg:py-16">
       <Container>
-        <StorySplitHeader smallLine="FRESH OFF" bigLine="THE PRESS" />
+        <StorySplitHeader
+          smallLine={PRESS_PAGE_COPY.headerSmallLine}
+          bigLine={PRESS_PAGE_COPY.headerBigLine}
+        />
 
         <div className="mt-10">
           {items.length === 0 ? (

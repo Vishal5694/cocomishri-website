@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
-import { PLAYLISTS } from "@/lib/story/lullabies";
+import { LULLABIES_PAGE_COPY, PLAYLISTS } from "@/lib/story/lullabies";
 import { PLAYLISTS_SAMPLE, isSampleStoriesEnabled } from "@/lib/story/samples";
 import { Container } from "@/components/layout/Container";
 import { MoreFromStory } from "@/components/story/MoreFromStory";
 import { LullabiesPlayer } from "@/components/story/LullabiesPlayer";
 
 export const metadata: Metadata = {
-  title: "Mishri lullabies",
-  description: "Playlists for naps, play and car rides.",
+  title: LULLABIES_PAGE_COPY.title,
+  description: LULLABIES_PAGE_COPY.description,
   ...(PLAYLISTS.length === 0
     ? { robots: { index: false, follow: false } }
     : {}),
@@ -24,18 +24,18 @@ export default function LullabiesPage() {
           <div className="space-y-8">
             <div className="max-w-[640px] space-y-3">
               <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-caramel-700">
-                OUR STORY
+                {LULLABIES_PAGE_COPY.eyebrow}
               </p>
               <h1 className="font-heading text-[34px] lg:text-[46px] leading-[1.15] font-medium text-cocoa-900">
-                Mishri lullabies
+                {LULLABIES_PAGE_COPY.title}
               </h1>
               <p className="text-base lg:text-[17px] text-cocoa-700">
-                Playlists for naps, play and car rides.
+                {LULLABIES_PAGE_COPY.description}
               </p>
             </div>
             <div className="rounded-[16px] border border-sand-300 bg-sand-100/60 p-8 text-center">
               <p className="text-base text-cocoa-700">
-                Our first playlists are on the way.
+                {LULLABIES_PAGE_COPY.emptyMessage}
               </p>
             </div>
           </div>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { asset } from "@/lib/asset";
-import { FAMILY, WORKSHOP_PHOTO } from "@/lib/story/family";
+import { FAMILY, FAMILY_PAGE_COPY, WORKSHOP_PHOTO } from "@/lib/story/family";
 import { FAMILY_SAMPLE, isSampleStoriesEnabled } from "@/lib/story/samples";
 import { Container } from "@/components/layout/Container";
 import { MoreFromStory } from "@/components/story/MoreFromStory";
@@ -9,9 +9,8 @@ import { SampleTag } from "@/components/story/StoryHeaderDivider";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Meet the family",
-  description:
-    "The people who cut, stitch, check and fold every Cocomishri piece.",
+  title: FAMILY_PAGE_COPY.title,
+  description: FAMILY_PAGE_COPY.description,
   ...(FAMILY.length === 0 && !WORKSHOP_PHOTO
     ? { robots: { index: false, follow: false } }
     : {}),
@@ -27,7 +26,7 @@ export default function FamilyPage() {
   return (
     <section className="w-full bg-cream-50 pt-8 pb-12 md:pt-12 lg:pb-16">
       <Container>
-        <h1 className="sr-only">Meet the family</h1>
+        <h1 className="sr-only">{FAMILY_PAGE_COPY.title}</h1>
 
         {/* Hero */}
         <div className="flex flex-col items-center text-center">

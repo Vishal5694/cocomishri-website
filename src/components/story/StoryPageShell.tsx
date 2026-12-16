@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Container } from "@/components/layout/Container";
 import { MoreFromStory } from "./MoreFromStory";
+import { STORY_SHELL_COPY } from "@/lib/story/story-nav";
 
 interface StoryPageShellProps {
   title: string;
@@ -23,7 +24,7 @@ export function StoryPageShell({
         <div className="max-w-[640px] space-y-3">
           {!hideEyebrow ? (
             <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-caramel-700">
-              OUR STORY
+              {STORY_SHELL_COPY.eyebrow}
             </p>
           ) : null}
           <h1 className="font-heading text-[34px] lg:text-[46px] leading-[1.15] font-medium text-cocoa-900">

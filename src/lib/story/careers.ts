@@ -24,3 +24,10 @@ export const CAREERS: {
   location: null,
   apply: null,
 };
+
+export const CAREERS_PAGE_COPY = {
+  title: "Work with us",
+  description: "Open roles at Cocomishri.",
+  eyebrow: "OUR STORY",
+  emptyMessage: "Open roles will be listed here.",
+} as const;

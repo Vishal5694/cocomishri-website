@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import { ComingSoon } from "@/components/layout/ComingSoon";
+import { shopPageContent } from "@/content/pages/shop";
 
 export const metadata: Metadata = {
-  title: "Shop",
+  title: shopPageContent.metaTitle,
 };
 
 export default function ShopPage() {
-  return <ComingSoon title="Shop" eyebrow="Collection" />;
+  return (
+    <ComingSoon
+      title={shopPageContent.title}
+      eyebrow={shopPageContent.eyebrow}
+    />
+  );
 }

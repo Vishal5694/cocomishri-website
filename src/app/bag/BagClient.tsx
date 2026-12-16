@@ -18,6 +18,7 @@ import { BagTrustRow } from "@/components/bag/BagTrustRow";
 import { PinDeliveryCheck } from "@/components/bag/PinDeliveryCheck";
 import { RemoveConfirmSheet } from "@/components/bag/RemoveConfirmSheet";
 import { cn } from "@/lib/utils";
+import { bagContent } from "@/content/bag";
 
 export function BagClient() {
   const {
@@ -204,23 +205,25 @@ export function BagClient() {
           <div className="flex flex-col items-center text-center py-8 lg:py-14 space-y-5">
             <div className="space-y-2">
               <h1 className="font-heading text-[32px] lg:text-[36px] leading-[1.2] font-medium text-cocoa-900">
-                Your bag is empty
+                {bagContent.empty.title}
               </h1>
               <p className="text-sm sm:text-base text-cocoa-700">
-                Little things you love will wait here.
+                {bagContent.empty.subtitle}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-              <Link href="/">
-                <Button variant="primary">Continue shopping</Button>
+              <Link href={bagContent.empty.continueShoppingHref}>
+                <Button variant="primary">
+                  {bagContent.empty.continueShoppingLabel}
+                </Button>
               </Link>
               {!user ? (
                 <Button
                   variant="secondary"
                   onClick={(e) => openSignIn(e.currentTarget)}
                 >
-                  Sign in
+                  {bagContent.empty.signInLabel}
                 </Button>
               ) : null}
             </div>
@@ -231,7 +234,7 @@ export function BagClient() {
                 onClick={handleAddSamplePreview}
                 className="min-h-[44px] px-3 text-sm font-medium text-blush-700 underline underline-offset-2 hover:text-cocoa-900 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
               >
-                Add sample items (preview)
+                {bagContent.empty.addSamplesLabel}
               </button>
             ) : null}
 
@@ -401,7 +404,8 @@ export function BagClient() {
                   {totals.appliedCoupon ? (
                     <div className="flex items-center justify-between gap-2 rounded-pill bg-white border border-sand-300 px-3.5 py-2 min-h-[44px]">
                       <span className="text-[13px] font-medium text-cocoa-900">
-                        {totals.appliedCoupon.code} applied ·{" "}
+                        {totals.appliedCoupon.code}{" "}
+                        {bagContent.coupon.appliedSeparator}{" "}
                         {totals.appliedCoupon.label}
                       </span>
                       <button
@@ -410,7 +414,7 @@ export function BagClient() {
                           removeCoupon();
                           setCouponError(null);
                         }}
-                        aria-label="Remove coupon"
+                        aria-label={bagContent.coupon.removeAriaLabel}
                         className="inline-flex items-center gap-1 text-[13px] font-medium text-blush-700 underline underline-offset-2 hover:text-cocoa-900 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                       >
                         <X size={14} aria-hidden="true" />
@@ -426,15 +430,15 @@ export function BagClient() {
                           setCouponInput(e.target.value);
                           if (couponError) setCouponError(null);
                         }}
-                        placeholder="Coupon code"
-                        aria-label="Coupon code"
+                        placeholder={bagContent.coupon.placeholder}
+                        aria-label={bagContent.coupon.ariaLabel}
                         className="flex-1 min-w-0 h-11 rounded-pill border border-sand-300 bg-white px-4 text-sm text-cocoa-900 placeholder:text-cocoa-500 outline-none focus:border-blush-700"
                       />
                       <button
                         type="submit"
                         className="min-h-[44px] px-5 rounded-pill border border-cocoa-900 text-cocoa-900 text-sm font-semibold hover:bg-cocoa-900 hover:text-cream-50 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                       >
-                        Apply
+                        {bagContent.coupon.applyLabel}
                       </button>
                     </form>
                   )}
@@ -497,7 +501,7 @@ export function BagClient() {
                         className="shrink-0 text-blush-700"
                         aria-hidden="true"
                       />
-                      <span>Sending a gift?</span>
+                      <span>{bagContent.giftNote.heading}</span>
                     </div>
 
                     <button
@@ -506,7 +510,9 @@ export function BagClient() {
                       onClick={() => setIsGiftNoteOpen((prev) => !prev)}
                       className="min-h-[44px] inline-flex items-center text-sm font-medium text-blush-700 underline underline-offset-2 hover:text-cocoa-900 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                     >
-                      {hasGiftNoteText ? "Edit gift note" : "Add a free note"}
+                      {hasGiftNoteText
+                        ? bagContent.giftNote.editLabel
+                        : bagContent.giftNote.addLabel}
                     </button>
                   </div>
 
@@ -534,12 +540,12 @@ export function BagClient() {
                           onChange={(e) =>
                             setGiftNote(e.target.value.length > 0, e.target.value)
                           }
-                          placeholder="Write a few words for the little one and their family"
-                          aria-label="Gift note message"
+                          placeholder={bagContent.giftNote.placeholder}
+                          aria-label={bagContent.giftNote.ariaLabel}
                           className="w-full rounded-[12px] border border-sand-300 bg-white p-3 text-sm text-cocoa-900 placeholder:text-cocoa-500 outline-none focus:border-blush-700 focus:ring-2 focus:ring-blush-500/30"
                         />
                         <div className="flex items-center justify-between text-xs text-cocoa-700">
-                          <span>We&apos;ll tuck your note inside the parcel.</span>
+                          <span>{bagContent.giftNote.helpLine}</span>
                           <span className="tabular-nums">
                             {giftNote.text.length} / {CART_CONFIG.giftNoteMaxChars}
                           </span>
@@ -554,7 +560,7 @@ export function BagClient() {
                             }}
                             className="min-h-[44px] inline-flex items-center text-xs font-medium text-blush-700 underline underline-offset-2 hover:text-cocoa-900 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                           >
-                            Remove note
+                            {bagContent.giftNote.removeLabel}
                           </button>
                         ) : null}
                       </div>
@@ -582,7 +588,7 @@ export function BagClient() {
             {recommendations.length > 0 ? (
               <section className="pt-8 border-t border-sand-300 space-y-5">
                 <h2 className="font-heading text-[24px] lg:text-[28px] font-medium text-cocoa-900">
-                  You may also like
+                  {bagContent.recommendations.heading}
                 </h2>
 
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">

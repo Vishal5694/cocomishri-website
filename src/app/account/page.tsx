@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { AccountClient } from "./AccountClient";
+import { accountPageContent } from "@/content/pages/account";
 
 export const metadata: Metadata = {
-  title: "Account",
+  title: accountPageContent.metaTitle,
 };
 
 export default function AccountPage() {

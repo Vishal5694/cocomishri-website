@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { formatMaskedPhone } from "@/lib/auth/auth-config";
 import { SignInFlow } from "@/components/auth/SignInModal";
 import { cn } from "@/lib/utils";
+import { accountPageContent } from "@/content/pages/account";
 
 export function AccountClient() {
   const { user, isLoaded, signOut, updateProfile } = useAuth();
@@ -37,7 +38,7 @@ export function AccountClient() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-sand-300">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.14em] uppercase text-cocoa-700 mb-1">
-            Your Account
+            {accountPageContent.eyebrow}
           </p>
           <h1 className="font-heading text-3xl sm:text-4xl font-medium text-cocoa-900">
             Hi, {displayName}
@@ -50,7 +51,7 @@ export function AccountClient() {
           className="inline-flex items-center gap-2 self-start sm:self-auto px-5 py-2.5 rounded-pill border border-sand-300 bg-white text-sm font-medium text-blush-700 hover:bg-sand-100 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
         >
           <LogOut size={16} />
-          <span>Sign out</span>
+          <span>{accountPageContent.signOutLabel}</span>
         </button>
       </div>
 

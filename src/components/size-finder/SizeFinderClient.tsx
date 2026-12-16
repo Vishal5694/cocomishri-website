@@ -10,6 +10,7 @@ import {
 } from "@/lib/size-finder";
 import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
+import { sizeFinderPageContent } from "@/content/pages/size-finder";
 
 interface FormErrors {
   age?: string;
@@ -19,26 +20,7 @@ interface FormErrors {
   waist?: string;
 }
 
-const HOW_TO_MEASURE_TIPS = [
-  {
-    title: "Height",
-    detail: "No shoes, back against a wall, mark the top of the head.",
-  },
-  {
-    title: "Weight",
-    detail:
-      "On a home scale; for babies, weigh yourself with and without baby.",
-  },
-  {
-    title: "Chest",
-    detail: "Around the fullest part, under the arms, tape snug not tight.",
-  },
-  {
-    title: "Waist",
-    detail:
-      "Around the natural waist, or just above the belly button for babies.",
-  },
-] as const;
+const HOW_TO_MEASURE_TIPS = sizeFinderPageContent.howToMeasureTips;
 
 export function SizeFinderClient() {
   const [age, setAge] = React.useState("");

@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
 import { ComingSoon } from "@/components/layout/ComingSoon";
+import { privacyPageContent } from "@/content/pages/privacy";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy",
+  title: privacyPageContent.metaTitle,
 };
 
 export default function PrivacyPage() {
-  return <ComingSoon title="Privacy Policy" eyebrow="Legal" />;
+  return (
+    <ComingSoon
+      title={privacyPageContent.title}
+      eyebrow={privacyPageContent.eyebrow}
+    />
+  );
 }

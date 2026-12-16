@@ -27,6 +27,17 @@ import {
 } from "@/lib/catalog/product-detail";
 import { cartActions } from "@/lib/cart/cart-store";
 import { formatINR, siteConfig } from "@/lib/site-config";
+import { productPageContent } from "@/content/product-page";
+
+function fillTokens(
+  template: string,
+  values: Record<string, string | number>
+): string {
+  return Object.entries(values).reduce(
+    (acc, [k, v]) => acc.replaceAll(`{${k}}`, String(v)),
+    template
+  );
+}
 import { useFavourites } from "@/lib/storage/useFavourites";
 import { showToast } from "@/lib/ui/toast-store";
 import { cn } from "@/lib/utils";
@@ -281,24 +292,25 @@ export function BuySection({ product }: { product: ProductDetail }) {
     },
     {
       id: "shipping",
-      title: "Shipping & payment",
+      title: productPageContent.accordions.shipping.title,
       content: (
         <div className="space-y-2 text-[13.5px] leading-[1.7] text-cocoa-700">
           <p>
             {siteConfig.shipping.prepaidFree
-              ? "Free shipping on all prepaid orders."
-              : "Standard shipping applies on prepaid orders."}{" "}
-            Cash on delivery is {formatINR(siteConfig.shipping.codFee)} extra,
-            available on orders up to{" "}
-            {formatINR(siteConfig.shipping.codMaxOrderValue)}.
+              ? productPageContent.accordions.shipping.prepaidFreeText
+              : productPageContent.accordions.shipping.prepaidStandardText}{" "}
+            {fillTokens(productPageContent.accordions.shipping.codTemplate, {
+              codFee: formatINR(siteConfig.shipping.codFee),
+              codLimit: formatINR(siteConfig.shipping.codMaxOrderValue),
+            })}
           </p>
-          <p>Pay by UPI, cards, and netbanking.</p>
+          <p>{productPageContent.accordions.shipping.paymentLine}</p>
           <p>
             <Link
-              href="/shipping"
+              href={productPageContent.accordions.shipping.linkHref}
               className="font-semibold text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
             >
-              Shipping policy
+              {productPageContent.accordions.shipping.linkLabel}
             </Link>
           </p>
         </div>
@@ -306,25 +318,21 @@ export function BuySection({ product }: { product: ProductDetail }) {
     },
     {
       id: "returns",
-      title: "Returns & exchange",
+      title: productPageContent.accordions.returns.title,
       content: (
         <div className="space-y-2 text-[13.5px] leading-[1.7] text-cocoa-700">
           <p>
-            {siteConfig.returns.windowDays}-day returns and exchanges. Items
-            must be unworn, unwashed, with tags on and packaging intact. Sale,
-            innerwear and personalised items can&apos;t be returned.
+            {fillTokens(productPageContent.accordions.returns.line1Template, {
+              windowDays: siteConfig.returns.windowDays,
+            })}
           </p>
-          <p>
-            Free return pickup. &ldquo;Changed my mind&rdquo; returns receive
-            store credit. An unboxing video is needed for every return or
-            exchange.
-          </p>
+          <p>{productPageContent.accordions.returns.line2}</p>
           <p>
             <Link
-              href="/returns"
+              href={productPageContent.accordions.returns.linkHref}
               className="font-semibold text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
             >
-              Returns policy
+              {productPageContent.accordions.returns.linkLabel}
             </Link>
           </p>
         </div>
@@ -332,20 +340,16 @@ export function BuySection({ product }: { product: ProductDetail }) {
     },
     {
       id: "personalise",
-      title: "Make it personal",
+      title: productPageContent.accordions.personalise.title,
       content: (
         <div className="space-y-2 text-[13.5px] leading-[1.7] text-cocoa-700">
-          <p>
-            Name or initials embroidery, made-to-measure sizing and matching
-            family or sibling sets. Prices and timelines are confirmed for each
-            request.
-          </p>
+          <p>{productPageContent.accordions.personalise.body}</p>
           <div className="flex flex-wrap gap-4 pt-1">
             <Link
-              href="/customisation"
+              href={productPageContent.accordions.personalise.customLinkHref}
               className="font-semibold text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
             >
-              Customise
+              {productPageContent.accordions.personalise.customLinkLabel}
             </Link>
             <a
               href={`https://wa.me/${siteConfig.whatsapp}`}
@@ -353,7 +357,7 @@ export function BuySection({ product }: { product: ProductDetail }) {
               rel="noopener noreferrer"
               className="font-semibold text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
             >
-              Ask on WhatsApp
+              {productPageContent.accordions.personalise.whatsappLinkLabel}
             </a>
           </div>
         </div>
@@ -740,13 +744,14 @@ export function BuySection({ product }: { product: ProductDetail }) {
                 <div className="text-[12.5px] leading-[1.55] text-cocoa-700 space-y-0.5">
                   <p className="text-cocoa-900 font-medium">
                     {siteConfig.shipping.prepaidFree
-                      ? "Free delivery on all prepaid orders."
-                      : "Prepaid delivery available across India."}
+                      ? productPageContent.deliveryBox.prepaidFreeText
+                      : productPageContent.deliveryBox.prepaidStandardText}
                   </p>
                   <p className="italic">
-                    Cash on delivery available on orders up to{" "}
-                    {formatINR(siteConfig.shipping.codMaxOrderValue)} (
-                    {formatINR(siteConfig.shipping.codFee)} extra).
+                    {fillTokens(productPageContent.deliveryBox.codTemplate, {
+                      codLimit: formatINR(siteConfig.shipping.codMaxOrderValue),
+                      codFee: formatINR(siteConfig.shipping.codFee),
+                    })}
                   </p>
                 </div>
               </div>
@@ -831,25 +836,26 @@ export function BuySection({ product }: { product: ProductDetail }) {
               <div className="bg-[#FFFDF9] py-[22px] px-[24px]">
                 <div className="flex items-end justify-between gap-3">
                   <p className="font-body font-light text-[16.5px] leading-[1.3] text-cocoa-900">
-                    Need any help?
+                    {productPageContent.helpCard.headingLines[0]}
                     <br />
-                    Talk to us, we&apos;re
+                    {productPageContent.helpCard.headingLines[1]}
                     <br />
-                    parents too.
+                    {productPageContent.helpCard.headingLines[2]}
                   </p>
                   <a
                     href={siteConfig.phoneHref}
                     className="shrink-0 inline-flex items-center gap-1.5 font-body font-normal text-[14px] tracking-[0.04em] text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
                   >
                     <Phone size={18} strokeWidth={1.6} aria-hidden="true" />
-                    <span>CALL</span>
+                    <span>{productPageContent.helpCard.callLabel}</span>
                   </a>
                 </div>
 
                 <div className="mt-[26px] flex items-end justify-between gap-3">
                   <p className="font-body font-light text-[13.5px] leading-[1.65] text-cocoa-500">
-                    We&apos;re available Mon &ndash; Sat
-                    <br />9 AM to 6 PM (IST)
+                    {productPageContent.helpCard.availabilityLines[0]}
+                    <br />
+                    {productPageContent.helpCard.availabilityLines[1]}
                   </p>
                   <a
                     href={`https://wa.me/${siteConfig.whatsapp}`}
@@ -862,13 +868,13 @@ export function BuySection({ product }: { product: ProductDetail }) {
                       strokeWidth={1.6}
                       aria-hidden="true"
                     />
-                    <span>WHATSAPP</span>
+                    <span>{productPageContent.helpCard.whatsappLabel}</span>
                   </a>
                 </div>
 
                 <div className="mt-[24px] font-body font-light text-[11.5px] leading-[1.45] text-cocoa-500 space-y-1">
                   <p>
-                    Email:{" "}
+                    {productPageContent.helpCard.emailLabel}{" "}
                     <a
                       href={`mailto:${siteConfig.emails.care}`}
                       className="text-cocoa-500 hover:text-cocoa-900 underline underline-offset-2"
@@ -877,8 +883,8 @@ export function BuySection({ product }: { product: ProductDetail }) {
                     </a>
                   </p>
                   <p>
-                    Address: {siteConfig.legal.entityName},{" "}
-                    {siteConfig.legal.address}
+                    {productPageContent.helpCard.addressLabel}{" "}
+                    {siteConfig.legal.entityName}, {siteConfig.legal.address}
                   </p>
                 </div>
               </div>

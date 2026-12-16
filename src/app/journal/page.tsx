@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { asset } from "@/lib/asset";
-import { STORIES } from "@/lib/story/journal";
+import { JOURNAL_PAGE_COPY, STORIES } from "@/lib/story/journal";
 import { STORIES_SAMPLE, isSampleStoriesEnabled } from "@/lib/story/samples";
 import { Container } from "@/components/layout/Container";
 import { MoreFromStory } from "@/components/story/MoreFromStory";
@@ -12,8 +12,8 @@ import {
 } from "@/components/story/StoryHeaderDivider";
 
 export const metadata: Metadata = {
-  title: "Little stories",
-  description: "Notes for parents, from our family to yours.",
+  title: JOURNAL_PAGE_COPY.title,
+  description: JOURNAL_PAGE_COPY.description,
   ...(STORIES.length === 0
     ? { robots: { index: false, follow: false } }
     : {}),
@@ -37,7 +37,10 @@ export default function JournalPage() {
   return (
     <section className="w-full bg-cream-50 py-12 lg:py-16">
       <Container>
-        <StorySplitHeader smallLine="FROM OUR FAMILY" bigLine="LITTLE STORIES" />
+        <StorySplitHeader
+          smallLine={JOURNAL_PAGE_COPY.headerSmallLine}
+          bigLine={JOURNAL_PAGE_COPY.headerBigLine}
+        />
 
         <div className="mt-10">
           {items.length === 0 ? (

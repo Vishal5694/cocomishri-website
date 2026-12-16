@@ -28,6 +28,11 @@ export const STORY_NAV: readonly StoryNavItem[] = [
   },
 ];
 
+export const STORY_SHELL_COPY = {
+  eyebrow: "OUR STORY",
+  moreHeading: "More from our story",
+} as const;
+
 export function visibleStoryLinks(): StoryNavItem[] {
   const showPreview = process.env.NEXT_PUBLIC_SHOW_SAMPLE_PRODUCTS === "true";
   return STORY_NAV.filter((item) =>
