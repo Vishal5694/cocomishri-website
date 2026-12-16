@@ -160,6 +160,25 @@
   animation: moments-marquee 30s linear infinite;
 }
 
+@keyframes soft-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-4px);
+  }
+  40%,
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-soft-shake {
+  animation: soft-shake 320ms ease-in-out;
+}
+
 .group:hover .animate-moments-marquee {
   animation-play-state: paused;
 }

@@ -1,0 +1,811 @@
+"use client";
+
+import * as React from "react";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  Heart,
+  Minus,
+  Plus,
+  Ruler,
+  Share2,
+  Truck,
+} from "lucide-react";
+import { PinDeliveryCheck } from "@/components/bag/PinDeliveryCheck";
+import { MishriCrystalIcon } from "@/components/story/DashedEmblem";
+import { cropStyle } from "@/lib/catalog/image-crop";
+import {
+  AGE_GROUP_LABELS,
+  GENDER_LABELS,
+  type ProductDetail,
+  type ProductSizeOption,
+} from "@/lib/catalog/product-detail";
+import { cartActions } from "@/lib/cart/cart-store";
+import { formatINR, siteConfig } from "@/lib/site-config";
+import { useFavourites } from "@/lib/storage/useFavourites";
+import { showToast } from "@/lib/ui/toast-store";
+import { cn } from "@/lib/utils";
+
+const HEADER_OFFSET = 88;
+
+export function BuySection({ product }: { product: ProductDetail }) {
+  const gallery = React.useMemo(
+    () =>
+      (product.gallery && product.gallery.length > 0
+        ? product.gallery
+        : product.images
+      ).slice(0, 10),
+    [product.gallery, product.images]
+  );
+
+  const sizes = React.useMemo<ProductSizeOption[]>(
+    () =>
+      product.sizes && product.sizes.length > 0
+        ? product.sizes
+        : siteConfig.ageGroups.slice(0, 4).map((label) => ({ label })),
+    [product.sizes]
+  );
+
+  const [selectedSize, setSelectedSize] = React.useState<string | null>(null);
+  const [sizeError, setSizeError] = React.useState(false);
+  const [shaking, setShaking] = React.useState(false);
+  const [addedFeedback, setAddedFeedback] = React.useState(false);
+  const [openAccordion, setOpenAccordion] = React.useState<string | null>(null);
+  const [carouselIdx, setCarouselIdx] = React.useState(0);
+  const [stickyTop, setStickyTop] = React.useState<number>(HEADER_OFFSET);
+  const [showMiniBar, setShowMiniBar] = React.useState(false);
+
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  const carouselRef = React.useRef<HTMLDivElement>(null);
+  const mainAddBtnRef = React.useRef<HTMLButtonElement>(null);
+  const sectionEndRef = React.useRef<HTMLDivElement>(null);
+
+  const { isFavourite, toggleFavourite } = useFavourites();
+  const saved = isFavourite(product.slug);
+
+  // Desktop sticky top calculation (Nicobar rule)
+  React.useEffect(() => {
+    const el = panelRef.current;
+    if (!el) return;
+
+    const updateTop = () => {
+      const panelHeight = el.offsetHeight;
+      const nextTop = Math.min(
+        HEADER_OFFSET,
+        window.innerHeight - panelHeight - 24
+      );
+      setStickyTop(nextTop);
+    };
+
+    updateTop();
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(updateTop)
+        : null;
+    ro?.observe(el);
+    window.addEventListener("resize", updateTop);
+
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", updateTop);
+    };
+  }, [openAccordion, sizeError]);
+
+  // Mobile sticky mini bar visibility: show when main button is above viewport and footer/bottom is not reached
+  React.useEffect(() => {
+    const btn = mainAddBtnRef.current;
+    const end = sectionEndRef.current;
+    if (!btn || typeof IntersectionObserver === "undefined") return;
+
+    let btnPassed = false;
+    let footerNear = false;
+
+    const sync = () => setShowMiniBar(btnPassed && !footerNear);
+
+    const btnObserver = new IntersectionObserver(
+      ([entry]) => {
+        btnPassed =
+          !entry.isIntersecting && entry.boundingClientRect.top < 0;
+        sync();
+      },
+      { threshold: 0 }
+    );
+    btnObserver.observe(btn);
+
+    let endObserver: IntersectionObserver | null = null;
+    if (end) {
+      endObserver = new IntersectionObserver(
+        ([entry]) => {
+          footerNear =
+            entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight;
+          sync();
+        },
+        { threshold: 0 }
+      );
+      endObserver.observe(end);
+    }
+
+    return () => {
+      btnObserver.disconnect();
+      endObserver?.disconnect();
+    };
+  }, []);
+
+  const skipGender =
+    product.gender === "unisex" &&
+    (product.ageGroup === "newborn" || product.ageGroup === "infant");
+  const categorySlug = product.category.toLowerCase().replace(/\s+/g, "-");
+
+  const crumbs = [
+    { label: "Home", href: "/" },
+    {
+      label: AGE_GROUP_LABELS[product.ageGroup],
+      href: `/shop?age=${product.ageGroup}`,
+    },
+    ...(skipGender
+      ? []
+      : [
+          {
+            label: GENDER_LABELS[product.gender],
+            href: `/shop?age=${product.ageGroup}&gender=${product.gender}`,
+          },
+        ]),
+    {
+      label: product.category,
+      href: skipGender
+        ? `/shop?age=${product.ageGroup}&category=${categorySlug}`
+        : `/shop?age=${product.ageGroup}&gender=${product.gender}&category=${categorySlug}`,
+    },
+  ];
+
+  const handleShare = async () => {
+    const url = window.location.href;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      try {
+        await navigator.share({ title: product.name, url });
+        return;
+      } catch {
+        // User cancelled or share failed; fall back to clipboard if not AbortError
+      }
+    }
+    try {
+      await navigator.clipboard?.writeText(url);
+      showToast({ message: "Link copied" });
+    } catch {
+      showToast({ message: "Link copied" });
+    }
+  };
+
+  const handleAddToBag = () => {
+    if (!selectedSize) {
+      setSizeError(true);
+      setShaking(false);
+      window.requestAnimationFrame(() => setShaking(true));
+      window.setTimeout(() => setShaking(false), 360);
+      return;
+    }
+
+    setSizeError(false);
+    cartActions.addItem(
+      {
+        productId: product.slug,
+        slug: product.slug,
+        name: product.name,
+        image: gallery[0]?.src ?? product.images[0]?.src ?? "",
+        colour: product.colour.name,
+        size: selectedSize,
+        unitPrice: product.price,
+      },
+      1
+    );
+    setAddedFeedback(true);
+    window.setTimeout(() => setAddedFeedback(false), 1500);
+  };
+
+  const handleCarouselScroll = () => {
+    const el = carouselRef.current;
+    if (!el || el.clientWidth === 0) return;
+    const idx = Math.round(el.scrollLeft / el.clientWidth);
+    if (idx !== carouselIdx && idx >= 0 && idx < gallery.length) {
+      setCarouselIdx(idx);
+    }
+  };
+
+  const scrollToSlide = (idx: number) => {
+    const el = carouselRef.current;
+    if (!el) return;
+    el.scrollTo({
+      left: idx * el.clientWidth,
+      behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
+    setCarouselIdx(idx);
+  };
+
+  const accordionItems = [
+    ...(product.description
+      ? [
+          {
+            id: "description",
+            title: "Description",
+            content: (
+              <p className="text-[13.5px] leading-[1.7] text-cocoa-700">
+                {product.description}
+              </p>
+            ),
+          },
+        ]
+      : []),
+    {
+      id: "fabric-care",
+      title: "Fabric & care",
+      content: (
+        <div className="space-y-2 text-[13.5px] leading-[1.7] text-cocoa-700">
+          <p className="font-medium text-cocoa-900">Fabric: {product.fabric}</p>
+          {product.care && product.care.length > 0 ? (
+            <ul className="list-disc pl-5 space-y-1">
+              {product.care.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ),
+    },
+    {
+      id: "shipping",
+      title: "Shipping & payment",
+      content: (
+        <div className="space-y-2 text-[13.5px] leading-[1.7] text-cocoa-700">
+          <p>
+            {siteConfig.shipping.prepaidFree
+              ? "Free shipping on all prepaid orders."
+              : "Standard shipping applies on prepaid orders."}{" "}
+            Cash on delivery is {formatINR(siteConfig.shipping.codFee)} extra,
+            available on orders up to{" "}
+            {formatINR(siteConfig.shipping.codMaxOrderValue)}.
+          </p>
+          <p>Pay by UPI, cards, and netbanking.</p>
+          <p>
+            <Link
+              href="/shipping"
+              className="font-semibold text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
+            >
+              Shipping policy
+            </Link>
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "returns",
+      title: "Returns & exchange",
+      content: (
+        <div className="space-y-2 text-[13.5px] leading-[1.7] text-cocoa-700">
+          <p>
+            {siteConfig.returns.windowDays}-day returns and exchanges. Items
+            must be unworn, unwashed, with tags on and packaging intact. Sale,
+            innerwear and personalised items can&apos;t be returned.
+          </p>
+          <p>
+            Free return pickup. &ldquo;Changed my mind&rdquo; returns receive
+            store credit. An unboxing video is needed for every return or
+            exchange.
+          </p>
+          <p>
+            <Link
+              href="/returns"
+              className="font-semibold text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
+            >
+              Returns policy
+            </Link>
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: "personalise",
+      title: "Make it personal",
+      content: (
+        <div className="space-y-2 text-[13.5px] leading-[1.7] text-cocoa-700">
+          <p>
+            Name or initials embroidery, made-to-measure sizing and matching
+            family or sibling sets. Prices and timelines are confirmed for each
+            request.
+          </p>
+          <div className="flex flex-wrap gap-4 pt-1">
+            <Link
+              href="/customisation"
+              className="font-semibold text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
+            >
+              Customise
+            </Link>
+            <a
+              href={`https://wa.me/${siteConfig.whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
+            >
+              Ask on WhatsApp
+            </a>
+          </div>
+        </div>
+      ),
+    },
+  ];
+
+  const primaryImage = gallery[0] ?? product.images[0];
+
+  return (
+    <>
+      <section
+        aria-label="Purchase options and gallery"
+        className="w-full border-t border-sand-300 bg-cream-50"
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_440px] lg:gap-[48px] lg:pr-[56px] items-start">
+          {/* LEFT: Desktop 2-col gallery */}
+          <div className="hidden lg:grid grid-cols-2 gap-[6px] py-[6px] pl-[6px] pr-0">
+            {gallery.map((img, idx) => (
+              <div
+                key={`${img.src}-${idx}`}
+                className="relative w-full aspect-[4/5] overflow-hidden bg-sand-100"
+              >
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  fill
+                  loading={idx < 2 ? "eager" : "lazy"}
+                  sizes="(min-width:1024px) 32vw, 100vw"
+                  className="object-cover"
+                  style={cropStyle(img.focus, img.zoom)}
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* LEFT: Phone/tablet swipe carousel */}
+          <div className="lg:hidden w-full">
+            <div className="relative w-full">
+              <div
+                ref={carouselRef}
+                onScroll={handleCarouselScroll}
+                className="flex overflow-x-auto snap-x snap-mandatory w-full"
+              >
+                {gallery.map((img, idx) => (
+                  <div
+                    key={`${img.src}-m-${idx}`}
+                    className="relative shrink-0 w-full aspect-[4/5] overflow-hidden bg-sand-100 snap-start"
+                  >
+                    <Image
+                      src={img.src}
+                      alt={img.alt}
+                      fill
+                      loading={idx === 0 ? "eager" : "lazy"}
+                      sizes="100vw"
+                      className="object-cover"
+                      style={cropStyle(img.focus, img.zoom)}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              {gallery.length > 1 ? (
+                <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-pill bg-cocoa-900/75 text-cream-50 text-[11px] font-medium tabular-nums pointer-events-none">
+                  {carouselIdx + 1} / {gallery.length}
+                </span>
+              ) : null}
+            </div>
+
+            {gallery.length > 1 ? (
+              <div
+                className="flex items-center justify-center gap-1.5 py-3"
+                aria-label="Gallery slides"
+              >
+                {gallery.map((_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    aria-label={`View photo ${idx + 1} of ${gallery.length}`}
+                    aria-current={idx === carouselIdx ? "true" : undefined}
+                    onClick={() => scrollToSlide(idx)}
+                    className={cn(
+                      "h-1.5 rounded-pill transition-all cursor-pointer",
+                      idx === carouselIdx
+                        ? "w-4 bg-cocoa-900"
+                        : "w-1.5 bg-sand-300"
+                    )}
+                  />
+                ))}
+              </div>
+            ) : null}
+          </div>
+
+          {/* RIGHT: Sticky Buy Panel */}
+          <div
+            ref={panelRef}
+            className="px-6 py-8 lg:px-0 lg:py-10 lg:sticky"
+            style={{ top: `${stickyTop}px` }}
+          >
+            {/* a) Breadcrumb */}
+            <nav aria-label="Product breadcrumb">
+              <ol className="flex flex-wrap items-center gap-1.5 font-body text-[11.5px] text-cocoa-700">
+                {crumbs.map((crumb, idx) => (
+                  <React.Fragment key={crumb.href}>
+                    {idx > 0 ? (
+                      <li aria-hidden="true" className="select-none">
+                        /
+                      </li>
+                    ) : null}
+                    <li>
+                      <Link
+                        href={crumb.href}
+                        className="text-cocoa-700 hover:text-cocoa-900 hover:underline"
+                      >
+                        {crumb.label}
+                      </Link>
+                    </li>
+                  </React.Fragment>
+                ))}
+              </ol>
+            </nav>
+
+            {/* b) Title as h2 */}
+            <h2 className="font-heading font-normal text-[26px] leading-[1.2] text-cocoa-900 mt-3">
+              {product.name}
+            </h2>
+
+            {/* c) Price row + share */}
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <div className="flex flex-wrap items-baseline gap-2">
+                <span className="font-body font-medium text-[18px] text-cocoa-900 tabular-nums">
+                  MRP {formatINR(product.price)}
+                </span>
+                <span className="font-body text-[13px] text-cocoa-700">
+                  Inclusive of all taxes
+                </span>
+              </div>
+
+              <button
+                type="button"
+                aria-label="Share this product"
+                onClick={() => void handleShare()}
+                className="min-w-[44px] min-h-[44px] -mr-2 inline-flex items-center justify-center text-cocoa-700 hover:text-cocoa-900 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+              >
+                <Share2 size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* d) Short description */}
+            <p className="font-body text-[14px] leading-[1.6] text-cocoa-700 mt-3">
+              {product.shortDescription}
+            </p>
+
+            {/* e) Fabric & Colour rows */}
+            <div className="mt-4 space-y-1 text-[13.5px]">
+              <p>
+                <span className="font-medium text-cocoa-900">Fabric: </span>
+                <span className="text-cocoa-700">{product.fabric}</span>
+              </p>
+              <p>
+                <span className="font-medium text-cocoa-900">Colour: </span>
+                <span className="text-cocoa-700">{product.colour.name}</span>
+              </p>
+            </div>
+
+            {/* f) Colour swatches */}
+            <div className="mt-3 flex flex-wrap gap-2">
+              {primaryImage ? (
+                <div
+                  className="relative w-[62px] h-[80px] overflow-hidden border-[1.5px] border-cocoa-900 bg-sand-100"
+                  title={product.colour.name}
+                >
+                  <Image
+                    src={primaryImage.src}
+                    alt={product.colour.name}
+                    fill
+                    sizes="62px"
+                    className="object-cover"
+                    style={cropStyle(primaryImage.focus, primaryImage.zoom)}
+                  />
+                </div>
+              ) : null}
+
+              {(product.colourSiblings ?? []).map((sib) => (
+                <Link
+                  key={sib.slug}
+                  href={`/products/${sib.slug}`}
+                  title={sib.name}
+                  className="relative w-[62px] h-[80px] overflow-hidden border border-sand-300 hover:border-cocoa-900 bg-sand-100"
+                >
+                  <Image
+                    src={sib.image}
+                    alt={sib.name}
+                    fill
+                    sizes="62px"
+                    className="object-cover"
+                  />
+                </Link>
+              ))}
+            </div>
+
+            {/* g) Size row + buttons */}
+            <div className="mt-5">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[13px]">
+                  <span className="font-medium text-cocoa-900">Size: </span>
+                  <span className="text-cocoa-700">
+                    {selectedSize ?? "select age"}
+                  </span>
+                </p>
+
+                <Link
+                  href="/size-guide"
+                  className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] uppercase text-cocoa-900 hover:text-blush-700 hover:underline"
+                >
+                  <Ruler size={14} aria-hidden="true" />
+                  <span>SIZE GUIDE</span>
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-4 gap-[8px] mt-2.5">
+                {sizes.map((s) => {
+                  const isSelected = selectedSize === s.label;
+                  return (
+                    <button
+                      key={s.label}
+                      type="button"
+                      disabled={Boolean(s.soldOut)}
+                      aria-disabled={s.soldOut ? "true" : undefined}
+                      aria-pressed={isSelected}
+                      onClick={() => {
+                        if (s.soldOut) return;
+                        setSelectedSize(s.label);
+                        setSizeError(false);
+                      }}
+                      className={cn(
+                        "h-[42px] px-1.5 text-[12px] font-medium border transition-colors text-center",
+                        s.soldOut
+                          ? "line-through text-cocoa-500/50 border-sand-300/70 bg-paper cursor-not-allowed"
+                          : isSelected
+                            ? "bg-cocoa-900 border-cocoa-900 text-cream-50 cursor-pointer"
+                            : "bg-paper border-sand-300 text-cocoa-900 hover:border-cocoa-900 cursor-pointer"
+                      )}
+                    >
+                      {s.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {sizeError ? (
+                <p
+                  role="alert"
+                  className="mt-2 text-[12.5px] font-medium text-blush-700"
+                >
+                  Please choose a size
+                </p>
+              ) : null}
+            </div>
+
+            {/* h) Why you'll love it */}
+            {product.loveIt && product.loveIt.length > 0 ? (
+              <div className="mt-5">
+                <div className="flex items-center gap-2">
+                  <MishriCrystalIcon size={16} />
+                  <p className="text-[13px] font-semibold text-cocoa-900">
+                    Why you&apos;ll love it
+                  </p>
+                </div>
+                <ul className="mt-2 list-disc pl-5 space-y-1 text-[12.5px] leading-[1.65] text-cocoa-700">
+                  {product.loveIt.map((bullet) => (
+                    <li key={bullet}>{bullet}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+
+            {/* i) Actions */}
+            <div className="mt-5 grid grid-cols-[44px_1fr] gap-2.5">
+              <button
+                type="button"
+                aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
+                aria-pressed={saved}
+                onClick={() => toggleFavourite(product.slug)}
+                className="w-[44px] h-[44px] border border-sand-300 bg-paper flex items-center justify-center hover:border-cocoa-900 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+              >
+                <Heart
+                  size={18}
+                  className={cn(
+                    saved ? "fill-blush-700 text-blush-700" : "text-cocoa-900"
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
+
+              <button
+                ref={mainAddBtnRef}
+                type="button"
+                onClick={handleAddToBag}
+                className={cn(
+                  "h-[44px] bg-cocoa-900 text-cream-50 font-body font-semibold text-[12px] uppercase tracking-[0.2em] hover:bg-cocoa-700 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2",
+                  shaking && "animate-soft-shake"
+                )}
+              >
+                {addedFeedback ? "ADDED \u2713" : "ADD TO BAG"}
+              </button>
+            </div>
+
+            {/* j) Delivery date + PinDeliveryCheck + info box */}
+            <div className="mt-6">
+              <p className="text-[13px] font-semibold text-cocoa-900 mb-2">
+                Delivery date
+              </p>
+              <PinDeliveryCheck />
+
+              <div className="mt-3 p-3.5 bg-sand-100 flex items-start gap-3">
+                <Truck
+                  size={18}
+                  className="text-cocoa-900 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <div className="text-[12.5px] leading-[1.55] text-cocoa-700 space-y-0.5">
+                  <p className="text-cocoa-900 font-medium">
+                    {siteConfig.shipping.prepaidFree
+                      ? "Free delivery on all prepaid orders."
+                      : "Prepaid delivery available across India."}
+                  </p>
+                  <p className="italic">
+                    Cash on delivery available on orders up to{" "}
+                    {formatINR(siteConfig.shipping.codMaxOrderValue)} (
+                    {formatINR(siteConfig.shipping.codFee)} extra).
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* k) Accordion */}
+            <div className="mt-6 border-t border-sand-300">
+              {accordionItems.map((item) => {
+                const isOpen = openAccordion === item.id;
+                return (
+                  <div key={item.id} className="border-b border-sand-300">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() =>
+                        setOpenAccordion(isOpen ? null : item.id)
+                      }
+                      className="w-full py-[17px] flex items-center justify-between gap-4 text-left font-body font-semibold text-[12.5px] uppercase tracking-[0.14em] text-cocoa-900 hover:text-blush-700 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                    >
+                      <span>{item.title}</span>
+                      {isOpen ? (
+                        <Minus size={16} aria-hidden="true" />
+                      ) : (
+                        <Plus size={16} aria-hidden="true" />
+                      )}
+                    </button>
+                    {isOpen ? <div className="pb-4">{item.content}</div> : null}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* l) MATCH THE FAMILY */}
+            {product.matchFamily && product.matchFamily.length > 0 ? (
+              <div className="mt-[44px]">
+                <h3 className="font-body font-semibold text-[16px] uppercase tracking-[0.04em] text-cocoa-900 mb-3">
+                  MATCH THE FAMILY
+                </h3>
+                <div className="grid grid-cols-2 gap-3">
+                  {product.matchFamily.map((item) => (
+                    <Link
+                      key={item.title}
+                      href={item.href}
+                      className="group block hover:no-underline"
+                    >
+                      <div className="relative w-full aspect-[4/5] overflow-hidden bg-sand-100">
+                        <Image
+                          src={item.image}
+                          alt={item.title}
+                          fill
+                          loading="lazy"
+                          sizes="200px"
+                          className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                        />
+                      </div>
+                      <p className="mt-2 font-body text-[12px] text-cocoa-900 group-hover:underline">
+                        {item.title}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            {/* m) Need-help card */}
+            <div
+              className="mt-[40px] p-[14px]"
+              style={{
+                backgroundImage:
+                  "repeating-linear-gradient(135deg, #F8E6DF 0 8px, #FCF8F2 8px 16px)",
+              }}
+            >
+              <div className="bg-cream-50 py-[18px] px-[20px] space-y-2.5 text-cocoa-700">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-[13px] leading-[1.5]">
+                    <span className="block font-semibold text-cocoa-900">
+                      Need any help?
+                    </span>
+                    Talk to us, we&apos;re parents too.
+                  </p>
+                  <a
+                    href={siteConfig.phoneHref}
+                    className="shrink-0 font-body font-semibold text-[11px] uppercase tracking-[0.14em] text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
+                  >
+                    CALL
+                  </a>
+                </div>
+
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-[12.5px] leading-[1.5]">
+                    We&apos;re available {siteConfig.supportHours}
+                  </p>
+                  <a
+                    href={`https://wa.me/${siteConfig.whatsapp}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 font-body font-semibold text-[11px] uppercase tracking-[0.14em] text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
+                  >
+                    WHATSAPP
+                  </a>
+                </div>
+
+                <div className="pt-1 border-t border-sand-300 text-[12px] space-y-0.5">
+                  <p>Email: {siteConfig.emails.care}</p>
+                  <p>Faridabad, Haryana</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div ref={sectionEndRef} aria-hidden="true" className="h-px w-full" />
+      </section>
+
+      {/* Phone/tablet sticky mini bar — pr-20 keeps WhatsAppFloat clear */}
+      {showMiniBar ? (
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-20 bg-cream-50 border-t border-sand-300 px-4 py-2.5 pr-20 flex items-center justify-between gap-3 shadow-[0_-4px_16px_rgba(69,33,4,0.06)]">
+          <div className="min-w-0">
+            <p className="font-body font-semibold text-[15px] text-cocoa-900 tabular-nums">
+              {formatINR(product.price)}
+            </p>
+            <p className="text-[11px] text-cocoa-700 truncate">
+              {selectedSize ? `Size: ${selectedSize}` : "Select a size above"}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (!selectedSize) {
+                mainAddBtnRef.current?.scrollIntoView({
+                  behavior: window.matchMedia?.(
+                    "(prefers-reduced-motion: reduce)"
+                  ).matches
+                    ? "auto"
+                    : "smooth",
+                  block: "center",
+                });
+                handleAddToBag();
+                return;
+              }
+              handleAddToBag();
+            }}
+            className="shrink-0 h-[40px] px-5 bg-cocoa-900 text-cream-50 font-body font-semibold text-[11px] uppercase tracking-[0.18em] cursor-pointer"
+          >
+            {addedFeedback ? "ADDED \u2713" : "ADD TO BAG"}
+          </button>
+        </div>
+      ) : null}
+    </>
+  );
+}

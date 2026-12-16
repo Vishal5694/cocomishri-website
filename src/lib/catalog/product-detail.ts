@@ -3,6 +3,30 @@
 export type AgeGroup = "newborn" | "infant" | "toddler" | "kids"; // 0–3M, 3–12M, 1–3Y, 4–12Y
 export type Gender = "girls" | "boys" | "unisex";
 
+export interface ProductImage {
+  src: string;
+  alt: string;
+  focus?: { x: number; y: number };
+  zoom?: number;
+}
+
+export interface ProductSizeOption {
+  label: string;
+  soldOut?: boolean;
+}
+
+export interface ColourSibling {
+  slug: string;
+  name: string;
+  image: string;
+}
+
+export interface MatchFamilyItem {
+  title: string;
+  href: string;
+  image: string;
+}
+
 export interface WearItForItem {
   occasion: string;
   line: string;
@@ -13,12 +37,7 @@ export interface ProductDetailFeature {
   label: string;
   title: string;
   line: string;
-  image: {
-    src: string;
-    alt: string;
-    focus?: { x: number; y: number };
-    zoom?: number;
-  };
+  image: ProductImage;
 }
 
 export interface ProductDetail {
@@ -34,12 +53,14 @@ export interface ProductDetail {
   fabric: string;
   ageLabel: string;
   collectionSlug: string | null;
-  images: {
-    src: string;
-    alt: string;
-    focus?: { x: number; y: number };
-    zoom?: number;
-  }[];
+  images: ProductImage[];
+  gallery?: ProductImage[];
+  sizes?: ProductSizeOption[];
+  loveIt?: string[];
+  description?: string;
+  care?: string[];
+  colourSiblings?: ColourSibling[];
+  matchFamily?: MatchFamilyItem[];
   wearItFor?: WearItForItem[];
   details?: ProductDetailFeature[];
 }
@@ -57,8 +78,16 @@ export const GENDER_LABELS: Record<Gender, string> = {
   unisex: "Unisex",
 };
 
+import { siteConfig } from "@/lib/site-config";
+
 const u = (id: string) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=1000&q=85`;
+
+const SAMPLE_CARE: string[] = [
+  "Sample care text — replace: Machine wash cold on a gentle cycle with mild detergent.",
+  "Sample care text — replace: Dry in shade; warm iron on reverse if needed.",
+  "Sample care text — replace: Do not bleach or wring.",
+];
 
 const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
   {
@@ -99,6 +128,25 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         },
       },
     ],
+    gallery: [
+      {
+        src: u("1602863211758-e35574d21b22"),
+        alt: "Baby in a soft teal cotton top sitting on a bed",
+      },
+      {
+        src: u("1578178107900-e8ef3855b9cf"),
+        alt: "Baby girl in a white frock sitting on a rug",
+      },
+    ],
+    sizes: siteConfig.ageGroups.slice(0, 3).map((label) => ({ label })),
+    loveIt: [
+      "Airy cotton weave keeps little ones cool all afternoon.",
+      "Soft front ties make dressing gentle and quick.",
+      "No scratchy inner tags against delicate skin.",
+    ],
+    description:
+      "SAMPLE ONLY: An airy cotton jhabla set with gentle front ties, made for warm afternoons, naming ceremonies, and easy changes.",
+    care: SAMPLE_CARE,
   },
   {
     slug: "sample-product-2",
@@ -138,6 +186,25 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         },
       },
     ],
+    gallery: [
+      {
+        src: u("1780329942969-eb17bf426e37"),
+        alt: "Baby in a printed cotton romper lying on a blue sheet",
+      },
+      {
+        src: u("1625132903377-2f57b75b8a85"),
+        alt: "Little girl in an orange frock, hands on her cheeks",
+      },
+    ],
+    sizes: siteConfig.ageGroups.slice(0, 4).map((label) => ({ label })),
+    loveIt: [
+      "Breathable cotton muslin softens with every wash.",
+      "Nickel-free leg snaps for quick nappy changes.",
+      "Relaxed fit leaves room for stretching and kicking.",
+    ],
+    description:
+      "SAMPLE ONLY: A light muslin romper with soft leg snaps for peaceful naps and gentle newborn skin.",
+    care: SAMPLE_CARE,
   },
   {
     slug: "sample-product-3",
@@ -177,6 +244,25 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         },
       },
     ],
+    gallery: [
+      {
+        src: u("1767796704735-f4bbd932c297"),
+        alt: "Little boy in a maroon festive kurta",
+      },
+      {
+        src: u("1625132903377-2f57b75b8a85"),
+        alt: "Little girl in an orange frock, hands on her cheeks",
+      },
+    ],
+    sizes: siteConfig.ageGroups.slice(2, 6).map((label) => ({ label })),
+    loveIt: [
+      "Soft cotton keeps festive days comfortable from morning to night.",
+      "Clean, fuss-free seams with no stiff embroidery.",
+      "Relaxed pyjama waist stays gentle after big family meals.",
+    ],
+    description:
+      "SAMPLE ONLY: A soft cotton kurta and pyjama set designed for family celebrations without any scratchy seams.",
+    care: SAMPLE_CARE,
   },
   {
     slug: "sample-product-4",
@@ -261,6 +347,80 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         },
       },
     ],
+    gallery: [
+      {
+        src: u("1611003963492-7b2a5e79f7a8"),
+        alt: "Toddler girl twirling in a yellow cotton frock",
+        focus: { x: 46, y: 52 },
+        zoom: 1.5,
+      },
+      {
+        src: u("1611003967145-fb3960072424"),
+        alt: "Toddler girl in a yellow cotton frock, arms raised, laughing",
+        focus: { x: 50, y: 40 },
+        zoom: 1.25,
+      },
+      {
+        src: u("1611003963492-7b2a5e79f7a8"),
+        alt: "Close-up of front buttons on a yellow cotton frock",
+        focus: { x: 49, y: 41 },
+        zoom: 4,
+      },
+      {
+        src: u("1611003967145-fb3960072424"),
+        alt: "Sleeveless shoulder detail on a yellow frock",
+        focus: { x: 63, y: 52 },
+        zoom: 4.2,
+      },
+      {
+        src: u("1611003963492-7b2a5e79f7a8"),
+        alt: "Gathered skirt of a yellow cotton frock",
+        focus: { x: 50, y: 54 },
+        zoom: 2.4,
+      },
+      {
+        src: u("1611003967145-fb3960072424"),
+        alt: "Full twirl skirt of a yellow cotton frock",
+        focus: { x: 47, y: 60 },
+        zoom: 2.6,
+      },
+      {
+        src: u("1611003963492-7b2a5e79f7a8"),
+        alt: "Soft hair bow detail",
+        focus: { x: 55, y: 24 },
+        zoom: 3.6,
+      },
+      {
+        src: u("1611003963492-7b2a5e79f7a8"),
+        alt: "Soft cotton skirt hem",
+        focus: { x: 50, y: 66 },
+        zoom: 2.4,
+      },
+    ],
+    sizes: siteConfig.ageGroups
+      .slice(1, 5)
+      .map((label, idx, arr) => ({ label, soldOut: idx === arr.length - 1 })),
+    loveIt: [
+      "Twirls beautifully for birthday photos and parties.",
+      "Soft cotton that feels gentle on little skin all day.",
+      "Buttons at the front make dressing quick and easy.",
+    ],
+    description:
+      "SAMPLE ONLY: A breezy sunshine-yellow frock cut from soft breathable cotton with gentle gathers at the waist, delicate lace trim, and easy front buttons—made for first birthdays, family photos, and warm afternoons.",
+    care: SAMPLE_CARE,
+    colourSiblings: [],
+    matchFamily: [
+      {
+        title: "Sibling set",
+        href: "/customisation",
+        image: u("1597294151491-1d22b38698d6"),
+      },
+      {
+        title: "Mother & daughter",
+        href: "/customisation",
+        image: u("1578178107900-e8ef3855b9cf"),
+      },
+    ],
   },
   {
     slug: "sample-product-5",
@@ -300,6 +460,25 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         },
       },
     ],
+    gallery: [
+      {
+        src: u("1738023924766-fdf74c30d5c0"),
+        alt: "Baby in a long-sleeve bodysuit sitting on a white bed",
+      },
+      {
+        src: u("1578178107900-e8ef3855b9cf"),
+        alt: "Baby girl in a white frock sitting on a rug",
+      },
+    ],
+    sizes: siteConfig.ageGroups.slice(0, 3).map((label) => ({ label })),
+    loveIt: [
+      "Envelope shoulders glide gently over baby's head.",
+      "Flatlock seams prevent rubbing during tummy time.",
+      "100% combed cotton stays soft wash after wash.",
+    ],
+    description:
+      "SAMPLE ONLY: An everyday envelope-neck bodysuit with flat seams that stays cosy under swaddles or on its own.",
+    care: SAMPLE_CARE,
   },
   {
     slug: "sample-product-6",
@@ -347,6 +526,29 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
         },
       },
     ],
+    gallery: [
+      {
+        src: u("1670577628542-e5ab31abe30b"),
+        alt: "Baby in denim dungarees on a wooden floor",
+      },
+      {
+        src: u("1611003967145-fb3960072424"),
+        alt: "Toddler girl in a yellow frock, arms up, laughing",
+      },
+      {
+        src: u("1578178107900-e8ef3855b9cf"),
+        alt: "Baby girl in a white frock sitting on a rug",
+      },
+    ],
+    sizes: siteConfig.ageGroups.slice(2, 6).map((label) => ({ label })),
+    loveIt: [
+      "Adjustable shoulder straps grow with your little one.",
+      "Soft woven cotton moves easily on active days.",
+      "Deep front pocket for little treasures found at the park.",
+    ],
+    description:
+      "SAMPLE ONLY: Roomy cotton dungarees with adjustable straps and soft cuffs built for crawling and playground adventures.",
+    care: SAMPLE_CARE,
   },
 ];
 
