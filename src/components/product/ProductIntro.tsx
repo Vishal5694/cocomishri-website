@@ -78,7 +78,7 @@ export function ProductIntro({ product }: { product: ProductDetail }) {
                   fill
                   priority
                   sizes="(min-width:1024px) 420px, 90vw"
-                  className="object-cover"
+                  className="object-cover object-[50%_40%]"
                 />
               ) : (
                 <div className="flex items-center justify-center w-full h-full">

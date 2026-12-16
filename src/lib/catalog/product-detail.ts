@@ -176,8 +176,8 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     collectionSlug: "first-birthday",
     images: [
       {
-        src: u("1611003967145-fb3960072424"),
-        alt: "Toddler girl in a yellow cotton frock, arms raised, laughing",
+        src: u("1611003963492-7b2a5e79f7a8"),
+        alt: "Toddler girl twirling in a yellow cotton frock",
       },
     ],
     wearItFor: [
