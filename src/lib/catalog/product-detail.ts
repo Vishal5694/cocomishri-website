@@ -45,6 +45,7 @@ export interface ProductDetail {
   slug: string;
   name: string;
   price: number;
+  badge?: "New" | null;
   ageGroup: AgeGroup;
   gender: Gender;
   category: string;
@@ -104,11 +105,16 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Cream", hex: "#F4EADD" },
     fabric: "100% cotton",
     ageLabel: "3–12 months",
-    collectionSlug: "naming-ceremony",
+    collectionSlug: "first-birthday",
+    badge: "New",
     images: [
       {
         src: u("1602863211758-e35574d21b22"),
         alt: "Baby in a soft teal cotton top sitting on a bed",
+      },
+      {
+        src: u("1578178107900-e8ef3855b9cf"),
+        alt: "Baby girl in a white frock sitting on a rug",
       },
     ],
     wearItFor: [
@@ -174,11 +180,15 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Sage", hex: "#98A865" },
     fabric: "100% cotton muslin",
     ageLabel: "0–3 months",
-    collectionSlug: "everyday-comfort",
+    collectionSlug: "first-birthday",
     images: [
       {
         src: u("1780329942969-eb17bf426e37"),
         alt: "Baby in a printed cotton romper lying on a blue sheet",
+      },
+      {
+        src: u("1625132903377-2f57b75b8a85"),
+        alt: "Little girl in an orange frock, hands on her cheeks",
       },
     ],
     wearItFor: [
@@ -315,12 +325,19 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     fabric: "100% cotton",
     ageLabel: "1–3 years",
     collectionSlug: "first-birthday",
+    badge: "New",
     images: [
       {
         src: u("1611003963492-7b2a5e79f7a8"),
         alt: "Toddler girl twirling in a yellow cotton frock",
         focus: { x: 46, y: 52 },
         zoom: 1.75,
+      },
+      {
+        src: u("1611003967145-fb3960072424"),
+        alt: "Toddler girl in a yellow cotton frock, arms raised, laughing",
+        focus: { x: 50, y: 40 },
+        zoom: 1.25,
       },
     ],
     wearItFor: [
@@ -482,11 +499,15 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Cream", hex: "#F4EADD" },
     fabric: "100% combed cotton",
     ageLabel: "0–3 months",
-    collectionSlug: "everyday-comfort",
+    collectionSlug: "first-birthday",
     images: [
       {
         src: u("1738023924766-fdf74c30d5c0"),
         alt: "Baby in a long-sleeve bodysuit sitting on a white bed",
+      },
+      {
+        src: u("1578178107900-e8ef3855b9cf"),
+        alt: "Baby girl in a white frock sitting on a rug",
       },
     ],
     wearItFor: [
@@ -621,6 +642,128 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
       },
     ],
   },
+  {
+    slug: "sample-product-7",
+    name: "Sample orange frock",
+    price: 1049,
+    badge: "New",
+    ageGroup: "toddler",
+    gender: "girls",
+    category: "Frocks",
+    fabricLine: "Soft cotton",
+    shortDescription:
+      "A bright orange cotton frock with gentle gathers and an easy back closure for birthday afternoons.",
+    colour: { name: "Caramel", hex: "#D18F5A" },
+    fabric: "100% cotton",
+    ageLabel: "1–3 years",
+    collectionSlug: "first-birthday",
+    images: [
+      {
+        src: u("1625132903377-2f57b75b8a85"),
+        alt: "Little girl in an orange frock, hands on her cheeks",
+      },
+      {
+        src: u("1611003967145-fb3960072424"),
+        alt: "Toddler girl in a yellow cotton frock, arms raised, laughing",
+      },
+    ],
+    sizes: siteConfig.ageGroups.slice(1, 5).map((label) => ({ label })),
+    description:
+      "SAMPLE ONLY: A soft orange cotton frock tailored for comfortable movement and joyful celebrations.",
+    care: SAMPLE_CARE,
+  },
+  {
+    slug: "sample-product-8",
+    name: "Sample festive lehenga",
+    price: 1499,
+    ageGroup: "toddler",
+    gender: "girls",
+    category: "Kurta sets",
+    fabricLine: "Festive cotton",
+    shortDescription:
+      "A lightweight cotton festive lehenga set crafted without stiff linings or scratchy borders.",
+    colour: { name: "Rose", hex: "#D4917F" },
+    fabric: "100% cotton",
+    ageLabel: "1–3 years",
+    collectionSlug: "first-birthday",
+    images: [
+      {
+        src: u("1597294151491-1d22b38698d6"),
+        alt: "Sample festive lehenga",
+      },
+      {
+        src: u("1625132903377-2f57b75b8a85"),
+        alt: "Little girl in an orange frock, hands on her cheeks",
+      },
+    ],
+    sizes: siteConfig.ageGroups.slice(1, 5).map((label) => ({ label })),
+    description:
+      "SAMPLE ONLY: A lightweight cotton festive lehenga set made for first birthdays and family celebrations.",
+    care: SAMPLE_CARE,
+  },
+  {
+    slug: "sample-product-9",
+    name: "Sample white frock",
+    price: 999,
+    ageGroup: "infant",
+    gender: "unisex",
+    category: "Frocks",
+    fabricLine: "Soft cotton",
+    shortDescription:
+      "A gentle cream-white cotton frock soft enough for floor play and quiet family gatherings.",
+    colour: { name: "Cream", hex: "#F4EADD" },
+    fabric: "100% cotton",
+    ageLabel: "3–12 months",
+    collectionSlug: "first-birthday",
+    images: [
+      {
+        src: u("1578178107900-e8ef3855b9cf"),
+        alt: "Baby girl in a white frock sitting on a rug",
+      },
+      {
+        src: u("1611003963492-7b2a5e79f7a8"),
+        alt: "Toddler girl twirling in a yellow cotton frock",
+      },
+    ],
+    sizes: siteConfig.ageGroups.slice(0, 4).map((label) => ({ label })),
+    description:
+      "SAMPLE ONLY: A gentle white cotton frock designed for delicate skin and effortless comfort.",
+    care: SAMPLE_CARE,
+  },
+  {
+    slug: "sample-product-10",
+    name: "Sample twirl frock",
+    price: 1099,
+    badge: "New",
+    ageGroup: "toddler",
+    gender: "girls",
+    category: "Frocks",
+    fabricLine: "Soft cotton",
+    shortDescription:
+      "A classic twirl-ready frock in soft breathable cotton, finished with neat seams inside and out.",
+    colour: { name: "Sunshine yellow", hex: "#E9B949" },
+    fabric: "100% cotton",
+    ageLabel: "1–3 years",
+    collectionSlug: "first-birthday",
+    images: [
+      {
+        src: u("1611003963492-7b2a5e79f7a8"),
+        alt: "Toddler girl twirling in a yellow cotton frock",
+        focus: { x: 46, y: 52 },
+        zoom: 1.5,
+      },
+      {
+        src: u("1611003967145-fb3960072424"),
+        alt: "Toddler girl in a yellow cotton frock, arms raised, laughing",
+        focus: { x: 50, y: 40 },
+        zoom: 1.25,
+      },
+    ],
+    sizes: siteConfig.ageGroups.slice(1, 5).map((label) => ({ label })),
+    description:
+      "SAMPLE ONLY: A classic twirl-ready cotton frock made for active toddlers.",
+    care: SAMPLE_CARE,
+  },
 ];
 
 const ACTIVE_DETAILS: readonly ProductDetail[] =
@@ -634,4 +777,8 @@ export function getProductDetail(slug: string): ProductDetail | null {
 
 export function allProductDetailSlugs(): string[] {
   return ACTIVE_DETAILS.map((item) => item.slug);
+}
+
+export function getAllProductDetails(): readonly ProductDetail[] {
+  return ACTIVE_DETAILS;
 }

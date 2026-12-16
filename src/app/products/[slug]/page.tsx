@@ -6,6 +6,7 @@ import { CollectionBand } from "@/components/product/CollectionBand";
 import { WearItFor } from "@/components/product/WearItFor";
 import { ProductDetails } from "@/components/product/ProductDetails";
 import { BuySection } from "@/components/product/BuySection";
+import { MoreToLove } from "@/components/product/MoreToLove";
 import { mockProducts } from "@/lib/mock/products";
 import { getCollectionBand } from "@/lib/catalog/collection-bands";
 import {
@@ -56,6 +57,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <WearItFor items={detail.wearItFor} />
         <ProductDetails items={detail.details} />
         <BuySection product={detail} />
+        <MoreToLove product={detail} band={band} />
       </>
     );
   }

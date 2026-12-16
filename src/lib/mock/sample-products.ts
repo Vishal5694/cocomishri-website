@@ -67,6 +67,42 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     sizes: siteConfig.ageGroups.slice(2, 6),
     colours: ["Sage", "Caramel"],
   },
+  {
+    id: "sample-product-7",
+    slug: "sample-product-7",
+    name: "Sample orange frock",
+    price: 1049,
+    image: u("1625132903377-2f57b75b8a85"),
+    sizes: siteConfig.ageGroups.slice(1, 5),
+    colours: ["Caramel", "Cream"],
+  },
+  {
+    id: "sample-product-8",
+    slug: "sample-product-8",
+    name: "Sample festive lehenga",
+    price: 1499,
+    image: u("1597294151491-1d22b38698d6"),
+    sizes: siteConfig.ageGroups.slice(1, 5),
+    colours: ["Rose", "Cream"],
+  },
+  {
+    id: "sample-product-9",
+    slug: "sample-product-9",
+    name: "Sample white frock",
+    price: 999,
+    image: u("1578178107900-e8ef3855b9cf"),
+    sizes: siteConfig.ageGroups.slice(0, 4),
+    colours: ["Cream"],
+  },
+  {
+    id: "sample-product-10",
+    slug: "sample-product-10",
+    name: "Sample twirl frock",
+    price: 1099,
+    image: u("1611003963492-7b2a5e79f7a8"),
+    sizes: siteConfig.ageGroups.slice(1, 5),
+    colours: ["Sunshine yellow", "Cream"],
+  },
 ];
 
 export const SAMPLE_PRODUCTS: readonly SampleProduct[] =
