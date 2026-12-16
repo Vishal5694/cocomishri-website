@@ -1,3 +1,5 @@
+import { getContent } from "@/content";
+
 export type ClotheslineBg =
   | "sage-100"
   | "cream-50"
@@ -54,29 +56,31 @@ export interface ClotheslineConfig {
   item4Outline: ClotheslineOutline;
 }
 
+const clotheslineContent = getContent("home").clothesline;
+
 // LOCKED by owner on 2026-12-01. Do not change without written approval.
 export const CLOTHESLINE_CONFIG: ClotheslineConfig = Object.freeze({
   background: "sage-100",
   sectionPaddingPx: 80,
-  lineText: "Hung out with love, ready for little adventures.",
+  lineText: clotheslineContent.lineText,
   lineSizeDesktop: 26,
   lineSizePhone: 18,
   swayDeg: 4,
   swaySpeedSec: 3.6,
   dropInOn: true,
-  item1Label: "Soft",
+  item1Label: clotheslineContent.item1Label,
   item1Shape: "t-shirt",
   item1Fill: "blush-100",
   item1Outline: "blush-700",
-  item2Label: "Breathable",
+  item2Label: clotheslineContent.item2Label,
   item2Shape: "dress",
   item2Fill: "caramel-100",
   item2Outline: "caramel-700",
-  item3Label: "Gentle on skin",
+  item3Label: clotheslineContent.item3Label,
   item3Shape: "romper",
   item3Fill: "cream-50",
   item3Outline: "sage-700",
-  item4Label: "Fair price",
+  item4Label: clotheslineContent.item4Label,
   item4Shape: "shirt",
   item4Fill: "sage-100",
   item4Outline: "sage-700",

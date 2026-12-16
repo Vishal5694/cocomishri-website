@@ -5,11 +5,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { Mail, Phone, ChevronDown } from "lucide-react";
 import { asset } from "@/lib/asset";
+import { getContent } from "@/content";
 import { footerColumns } from "@/lib/navigation";
 import { siteConfig } from "@/lib/site-config";
 import { visibleStoryLinks } from "@/lib/story/story-nav";
 import { CurrentYear } from "@/components/layout/CurrentYear";
 import { cn } from "@/lib/utils";
+
+const footerContent = getContent("siteChrome").footer;
 
 function WhatsAppLineIcon({ className }: { className?: string }) {
   return (
@@ -112,7 +115,9 @@ export function FooterV2() {
   const aboutStoryLinks = storyLinks
     .filter((item) => item.href !== "/our-story/lullabies")
     .map((item) =>
-      item.href === "/our-story" ? { ...item, label: "Our story" } : item
+      item.href === "/our-story"
+        ? { ...item, label: footerContent.storyLinkOverrideLabel }
+        : item
     );
   const aboutExtraLinks = aboutCol.links.filter(
     (link) => link.href === "/fabric-care" || link.href === "/contact"
@@ -127,34 +132,46 @@ export function FooterV2() {
   const gstinIsPlaceholder =
     !siteConfig.legal.gstin || siteConfig.legal.gstin.startsWith("PLACEHOLDER");
 
-  const socialItems = [
+  const rawSocialItems: {
+    key: string;
+    url?: string;
+    label: string;
+    icon: React.ReactElement;
+  }[] = [
     {
       key: "instagram",
       url: siteConfig.social.instagram?.url,
-      label: "Cocomishri on Instagram",
+      label: footerContent.socialLabels.instagram,
       icon: <InstagramIcon />,
     },
     {
       key: "facebook",
       url: siteConfig.social.facebook?.url,
-      label: "Cocomishri on Facebook",
+      label: footerContent.socialLabels.facebook,
       icon: <FacebookIcon />,
     },
     {
       key: "x",
       url: siteConfig.social.x?.url,
-      label: "Cocomishri on X (Twitter)",
+      label: footerContent.socialLabels.x,
       icon: <XLogoIcon />,
     },
     {
       key: "linkedin",
       url: siteConfig.social.linkedin?.url,
-      label: "Cocomishri on LinkedIn",
+      label: footerContent.socialLabels.linkedin,
       icon: <LinkedInIcon />,
     },
-  ].filter(
-    (item): item is { key: string; url: string; label: string; icon: React.ReactElement } =>
-      Boolean(item.url)
+  ];
+  const socialItems = rawSocialItems.filter(
+    (
+      item
+    ): item is {
+      key: string;
+      url: string;
+      label: string;
+      icon: React.ReactElement;
+    } => Boolean(item.url)
   );
 
   return (
@@ -175,7 +192,7 @@ export function FooterV2() {
             >
               <Image
                 src={asset("/brand/full-logo.svg")}
-                alt="Cocomishri — Where little dreams wear love"
+                alt={footerContent.logoAlt}
                 width={260}
                 height={96}
                 className="h-[96px] w-auto object-contain block mx-auto"
@@ -201,7 +218,7 @@ export function FooterV2() {
               </span>
               <span className="inline-flex items-center gap-2">
                 <WhatsAppLineIcon className="size-[18px] text-cocoa-700 shrink-0" />
-                <a href={`https://wa.me/${siteConfig.whatsapp}`} target="_blank" rel="noopener noreferrer" className="font-semibold uppercase tracking-[0.06em] underline underline-offset-4 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2">CHAT</a>
+                <a href={`https://wa.me/${siteConfig.whatsapp}`} target="_blank" rel="noopener noreferrer" className="font-semibold uppercase tracking-[0.06em] underline underline-offset-4 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2">{footerContent.chatLabel}</a>
               </span>
             </div>
 
@@ -339,36 +356,38 @@ export function FooterV2() {
               {/* Col 3: Address Block (always 3rd column on >= 768px / >= 1024px) */}
               <div className="lg:row-start-1 lg:col-start-5 md:pl-6 lg:px-[14px] min-[1200px]:px-[28px] md:border-l md:border-sand-300 lg:border-l-0 pt-5 md:pt-0 font-body text-[clamp(12px,0.95vw,14px)] leading-[1.65] text-cocoa-900">
                 <p className="font-semibold sm:whitespace-nowrap">
-                  Registered &amp; Corporate Office:
+                  {footerContent.office.heading}
                 </p>
                 <p className="mt-[8px] uppercase sm:whitespace-nowrap">
                   {siteConfig.legal.entityName}
                 </p>
                 <p className="sm:whitespace-nowrap">
-                  House No. 20, Lane No. 3, Near Pitanjali Store,
+                  {footerContent.office.addressLine1}
                 </p>
                 <p className="sm:whitespace-nowrap">
-                  Faridabad, Haryana - 121005, India.
+                  {footerContent.office.addressLine2}
                 </p>
                 <p className="mt-[8px] sm:whitespace-nowrap">
-                  CIN:{" "}
+                  {footerContent.office.cinLabel}{" "}
                   <span
                     className={
                       cinIsPlaceholder ? "text-cocoa-500" : "text-cocoa-900"
                     }
                   >
-                    {cinIsPlaceholder ? "To be added" : siteConfig.legal.cin}
+                    {cinIsPlaceholder
+                      ? footerContent.office.placeholderValue
+                      : siteConfig.legal.cin}
                   </span>
                 </p>
                 <p className="sm:whitespace-nowrap">
-                  GSTIN:{" "}
+                  {footerContent.office.gstinLabel}{" "}
                   <span
                     className={
                       gstinIsPlaceholder ? "text-cocoa-500" : "text-cocoa-900"
                     }
                   >
                     {gstinIsPlaceholder
-                      ? "To be added"
+                      ? footerContent.office.placeholderValue
                       : siteConfig.legal.gstin}
                   </span>
                 </p>
@@ -378,13 +397,13 @@ export function FooterV2() {
               {showLullabiesBlock ? (
                 <div className="lg:row-start-2 lg:col-start-1 md:pr-6 lg:px-[14px] min-[1200px]:px-[28px] mt-[28px] pt-5 md:pt-0 border-t border-sand-300 md:border-t-0">
                   <Link
-                    href="/our-story/lullabies"
+                    href={footerContent.lullabies.href}
                     className="font-heading text-[18px] leading-[22px] font-medium text-cocoa-900 hover:text-blush-700 hover:underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                   >
-                    Mishri lullabies
+                    {footerContent.lullabies.title}
                   </Link>
                   <p className="mt-1 font-body text-[12px] leading-[18px] text-cocoa-700">
-                    Playlists for naps, play and car rides
+                    {footerContent.lullabies.subtitle}
                   </p>
                 </div>
               ) : null}
@@ -392,7 +411,8 @@ export function FooterV2() {
               {/* Copyright aligned to left edge of About us column */}
               <div className="md:col-start-2 lg:row-start-2 lg:col-start-3 lg:col-end-6 md:px-6 lg:px-[14px] min-[1200px]:px-[28px] mt-[28px] pt-5 md:pt-0 border-t border-sand-300 md:border-t-0 text-center md:text-left">
                 <p className="font-body text-[12px] text-cocoa-500 whitespace-nowrap">
-                  &copy; <CurrentYear /> {siteConfig.name} All Rights Reserved
+                  &copy; <CurrentYear /> {siteConfig.name}{" "}
+                  {footerContent.copyrightSuffix}
                 </p>
               </div>
             </div>

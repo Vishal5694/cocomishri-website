@@ -1,3 +1,4 @@
+import { getContent } from "@/content";
 import type { ImageKey } from "@/lib/images";
 
 export type OccasionsBg =
@@ -41,9 +42,11 @@ export interface OccasionsConfig {
   tile4FocusY: number;
 }
 
+const occasionsContent = getContent("home").occasions;
+
 // LOCKED by owner on 2026-12-01. Do not change without written approval.
 export const OCCASIONS_CONFIG: OccasionsConfig = Object.freeze({
-  title: "What's the little occasion?",
+  title: occasionsContent.title,
   background: "sage-700",
   titleSizeDesktop: 40,
   titleSizePhone: 26,
@@ -51,24 +54,24 @@ export const OCCASIONS_CONFIG: OccasionsConfig = Object.freeze({
   desktopAspect: "2/3",
   phoneLayout: "carousel",
   animationOn: true,
-  tile1Label: "Naming ceremony",
-  tile1Href: "/collections/naming-ceremony",
-  tile1ImageKey: "occasion-naming-ceremony",
+  tile1Label: occasionsContent.tile1.label,
+  tile1Href: occasionsContent.tile1.href,
+  tile1ImageKey: occasionsContent.tile1.imageKey,
   tile1FocusX: 50,
   tile1FocusY: 40,
-  tile2Label: "First birthday",
-  tile2Href: "/collections/first-birthday",
-  tile2ImageKey: "occasion-first-birthday",
+  tile2Label: occasionsContent.tile2.label,
+  tile2Href: occasionsContent.tile2.href,
+  tile2ImageKey: occasionsContent.tile2.imageKey,
   tile2FocusX: 50,
   tile2FocusY: 40,
-  tile3Label: "Festive",
-  tile3Href: "/collections/festive",
-  tile3ImageKey: "occasion-festive",
+  tile3Label: occasionsContent.tile3.label,
+  tile3Href: occasionsContent.tile3.href,
+  tile3ImageKey: occasionsContent.tile3.imageKey,
   tile3FocusX: 50,
   tile3FocusY: 40,
-  tile4Label: "Everyday comfort",
-  tile4Href: "/collections/everyday-comfort",
-  tile4ImageKey: "occasion-everyday-comfort",
+  tile4Label: occasionsContent.tile4.label,
+  tile4Href: occasionsContent.tile4.href,
+  tile4ImageKey: occasionsContent.tile4.imageKey,
   tile4FocusX: 50,
   tile4FocusY: 40,
 });

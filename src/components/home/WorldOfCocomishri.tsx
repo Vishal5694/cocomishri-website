@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Pause, Play } from "lucide-react";
 import { asset } from "@/lib/asset";
+import { getContent } from "@/content";
 import imageLoader from "@/lib/image-loader";
 import { images } from "@/lib/images";
 import {
@@ -685,7 +686,7 @@ export function WorldOfCocomishri() {
 
           <img
             src={asset("/brand/wordmark.svg")}
-            alt="Cocomishri"
+            alt={getContent("home").world.logoAlt}
             width={573}
             height={137}
             decoding="async"

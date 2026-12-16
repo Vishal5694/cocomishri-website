@@ -40,8 +40,12 @@ import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 import { HEADER_CONFIG } from "@/lib/header-config";
 import { getBrandHex } from "@/lib/brand-colors";
+import { getContent } from "@/content";
 import { visibleStoryLinks } from "@/lib/story/story-nav";
 import { PRE_FOOTER_CONFIG } from "@/lib/pre-footer-config";
+
+const drawerLabels = getContent("siteChrome").drawer.labels;
+const headerContent = getContent("siteChrome").header;
 
 interface MenuDrawerProps {
   isOpen: boolean;
@@ -233,7 +237,7 @@ export function MenuDrawer({
     e.preventDefault();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(newsletterEmail.trim())) {
-      setNewsletterError("Please enter a valid email address.");
+      setNewsletterError(drawerLabels.newsletterInvalidEmail);
       return;
     }
     setNewsletterError("");
@@ -254,7 +258,7 @@ export function MenuDrawer({
               className="min-h-[48px] flex items-center gap-3 font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
             >
               <User size={20} strokeWidth={1.5} className="text-cocoa-700 shrink-0" aria-hidden="true" />
-              <span>My account</span>
+              <span>{drawerLabels.myAccount}</span>
             </Link>
           ) : (
             <button
@@ -267,7 +271,7 @@ export function MenuDrawer({
               className="w-full min-h-[48px] flex items-center gap-3 font-body text-cocoa-900 hover:text-blush-700 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
             >
               <User size={20} strokeWidth={1.5} className="text-cocoa-700 shrink-0" aria-hidden="true" />
-              <span>Sign in</span>
+              <span>{drawerLabels.signIn}</span>
             </button>
           )}
 
@@ -278,7 +282,7 @@ export function MenuDrawer({
             className="min-h-[48px] flex items-center gap-3 font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
           >
             <Heart size={20} strokeWidth={1.5} className="text-cocoa-700 shrink-0" aria-hidden="true" />
-            <span>Wishlist</span>
+            <span>{drawerLabels.wishlist}</span>
           </Link>
 
           <Link
@@ -288,7 +292,7 @@ export function MenuDrawer({
             className="min-h-[48px] flex items-center gap-3 font-body text-cocoa-900 hover:text-blush-700 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
           >
             <Mail size={20} strokeWidth={1.5} className="text-cocoa-700 shrink-0" aria-hidden="true" />
-            <span>Contact</span>
+            <span>{drawerLabels.contact}</span>
           </Link>
 
           <div className="py-1">
@@ -308,7 +312,7 @@ export function MenuDrawer({
                           : "text-cocoa-700 hover:text-cocoa-900"
                       )}
                     >
-                      <span>India</span>
+                      <span>{drawerLabels.country}</span>
                       {!showGlobalNote && (
                         <Check size={14} strokeWidth={2} className="text-blush-700" />
                       )}
@@ -329,7 +333,9 @@ export function MenuDrawer({
                     </button>
                   </>
                 ) : (
-                  <span className="font-semibold text-cocoa-900">India</span>
+                  <span className="font-semibold text-cocoa-900">
+                    {drawerLabels.country}
+                  </span>
                 )}
               </div>
 
@@ -340,7 +346,7 @@ export function MenuDrawer({
                     target="_blank"
                     rel="noopener noreferrer"
                     tabIndex={ti}
-                    aria-label="Cocomishri on Instagram"
+                    aria-label={drawerLabels.instagramAriaLabel}
                     className="min-w-[36px] min-h-[44px] inline-flex items-center justify-center text-cocoa-900 hover:text-blush-700"
                   >
                     <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden="true">
@@ -356,7 +362,7 @@ export function MenuDrawer({
                     target="_blank"
                     rel="noopener noreferrer"
                     tabIndex={ti}
-                    aria-label="Cocomishri on Facebook"
+                    aria-label={drawerLabels.facebookAriaLabel}
                     className="min-w-[36px] min-h-[44px] inline-flex items-center justify-center text-cocoa-900 hover:text-blush-700"
                   >
                     <svg viewBox="0 0 24 24" className="size-[18px]" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden="true">
@@ -444,7 +450,7 @@ export function MenuDrawer({
         ref={drawerRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Navigation menu"
+        aria-label={drawerLabels.navAriaLabel}
         style={
           {
             "--cm-drawer-w": `${cfg.drawerWidth}px`,
@@ -463,7 +469,7 @@ export function MenuDrawer({
             type="button"
             onClick={onClose}
             onBlur={() => setSuppressCloseRing(false)}
-            aria-label="Close menu"
+            aria-label={drawerLabels.closeAriaLabel}
             className={cn(
               "size-[40px] rounded-full border border-sand-300 bg-cream-50 flex items-center justify-center text-cocoa-900 hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-500 focus-visible:outline-offset-2",
               suppressCloseRing && "focus-visible:!outline-none"
@@ -475,7 +481,7 @@ export function MenuDrawer({
           <Link
             href="/"
             onClick={onClose}
-            aria-label="Cocomishri home"
+            aria-label={drawerLabels.homeAriaLabel}
             className="min-h-[44px] inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -493,7 +499,7 @@ export function MenuDrawer({
                 onClose();
                 onOpenAccount();
               }}
-              aria-label="Account"
+              aria-label={drawerLabels.accountAriaLabel}
               className="size-11 flex items-center justify-center rounded-pill text-cocoa-900 hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
             >
               <User size={21} strokeWidth={1.5} />
@@ -502,7 +508,7 @@ export function MenuDrawer({
             <Link
               href="/bag"
               onClick={onClose}
-              aria-label="Shopping bag"
+              aria-label={headerContent.shoppingBagAriaLabel}
               className="size-11 relative flex items-center justify-center rounded-pill text-cocoa-900 hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
             >
               <ShoppingBag size={21} strokeWidth={1.5} />
@@ -838,7 +844,7 @@ export function MenuDrawer({
               }}
               className="w-full min-h-[48px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
             >
-              <span>Our story</span>
+              <span>{drawerLabels.ourStory}</span>
               <ChevronRight
                 size={16}
                 strokeWidth={1.5}
@@ -855,7 +861,9 @@ export function MenuDrawer({
                   aria-expanded={showRecentList}
                   className="w-full min-h-[48px] flex items-center justify-between font-body text-cocoa-900 hover:text-blush-700 text-left focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                 >
-                  <span>Recently viewed ({recentlyViewed.length})</span>
+                  <span>
+                    {drawerLabels.recentlyViewed} ({recentlyViewed.length})
+                  </span>
                   <ChevronRight
                     size={16}
                     strokeWidth={1.5}

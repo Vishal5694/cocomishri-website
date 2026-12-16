@@ -3,8 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import { RotateCcw, Truck, ShieldCheck, Banknote } from "lucide-react";
+import { getContent } from "@/content";
 import { PRE_FOOTER_CONFIG } from "@/lib/pre-footer-config";
 import { siteConfig, formatINR } from "@/lib/site-config";
+
+const preFooterContent = getContent("siteChrome").preFooter;
 
 export function PreFooter() {
   const sectionRef = React.useRef<HTMLDivElement>(null);
@@ -76,7 +79,7 @@ export function PreFooter() {
     e.preventDefault();
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email.trim())) {
-      setEmailError("Please enter a valid email address.");
+      setEmailError(preFooterContent.newsletter.invalidEmailError);
       return;
     }
     // TODO: Connect newsletter signup to Supabase in Phase 5.
@@ -138,8 +141,7 @@ export function PreFooter() {
             <strong className="font-bold text-cocoa-900">
               {PRE_FOOTER_CONFIG.newsletter.offerPercent}% off
             </strong>{" "}
-            your first order, and be the first to know about new collections,
-            little stories and restocks.
+            {preFooterContent.newsletter.offerLineSuffix}
           </p>
 
           {isSubscribed ? (
@@ -153,7 +155,7 @@ export function PreFooter() {
               className="w-full max-w-[460px] mx-auto"
             >
               <label htmlFor="prefooter-email" className="sr-only">
-                Email address
+                {PRE_FOOTER_CONFIG.newsletter.placeholder}
               </label>
               <div className="flex items-center rounded-pill bg-cream-50 border border-sand-300 focus-within:ring-2 focus-within:ring-cocoa-900">
                 <input
@@ -193,7 +195,7 @@ export function PreFooter() {
 
       {/* B. Culture Line Band ("Our little promises") */}
       <section
-        aria-label="Our little promises"
+        aria-label={preFooterContent.ariaLabels.cultureBand}
         className="w-full bg-blush-100 min-h-[58px] px-4 py-2 flex items-center justify-center text-center"
       >
         <ul className="sr-only">
@@ -214,7 +216,10 @@ export function PreFooter() {
       </section>
 
       {/* C. Trust Tiles */}
-      <section aria-label="Customer promises" className="w-full px-[10px]">
+      <section
+        aria-label={preFooterContent.ariaLabels.trustBand}
+        className="w-full px-[10px]"
+      >
         <div className="grid grid-cols-2 md:grid-cols-4 gap-[10px]">
           <div className="bg-sand-100 min-h-[88px] md:h-[97px] px-3 py-3 flex flex-col md:flex-row items-center justify-center gap-2 md:gap-3 text-center md:text-left">
             <RotateCcw
@@ -225,15 +230,16 @@ export function PreFooter() {
             />
             <div>
               <p className="font-body font-bold text-[15px] text-cocoa-900 leading-snug">
-                Easy returns
+                {preFooterContent.trustTiles.returns.title}
               </p>
               <p className="font-body text-[13px] text-cocoa-700 leading-snug">
-                {siteConfig.returns.windowDays}-day returns and exchanges.{" "}
+                {siteConfig.returns.windowDays}
+                {preFooterContent.trustTiles.returns.descriptionSuffix}{" "}
                 <Link
-                  href="/returns"
+                  href={preFooterContent.trustTiles.returns.linkHref}
                   className="underline underline-offset-2 hover:text-cocoa-900 focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2"
                 >
-                  See policy
+                  {preFooterContent.trustTiles.returns.linkText}
                 </Link>
               </p>
             </div>
@@ -248,10 +254,10 @@ export function PreFooter() {
             />
             <div>
               <p className="font-body font-bold text-[15px] text-cocoa-900 leading-snug">
-                Free shipping
+                {preFooterContent.trustTiles.shipping.title}
               </p>
               <p className="font-body text-[13px] text-cocoa-700 leading-snug">
-                On all prepaid orders across India
+                {preFooterContent.trustTiles.shipping.description}
               </p>
             </div>
           </div>
@@ -265,10 +271,10 @@ export function PreFooter() {
             />
             <div>
               <p className="font-body font-bold text-[15px] text-cocoa-900 leading-snug">
-                Secure payment
+                {preFooterContent.trustTiles.payment.title}
               </p>
               <p className="font-body text-[13px] text-cocoa-700 leading-snug">
-                UPI, cards and netbanking, safely processed
+                {preFooterContent.trustTiles.payment.description}
               </p>
             </div>
           </div>
@@ -282,10 +288,10 @@ export function PreFooter() {
             />
             <div>
               <p className="font-body font-bold text-[15px] text-cocoa-900 leading-snug">
-                Cash on delivery
+                {preFooterContent.trustTiles.cod.title}
               </p>
               <p className="font-body text-[13px] text-cocoa-700 leading-snug">
-                Available on orders up to{" "}
+                {preFooterContent.trustTiles.cod.descriptionPrefix}{" "}
                 {formatINR(siteConfig.shipping.codMaxOrderValue)}
               </p>
             </div>

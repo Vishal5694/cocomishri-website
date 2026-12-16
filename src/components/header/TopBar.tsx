@@ -5,8 +5,11 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { siteConfig } from "@/lib/site-config";
 import { Container } from "@/components/layout/Container";
 import { cn } from "@/lib/utils";
+import { getContent } from "@/content";
 import { HEADER_CONFIG } from "@/lib/header-config";
 import { getBrandHex } from "@/lib/brand-colors";
+
+const headerContent = getContent("siteChrome").header;
 
 export function TopBar() {
   const cfg = HEADER_CONFIG;
@@ -106,7 +109,7 @@ export function TopBar() {
           <button
             type="button"
             onClick={() => stepTo(safeIndex - 1)}
-            aria-label="Previous message"
+            aria-label={headerContent.topBarPrevAriaLabel}
             style={{ color: textHex }}
             className="hidden lg:flex absolute left-4 xl:left-8 top-1/2 -translate-y-1/2 size-11 items-center justify-center rounded-pill hover:bg-sand-100/70 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
           >
@@ -128,7 +131,7 @@ export function TopBar() {
           <button
             type="button"
             onClick={() => stepTo(safeIndex + 1)}
-            aria-label="Next message"
+            aria-label={headerContent.topBarNextAriaLabel}
             style={{ color: textHex }}
             className="hidden lg:flex absolute right-4 xl:right-8 top-1/2 -translate-y-1/2 size-11 items-center justify-center rounded-pill hover:bg-sand-100/70 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
           >

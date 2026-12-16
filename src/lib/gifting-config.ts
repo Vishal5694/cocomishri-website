@@ -1,3 +1,4 @@
+import { getContent } from "@/content";
 import type { ImageKey } from "@/lib/images";
 
 export type GiftRibbonColor = "blush-500" | "caramel-500" | "sage-500";
@@ -32,19 +33,21 @@ export interface GiftShopConfig {
   wrappingOn: boolean;
 }
 
+const giftingContent = getContent("home").gifting;
+
 // LOCKED by owner on 2026-12-01. Do not change without written approval.
 export const GIFT_SHOP_CONFIG: GiftShopConfig = Object.freeze({
-  label: "The gift shop",
-  title: "A soft first gift",
-  line: "For naming ceremonies, baby showers and first birthdays. Soft, comfortable and made under our own watch.",
-  link1Text: "Naming ceremony gifts",
-  link1Href: "/collections/gifts-naming-ceremony",
-  link2Text: "Baby shower gifts",
-  link2Href: "/collections/gifts-baby-shower",
-  buttonText: "Shop all gifts",
-  buttonHref: "/gifting",
-  imageKey: "gift-hero",
-  phoneImageKey: "gift-hero-phone",
+  label: giftingContent.label,
+  title: giftingContent.title,
+  line: giftingContent.line,
+  link1Text: giftingContent.link1Text,
+  link1Href: giftingContent.link1Href,
+  link2Text: giftingContent.link2Text,
+  link2Href: giftingContent.link2Href,
+  buttonText: giftingContent.buttonText,
+  buttonHref: giftingContent.buttonHref,
+  imageKey: giftingContent.imageKey,
+  phoneImageKey: giftingContent.phoneImageKey,
   focusX: 50,
   focusY: 50,
   sectionHeightVh: 86,

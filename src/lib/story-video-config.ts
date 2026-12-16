@@ -1,17 +1,19 @@
-import { asset } from "@/lib/asset";
+import { getContent } from "@/content";
+
+const storyVideoContent = getContent("home").storyVideo;
 
 export const STORY_VIDEO_CONFIG = Object.freeze({
-  label: "Our story",
-  title: "It all began with her",
-  body: "When our daughter Adira came into our lives, we wanted one simple thing for her naming ceremony: an outfit as soft and pure as she was. What we found was shimmery, stiff and scratchy. So we set out to make it ourselves.",
-  quote: "Would we put this on our Mishri?",
-  quoteBy: "— Mishri's parents",
-  linkText: "Read our story",
-  href: "/our-story",
-  videoSrc: asset("/videos/story.mp4"),
-  videoSrcWebm: asset("/videos/story.webm"),
-  posterKey: "story-video-poster",
-  phonePosterKey: "story-video-poster-phone",
+  label: storyVideoContent.label,
+  title: storyVideoContent.title,
+  body: storyVideoContent.body,
+  quote: storyVideoContent.quote,
+  quoteBy: storyVideoContent.quoteBy,
+  linkText: storyVideoContent.linkText,
+  href: storyVideoContent.href,
+  videoSrc: storyVideoContent.videoSrc,
+  videoSrcWebm: storyVideoContent.videoSrcWebm,
+  posterKey: storyVideoContent.posterKey,
+  phonePosterKey: storyVideoContent.phonePosterKey,
   blurPx: 6,
   overlayStrength: 45,
   videoSide: "left",

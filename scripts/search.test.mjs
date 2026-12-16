@@ -13,7 +13,9 @@ registerHooks({
       const candidate = path.resolve(repoRoot, "src", specifier.slice(2));
       const resolved = fs.existsSync(`${candidate}.ts`)
         ? `${candidate}.ts`
-        : `${candidate}.tsx`;
+        : fs.existsSync(`${candidate}.tsx`)
+          ? `${candidate}.tsx`
+          : `${candidate}/index.ts`;
       return nextResolve(pathToFileURL(resolved).href, context);
     }
     if (

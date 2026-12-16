@@ -10,8 +10,11 @@ import { useAuth } from "@/lib/auth/auth-context";
 import { Container } from "@/components/layout/Container";
 import { SearchPanel } from "@/components/layout/SearchPanel";
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { getContent } from "@/content";
 import { HEADER_CONFIG } from "@/lib/header-config";
 import { getBrandHex } from "@/lib/brand-colors";
+
+const headerContent = getContent("siteChrome").header;
 import { CountrySelector } from "./CountrySelector";
 import { MenuDrawer } from "./MenuDrawer";
 import { AccountHoverCard } from "./AccountHoverCard";
@@ -178,7 +181,7 @@ export function SiteHeader() {
     if (cfg.menuIcon === "menu-text") {
       return (
         <span className="text-[12px] font-semibold uppercase tracking-[0.06em] px-1.5">
-          Menu
+          {headerContent.menuText}
         </span>
       );
     }
@@ -207,7 +210,7 @@ export function SiteHeader() {
       ref={menuButtonRef}
       type="button"
       onClick={() => open("mobile-menu", menuButtonRef.current)}
-      aria-label="Open menu"
+      aria-label={headerContent.openMenuAriaLabel}
       aria-expanded={activePanel === "mobile-menu"}
       className={cn(
         iconBtnClass,
@@ -217,7 +220,9 @@ export function SiteHeader() {
     >
       {renderMenuGraphic()}
       {showLabels && cfg.menuIcon !== "menu-text" && (
-        <span className="text-[10px] font-medium leading-none">Menu</span>
+        <span className="text-[10px] font-medium leading-none">
+          {headerContent.menuText}
+        </span>
       )}
     </button>
   );
@@ -227,13 +232,15 @@ export function SiteHeader() {
       ref={searchButtonRef}
       type="button"
       onClick={() => open("search", searchButtonRef.current)}
-      aria-label="Search"
+      aria-label={headerContent.searchLabel}
       aria-expanded={activePanel === "search"}
       className={iconBtnClass}
     >
       <Search size={iconSize} strokeWidth={1.5} />
       {showLabels && (
-        <span className="text-[10px] font-medium leading-none">Search</span>
+        <span className="text-[10px] font-medium leading-none">
+          {headerContent.searchLabel}
+        </span>
       )}
     </button>
   );
@@ -341,14 +348,18 @@ export function SiteHeader() {
                   ref={accountButtonRef}
                   type="button"
                   onClick={handleAccountClick}
-                  aria-label={user ? "My account" : "Sign in"}
+                  aria-label={
+                    user
+                      ? headerContent.myAccountLabel
+                      : headerContent.signInLabel
+                  }
                   aria-expanded={isAccountCardOpen}
                   className={iconBtnClass}
                 >
                   <User size={iconSize} strokeWidth={1.5} />
                   {showLabels && (
                     <span className="text-[10px] font-medium leading-none">
-                      Account
+                      {headerContent.accountLabel}
                     </span>
                   )}
                 </button>
@@ -365,13 +376,13 @@ export function SiteHeader() {
 
             <Link
               href="/bag"
-              aria-label="Shopping bag"
+              aria-label={headerContent.shoppingBagAriaLabel}
               className={iconBtnClass}
             >
               <ShoppingBag size={iconSize} strokeWidth={1.5} />
               {showLabels && (
                 <span className="text-[10px] font-medium leading-none">
-                  Bag
+                  {headerContent.bagLabel}
                 </span>
               )}
               {cartCount > 0 && (

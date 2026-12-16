@@ -3,11 +3,12 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { asset } from "@/lib/asset";
+import { getContent } from "@/content";
 import { GOOD_NEWS_CONFIG } from "@/lib/good-news-config";
 
 export function GoodNews() {
   const cfg = GOOD_NEWS_CONFIG;
+  const content = getContent("home").goodNews;
 
   const sectionRef = React.useRef<HTMLElement>(null);
   const hasPlayedRef = React.useRef(false);
@@ -120,8 +121,8 @@ export function GoodNews() {
           }}
         >
           <Image
-            src={asset("/images/home/good-news.webp")}
-            alt="Clear mishri crystals close up, soft and sparkling"
+            src={content.imageSrc}
+            alt={content.imageAlt}
             fill
             sizes="100vw"
             unoptimized
@@ -150,7 +151,7 @@ export function GoodNews() {
                 : undefined,
           }}
         >
-          Good news travels sweet
+          {content.eyebrow}
         </p>
 
         <h2
@@ -165,9 +166,9 @@ export function GoodNews() {
                 : undefined,
           }}
         >
-          &ldquo;It&apos;s a baby!&rdquo;{" "}
+          {content.headingLine1}{" "}
           <br className="hidden md:inline" />
-          Bring the mishri.
+          {content.headingLine2}
         </h2>
 
         <p
@@ -181,8 +182,7 @@ export function GoodNews() {
                 : undefined,
           }}
         >
-          In India, good news always comes with something sweet. Send a gift that
-          feels just as sweet, and much softer.
+          {content.body}
         </p>
 
         <div
@@ -196,10 +196,10 @@ export function GoodNews() {
           }}
         >
           <Link
-            href="/gifting"
+            href={content.linkHref}
             className="min-h-[44px] inline-flex items-center font-body font-semibold text-[13px] uppercase tracking-[0.12em] text-cocoa-900 underline underline-offset-[5px] hover:text-blush-700 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cocoa-900 focus-visible:ring-offset-2 rounded-pill"
           >
-            Send a newborn gift
+            {content.linkText}
           </Link>
         </div>
       </div>

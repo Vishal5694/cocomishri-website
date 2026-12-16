@@ -1,21 +1,24 @@
+import { getContent } from "@/content";
 import type { DepartmentSectionConfig } from "./department-sections-config";
+
+const babyToddlerContent = getContent("home").babyToddler;
 
 // LOCKED by owner, updated 2026-11-29. Do not change without written approval.
 export const BABY_TODDLER_CONFIG = Object.freeze({
-  id: "baby-toddler",
-  label: "Baby + Toddler",
-  ageLabel: "",
-  title: "Soft enough for their very first days",
-  line: "Smooth, breathable and gentle on delicate skin, so little ones can crawl, nap and explore freely.",
-  buttonText: "Shop Baby + Toddler",
-  href: "/collections/baby-toddler",
-  imageKey: "dept-baby-toddler",
-  phoneImageKey: "dept-baby-toddler-phone",
+  id: babyToddlerContent.id,
+  label: babyToddlerContent.label,
+  ageLabel: babyToddlerContent.ageLabel,
+  title: babyToddlerContent.title,
+  line: babyToddlerContent.line,
+  buttonText: babyToddlerContent.buttonText,
+  href: babyToddlerContent.href,
+  imageKey: babyToddlerContent.imageKey,
+  phoneImageKey: babyToddlerContent.phoneImageKey,
   focusX: 30,
   focusY: 55,
   phoneFocusX: 30,
   phoneFocusY: 50,
-  videoSrc: "",
+  videoSrc: babyToddlerContent.videoSrc,
   photoSide: "left",
   background: "caramel-100",
   labelColor: "caramel-700",
