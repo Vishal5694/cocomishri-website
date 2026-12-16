@@ -35,3 +35,23 @@ Photo swaps (sample → real shoot photos) are still allowed when the owner asks
 - `public/images/story/founders-family.webp`
 
 Photo swaps (samples → owner's real photos: hero, workshop, founders) and real data for collaborations/careers are allowed when the owner asks, followed by `npm run lock:approve`.
+
+## Product page — locked 2026-12-16
+- `src/app/products/[slug]/page.tsx`
+- `src/components/product/ProductIntro.tsx`
+- `src/components/product/CollectionBand.tsx`
+- `src/components/product/WearItFor.tsx`
+- `src/components/product/ProductDetails.tsx`
+- `src/components/product/BuySection.tsx`
+- `src/components/product/LookDialog.tsx`
+- `src/components/product/GalleryViewer.tsx`
+- `src/components/product/MoreToLove.tsx`
+- `src/components/product/ProductCard.tsx`
+- `src/components/product/CustomStory.tsx`
+- `src/components/product/ShopByCategory.tsx`
+- `src/components/bag/PinDeliveryCheck.tsx`
+- `src/lib/catalog/image-crop.ts`
+
+Section order in `src/app/products/[slug]/page.tsx`: `ProductIntro` → `CollectionBand` → `WearItFor` → `ProductDetails` → `BuySection` → `MoreToLove` → `CustomStory` → `ShopByCategory`.
+
+Unlocked data/content files (still editable): `src/lib/catalog/product-detail.ts`, `src/lib/catalog/collection-bands.ts`, `src/lib/catalog/pdp-extras.ts`, `src/lib/mock/*`.

@@ -138,6 +138,41 @@ if (!fs.existsSync(storyPagePath)) {
   }
 }
 
+const productPagePath = path.resolve(
+  process.cwd(),
+  "src/app/products/[slug]/page.tsx"
+);
+if (!fs.existsSync(productPagePath)) {
+  console.error(
+    "LOCKED: product page section order changed. Ask the owner, then run npm run lock:approve."
+  );
+  failed = true;
+} else {
+  const productSrc = stripComments(fs.readFileSync(productPagePath, "utf8"));
+  const expectedProductOrder = [
+    "<ProductIntro",
+    "<CollectionBand",
+    "<WearItFor",
+    "<ProductDetails",
+    "<BuySection",
+    "<MoreToLove",
+    "<CustomStory",
+    "<ShopByCategory",
+  ];
+  let prevProductIdx = -1;
+  for (const tag of expectedProductOrder) {
+    const idx = productSrc.indexOf(tag);
+    if (idx === -1 || idx < prevProductIdx) {
+      console.error(
+        "LOCKED: product page section order changed. Ask the owner, then run npm run lock:approve."
+      );
+      failed = true;
+      break;
+    }
+    prevProductIdx = idx;
+  }
+}
+
 if (failed) {
   process.exit(1);
 }
