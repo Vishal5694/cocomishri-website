@@ -22,7 +22,12 @@ export interface ProductDetail {
   fabric: string;
   ageLabel: string;
   collectionSlug: string | null;
-  images: { src: string; alt: string }[];
+  images: {
+    src: string;
+    alt: string;
+    focus?: { x: number; y: number };
+    zoom?: number;
+  }[];
   wearItFor?: WearItForItem[];
 }
 
@@ -178,6 +183,8 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
       {
         src: u("1611003963492-7b2a5e79f7a8"),
         alt: "Toddler girl twirling in a yellow cotton frock",
+        focus: { x: 46, y: 52 },
+        zoom: 1.75,
       },
     ],
     wearItFor: [

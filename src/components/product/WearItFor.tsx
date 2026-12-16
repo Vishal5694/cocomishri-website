@@ -74,7 +74,7 @@ export function WearItFor({ items }: { items?: readonly WearItForItem[] }) {
         <div
           role="tablist"
           aria-label="Occasions"
-          className="flex items-center gap-[16px] lg:gap-[36px] overflow-x-auto whitespace-nowrap mb-[36px] lg:mb-[72px]"
+          className="flex items-center justify-between lg:justify-start gap-[8px] lg:gap-[36px] overflow-x-auto whitespace-nowrap mb-[36px] lg:mb-[72px]"
         >
           {slides.map((item, idx) => {
             const isActive = idx === safeActive;
@@ -95,7 +95,7 @@ export function WearItFor({ items }: { items?: readonly WearItForItem[] }) {
                 onClick={() => setActive(idx)}
                 onKeyDown={(e) => handleKeyDown(e, idx)}
                 className={cn(
-                  "min-h-[44px] inline-flex items-end pb-[10px] shrink-0 font-body font-semibold text-[10.5px] lg:text-[11px] tracking-[0.12em] lg:tracking-[0.18em] uppercase border-b-[1.5px] transition-colors duration-200 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2",
+                  "min-h-[44px] inline-flex items-end pb-[10px] shrink-0 font-body font-semibold text-[10.5px] lg:text-[11px] tracking-[0.1em] lg:tracking-[0.18em] uppercase border-b-[1.5px] transition-colors duration-200 motion-reduce:transition-none cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2",
                   isActive
                     ? "text-cocoa-900 border-cocoa-900"
                     : "text-cocoa-700 border-sand-300 hover:text-cocoa-900"

@@ -38,6 +38,9 @@ export function ProductIntro({ product }: { product: ProductDetail }) {
   ];
 
   const heroImage = product.images[0];
+  const focusX = heroImage?.focus?.x ?? 50;
+  const focusY = heroImage?.focus?.y ?? 40;
+  const zoom = heroImage?.zoom ?? 1;
 
   return (
     <section className="w-full bg-cream-50 pt-[28px] pb-[56px] lg:pb-[96px]">
@@ -64,9 +67,9 @@ export function ProductIntro({ product }: { product: ProductDetail }) {
           </ol>
         </nav>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[500px_1fr] gap-[32px] lg:gap-[72px] items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-[560px_1fr] gap-[32px] lg:gap-[64px] items-center">
           {/* Left: arch photo tile */}
-          <div className="bg-blush-100 pt-[24px] px-[28px] lg:pt-[36px] lg:px-[40px] pb-0 rounded-[4px]">
+          <div className="bg-blush-100 pt-[24px] px-[28px] lg:pt-[40px] lg:px-[44px] pb-0 rounded-[4px]">
             <div
               className="relative w-full aspect-[4/5] overflow-hidden bg-sand-100"
               style={{ borderRadius: "50% 50% 0 0 / 38% 38% 0 0" }}
@@ -77,8 +80,13 @@ export function ProductIntro({ product }: { product: ProductDetail }) {
                   alt={heroImage.alt}
                   fill
                   priority
-                  sizes="(min-width:1024px) 420px, 90vw"
-                  className="object-cover object-[50%_40%]"
+                  sizes="(min-width:1024px) 472px, 90vw"
+                  className="object-cover"
+                  style={{
+                    objectPosition: `${focusX}% ${focusY}%`,
+                    transform: `scale(${zoom})`,
+                    transformOrigin: `${focusX}% ${focusY}%`,
+                  }}
                 />
               ) : (
                 <div className="flex items-center justify-center w-full h-full">
