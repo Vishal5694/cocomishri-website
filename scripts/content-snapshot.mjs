@@ -58,16 +58,21 @@ function decodeEntities(str) {
 
 function stripNonVisibleBlocks(html) {
   return html
-    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<!--[\s\S]*?-->/g, "")
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
     .replace(/<noscript\b[^>]*>[\s\S]*?<\/noscript>/gi, " ")
     .replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, " ");
 }
 
+const BLOCK_TAG_RE =
+  /<\/?(?:br|hr|p|div|section|article|header|footer|nav|aside|main|h[1-6]|ul|ol|li|dl|dt|dd|table|thead|tbody|tr|td|th|blockquote|figure|figcaption|address|form|fieldset|legend|pre)\b[^>]*>/gi;
+
 function normalizeText(fragment) {
-  const withoutTags = fragment.replace(/<[^>]+>/g, " ");
-  return decodeEntities(withoutTags).replace(/\s+/g, " ").trim();
+  const withBlockBreaks = fragment
+    .replace(BLOCK_TAG_RE, " ")
+    .replace(/<[^>]+>/g, "");
+  return decodeEntities(withBlockBreaks).replace(/\s+/g, " ").trim();
 }
 
 function parseAttributes(attrString) {
@@ -121,7 +126,46 @@ function extractPageSnapshot(html) {
     });
   }
 
-  return { text, images, links, headings };
+  const placeholders = [];
+  const fieldRe = /<(?:input|textarea)\b([^>]*)>/gi;
+  let fieldMatch;
+  while ((fieldMatch = fieldRe.exec(body)) !== null) {
+    const attrs = parseAttributes(fieldMatch[1]);
+    if ("placeholder" in attrs) {
+      placeholders.push(attrs.placeholder);
+    }
+  }
+
+  const buttons = [];
+  const btnRe = /<button\b([^>]*)>([\s\S]*?)<\/button>/gi;
+  let btnMatch;
+  while ((btnMatch = btnRe.exec(body)) !== null) {
+    const attrs = parseAttributes(btnMatch[1]);
+    buttons.push({
+      text: normalizeText(btnMatch[2]),
+      ariaLabel: attrs["aria-label"] ?? "",
+    });
+  }
+
+  const ariaLabels = [];
+  const ariaRe = /<[a-zA-Z0-9-]+\b([^>]*\baria-label\s*=[^>]*)>/gi;
+  let ariaMatch;
+  while ((ariaMatch = ariaRe.exec(body)) !== null) {
+    const attrs = parseAttributes(ariaMatch[1]);
+    if ("aria-label" in attrs) {
+      ariaLabels.push(attrs["aria-label"]);
+    }
+  }
+
+  return {
+    text,
+    images,
+    links,
+    headings,
+    placeholders,
+    buttons,
+    ariaLabels,
+  };
 }
 
 function buildSnapshot() {
@@ -195,9 +239,12 @@ function runCheck(curr) {
     const b = base[key];
     const c = curr[key];
     diffText(b.text, c.text, key, diffs);
-    diffArrays("headings", b.headings, c.headings, key, diffs);
-    diffArrays("images", b.images, c.images, key, diffs);
-    diffArrays("links", b.links, c.links, key, diffs);
+    diffArrays("headings", b.headings ?? [], c.headings ?? [], key, diffs);
+    diffArrays("images", b.images ?? [], c.images ?? [], key, diffs);
+    diffArrays("links", b.links ?? [], c.links ?? [], key, diffs);
+    diffArrays("placeholders", b.placeholders ?? [], c.placeholders ?? [], key, diffs);
+    diffArrays("buttons", b.buttons ?? [], c.buttons ?? [], key, diffs);
+    diffArrays("ariaLabels", b.ariaLabels ?? [], c.ariaLabels ?? [], key, diffs);
     if (diffs.length >= 40) break;
   }
 

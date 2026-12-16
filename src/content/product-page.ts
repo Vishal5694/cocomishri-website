@@ -92,7 +92,7 @@ export const productPageContent = {
     prepaidFreeText: "Free delivery on all prepaid orders.",
     prepaidStandardText: "Prepaid delivery available across India.",
     codTemplate:
-      "Cash on delivery available on orders up to {codLimit} ( {codFee} extra).",
+      "Cash on delivery available on orders up to {codLimit} ({codFee} extra).",
   },
 
   accordions: {
