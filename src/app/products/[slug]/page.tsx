@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ComingSoon } from "@/components/layout/ComingSoon";
 import { ProductIntro } from "@/components/product/ProductIntro";
+import { CollectionBand } from "@/components/product/CollectionBand";
 import { mockProducts } from "@/lib/mock/products";
+import { getCollectionBand } from "@/lib/catalog/collection-bands";
 import {
   allProductDetailSlugs,
   getProductDetail,
@@ -41,7 +43,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
   const detail = getProductDetail(slug);
   if (detail) {
-    return <ProductIntro product={detail} />;
+    const band = detail.collectionSlug
+      ? getCollectionBand(detail.collectionSlug)
+      : null;
+    return (
+      <>
+        <ProductIntro product={detail} />
+        {band ? <CollectionBand band={band} /> : null}
+      </>
+    );
   }
 
   const product = mockProducts.find((p) => p.slug === slug);

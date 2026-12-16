@@ -15,6 +15,7 @@ export interface ProductDetail {
   colour: { name: string; hex: string };
   fabric: string;
   ageLabel: string;
+  collectionSlug: string | null;
   images: { src: string; alt: string }[];
 }
 
@@ -48,6 +49,7 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Cream", hex: "#F4EADD" },
     fabric: "100% cotton",
     ageLabel: "3–12 months",
+    collectionSlug: "naming-ceremony",
     images: [
       {
         src: u("1602863211758-e35574d21b22"),
@@ -68,6 +70,7 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Sage", hex: "#98A865" },
     fabric: "100% cotton muslin",
     ageLabel: "0–3 months",
+    collectionSlug: "everyday-comfort",
     images: [
       {
         src: u("1780329942969-eb17bf426e37"),
@@ -88,6 +91,7 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Caramel", hex: "#D18F5A" },
     fabric: "100% cotton",
     ageLabel: "4–12 years",
+    collectionSlug: "festive",
     images: [
       {
         src: u("1767796704735-f4bbd932c297"),
@@ -108,6 +112,7 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Sunshine yellow", hex: "#E9B949" },
     fabric: "100% cotton",
     ageLabel: "1–3 years",
+    collectionSlug: "first-birthday",
     images: [
       {
         src: u("1611003967145-fb3960072424"),
@@ -128,6 +133,7 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Cream", hex: "#F4EADD" },
     fabric: "100% combed cotton",
     ageLabel: "0–3 months",
+    collectionSlug: "everyday-comfort",
     images: [
       {
         src: u("1738023924766-fdf74c30d5c0"),
@@ -148,6 +154,7 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     colour: { name: "Sage", hex: "#98A865" },
     fabric: "100% cotton",
     ageLabel: "1–3 years",
+    collectionSlug: "everyday-comfort",
     images: [
       {
         src: u("1670577628542-e5ab31abe30b"),
