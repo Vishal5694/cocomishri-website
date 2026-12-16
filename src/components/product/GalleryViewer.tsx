@@ -3,6 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { X } from "lucide-react";
+import { cropStyle } from "@/lib/catalog/image-crop";
 import type { ProductImage } from "@/lib/catalog/product-detail";
 import { cn } from "@/lib/utils";
 
@@ -151,7 +152,7 @@ export function GalleryViewer({
           }
         }
       },
-      { root, threshold: 0.55 }
+      { root, rootMargin: "-45% 0px -45% 0px", threshold: 0 }
     );
 
     for (const el of desktopPhotoRefs.current) {
@@ -186,10 +187,10 @@ export function GalleryViewer({
         {activeIdx + 1} / {images.length}
       </div>
 
-      {/* Desktop: stacked full photos + right thumbnail rail */}
+      {/* Desktop: stacked full-width 4:5 photos + right thumbnail rail */}
       <div
         ref={desktopScrollRef}
-        className="hidden lg:block flex-1 h-full overflow-y-auto px-8 py-8 space-y-6"
+        className="hidden lg:block flex-1 h-full overflow-y-auto space-y-2"
       >
         {images.map((img, idx) => (
           <div
@@ -198,14 +199,16 @@ export function GalleryViewer({
               desktopPhotoRefs.current[idx] = el;
             }}
             data-photo-idx={idx}
-            className="relative mx-auto w-full max-w-[calc(100vw-152px)] h-[86vh] flex items-center justify-center"
+            onClick={onClose}
+            className="relative w-full aspect-[4/5] overflow-hidden bg-sand-100 cursor-zoom-out"
           >
             <Image
               src={img.src}
               alt={img.alt}
               fill
               sizes="100vw"
-              className="object-contain"
+              className="object-cover"
+              style={cropStyle(img.focus, img.zoom)}
             />
           </div>
         ))}
@@ -238,6 +241,7 @@ export function GalleryViewer({
                 fill
                 sizes="76px"
                 className="object-cover"
+                style={cropStyle(img.focus, img.zoom)}
               />
             </button>
           );
@@ -260,16 +264,19 @@ export function GalleryViewer({
         {images.map((img, idx) => (
           <div
             key={`${img.src}-mfull-${idx}`}
-            className="relative shrink-0 w-full h-full snap-start flex items-center justify-center p-4"
+            className="shrink-0 w-full h-full snap-start flex items-center justify-center"
             style={{ touchAction: "pinch-zoom" }}
           >
-            <Image
-              src={img.src}
-              alt={img.alt}
-              fill
-              sizes="100vw"
-              className="object-contain"
-            />
+            <div className="relative w-full aspect-[4/5] overflow-hidden bg-sand-100">
+              <Image
+                src={img.src}
+                alt={img.alt}
+                fill
+                sizes="100vw"
+                className="object-cover"
+                style={cropStyle(img.focus, img.zoom)}
+              />
+            </div>
           </div>
         ))}
       </div>
