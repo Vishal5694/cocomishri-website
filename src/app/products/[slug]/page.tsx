@@ -7,6 +7,8 @@ import { WearItFor } from "@/components/product/WearItFor";
 import { ProductDetails } from "@/components/product/ProductDetails";
 import { BuySection } from "@/components/product/BuySection";
 import { MoreToLove } from "@/components/product/MoreToLove";
+import { CustomStory } from "@/components/product/CustomStory";
+import { ShopByCategory } from "@/components/product/ShopByCategory";
 import { mockProducts } from "@/lib/mock/products";
 import { getCollectionBand } from "@/lib/catalog/collection-bands";
 import {
@@ -58,6 +60,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <ProductDetails items={detail.details} />
         <BuySection product={detail} />
         <MoreToLove product={detail} band={band} />
+        <CustomStory />
+        <ShopByCategory />
       </>
     );
   }
