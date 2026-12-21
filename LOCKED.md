@@ -57,7 +57,7 @@ Section order in `src/app/products/[slug]/page.tsx`: `ProductIntro` → `Collect
 Unlocked data/content files (still editable): `src/lib/catalog/product-detail.ts`, `src/lib/catalog/collection-bands.ts`, `src/lib/catalog/pdp-extras.ts`, `src/lib/mock/*`.
 
 ## Trials (not locked)
-- `/products-v2/[slug]` (`src/app/products-v2/[slug]/page.tsx`, `src/components/product-v2/*`, `src/lib/catalog/image-crop-v2.ts`) — buy-first trial product page (`noindex`, not linked from menus; `WearItForV2.tsx`, `ProductDetailsV2.tsx`, and `CollectionBandV2.tsx` are currently unused):
+- `/products-v2/[slug]` (`src/app/products-v2/[slug]/page.tsx`, `src/components/product-v2/BuySectionV2.tsx`, `src/components/product-v2/MoreToLoveV2.tsx`, `src/lib/catalog/image-crop-v2.ts`) — buy-first trial product page (`noindex`, not linked from menus; `WearItForV2.tsx`, `ProductDetailsV2.tsx`, and `CollectionBandV2.tsx` are currently unused):
   - `/products-v2/sample-product-1`
   - `/products-v2/sample-product-2`
   - `/products-v2/sample-product-3`

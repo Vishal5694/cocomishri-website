@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BuySectionV2 } from "@/components/product-v2/BuySectionV2";
+import { MoreToLoveV2 } from "@/components/product-v2/MoreToLoveV2";
 import { CustomStory } from "@/components/product/CustomStory";
-import { MoreToLove } from "@/components/product/MoreToLove";
 import { ShopByCategory } from "@/components/product/ShopByCategory";
 import { getContent } from "@/content";
 import {
@@ -11,7 +11,6 @@ import {
 } from "@/lib/catalog/image-crop-v2";
 
 const productsContent = getContent("products");
-const productPageContent = getContent("productPage");
 
 export function generateStaticParams() {
   return productsContent.allProductDetailSlugs().map((slug) => ({ slug }));
@@ -46,16 +45,10 @@ export default async function ProductV2Page({ params }: ProductV2PageProps) {
     notFound();
   }
 
-  const band = detail.collectionSlug
-    ? productPageContent.collectionBands.find(
-        (b) => b.slug === detail.collectionSlug
-      ) ?? null
-    : null;
-
   return (
     <>
       <BuySectionV2 product={detail} />
-      <MoreToLove product={detail} band={band} />
+      <MoreToLoveV2 product={detail} />
       <CustomStory />
       <ShopByCategory />
     </>
