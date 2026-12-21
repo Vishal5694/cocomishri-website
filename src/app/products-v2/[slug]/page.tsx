@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BuySectionV2 } from "@/components/product-v2/BuySectionV2";
-import { CustomStory } from "@/components/product/CustomStory";
 import { MoreToLove } from "@/components/product/MoreToLove";
-import { ShopByCategory } from "@/components/product/ShopByCategory";
 import { getContent } from "@/content";
 import {
   cleanSampleNameV2,
@@ -55,9 +53,9 @@ export default async function ProductV2Page({ params }: ProductV2PageProps) {
   return (
     <>
       <BuySectionV2 product={detail} />
-      <MoreToLove product={detail} band={band} />
-      <CustomStory />
-      <ShopByCategory />
+      <div className="pb-[32px] lg:pb-[56px]">
+        <MoreToLove product={detail} band={band} />
+      </div>
     </>
   );
 }
