@@ -21,7 +21,7 @@ export const FAMILY: FamilyMember[] = [
     name: "Vishal Dhiman",
     role: "Co-founder",
     note: "",
-    photo: undefined,
+    photo: asset("/images/family/vishal-dhiman.avif"),
     tint: "blush-100",
     group: "founders",
   },
