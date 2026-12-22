@@ -1,3 +1,4 @@
+// PARKED – use at launch
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 type WeatherKind = "clear" | "cloudy" | "fog" | "rain" | "storm";

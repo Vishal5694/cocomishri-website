@@ -34,3 +34,9 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Weather (local)
+
+1. Add `OPENWEATHER_API_KEY=<your new key>` and `NEXT_PUBLIC_WEATHER_URL=http://localhost:8787/weather` to `.env.local`
+2. Terminal 1: `npm run weather:dev`
+3. Terminal 2: `npm run dev` -> open `http://localhost:3000/contact`

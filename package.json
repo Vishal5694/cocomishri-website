@@ -8,14 +8,15 @@
     "build": "next build",
     "postbuild": "node scripts/check-css.mjs",
     "prebuild:pages": "node scripts/check-locked.mjs && node --test scripts/search.test.mjs scripts/cart.test.mjs",
-    "build:pages": "GITHUB_PAGES=true NEXT_PUBLIC_SHOW_SAMPLE_IMAGES=true NEXT_PUBLIC_ENABLE_CUSTOMIZER=true NEXT_PUBLIC_SHOW_SAMPLE_PRODUCTS=true next build",
+    "build:pages": "GITHUB_PAGES=true NEXT_PUBLIC_SHOW_SAMPLE_IMAGES=true NEXT_PUBLIC_ENABLE_CUSTOMIZER=true NEXT_PUBLIC_SHOW_SAMPLE_PRODUCTS=true NEXT_PUBLIC_WEATHER_URL= next build",
     "postbuild:pages": "GITHUB_PAGES=true NEXT_PUBLIC_SHOW_SAMPLE_IMAGES=true node scripts/check-css.mjs",
     "start": "next start",
     "lint": "eslint",
     "lock:check": "node scripts/check-locked.mjs",
     "lock:approve": "node scripts/approve-locked.mjs",
     "snapshot": "node scripts/content-snapshot.mjs",
-    "snapshot:check": "node scripts/content-snapshot.mjs --check"
+    "snapshot:check": "node scripts/content-snapshot.mjs --check",
+    "weather:dev": "node scripts/weather-dev.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

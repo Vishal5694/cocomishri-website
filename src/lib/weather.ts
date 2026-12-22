@@ -21,14 +21,62 @@ export function isWeatherKind(value: string | null | undefined): value is Weathe
 }
 
 const WEATHER_FETCH_TIMEOUT_MS = 5000;
+const WEATHER_CACHE_KEY = "cm-weather";
+const WEATHER_CACHE_TTL_MS = 30 * 60 * 1000;
+
+interface CachedWeather {
+  kind: WeatherKind;
+  tempC?: number;
+  updatedAt: string;
+}
+
+function readCachedWeather(): WeatherData | null {
+  try {
+    const raw = window.localStorage.getItem(WEATHER_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<CachedWeather>;
+    if (!isWeatherKind(parsed.kind) || typeof parsed.updatedAt !== "string") {
+      return null;
+    }
+    const ageMs = Date.now() - new Date(parsed.updatedAt).getTime();
+    if (!Number.isFinite(ageMs) || ageMs < 0 || ageMs >= WEATHER_CACHE_TTL_MS) {
+      return null;
+    }
+    const tempC =
+      typeof parsed.tempC === "number" && Number.isFinite(parsed.tempC)
+        ? Math.round(parsed.tempC)
+        : undefined;
+    return {
+      kind: parsed.kind,
+      tempC,
+      updatedAt: parsed.updatedAt,
+      isLive: true,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedWeather(payload: CachedWeather): void {
+  try {
+    window.localStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify(payload));
+  } catch {
+    // Ignore storage quota / privacy mode errors
+  }
+}
 
 export async function getWeather(): Promise<WeatherData | null> {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  if (!supabaseUrl) {
+  // Later at launch: NEXT_PUBLIC_WEATHER_URL will point to the Supabase function.
+  const endpoint = process.env.NEXT_PUBLIC_WEATHER_URL?.trim();
+  if (!endpoint) {
     return null;
   }
 
-  const endpoint = `${supabaseUrl.replace(/\/+$/, "")}/functions/v1/weather`;
+  const cached = readCachedWeather();
+  if (cached) {
+    return cached;
+  }
+
   const controller = new AbortController();
   const timer = window.setTimeout(
     () => controller.abort(),
@@ -55,7 +103,11 @@ export async function getWeather(): Promise<WeatherData | null> {
     const rawTemp = Number(data?.tempC);
     const tempC = Number.isFinite(rawTemp) ? Math.round(rawTemp) : undefined;
     const updatedAt =
-      typeof data?.updatedAt === "string" ? data.updatedAt : undefined;
+      typeof data?.updatedAt === "string"
+        ? data.updatedAt
+        : new Date().toISOString();
+
+    writeCachedWeather({ kind, tempC, updatedAt });
 
     return {
       kind,

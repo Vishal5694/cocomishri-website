@@ -1,3 +1,4 @@
+-- PARKED – use at launch
 -- Weather cache table for /contact Section 1 (Faridabad)
 create table if not exists public.weather_cache (
   id text primary key,
