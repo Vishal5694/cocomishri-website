@@ -2,4 +2,4 @@
 :HL["/cocomishri-website/_next/static/chunks/40hvzxc57hciz.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"gqtj1H84_pn2ocMiIZRlI","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"8BGNQ7riynKubAgde9IHp","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
