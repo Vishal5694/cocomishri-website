@@ -61,9 +61,9 @@ export const FAMILY: FamilyMember[] = [
     quote:
       "Behind Cocomishri is a mother’s love, a daughter’s smile and a passion for making little things extraordinary.",
     note: [
-      "With an MBA background and experience in managing a school, my journey took a beautiful turn with motherhood. It introduced me to a whole new world. Styling my daughter became something I enjoyed more than dressing myself. From choosing the right fabrics to exploring colours, patterns and tiny details, I found happiness in making her little moments special.",
+      "With an MBA background and experience in managing a school, my journey took a beautiful turn with motherhood. Styling my daughter became something I enjoyed more than dressing myself. From choosing the right fabrics to exploring colours, patterns, and tiny details, I found happiness in making her little moments special.",
       "What started as a mother’s love for choosing the perfect little outfits soon turned into a bigger dream — Cocomishri.",
-      "A brand born out of love, creativity and the desire to make childhood a little more special. And at the heart of it all will always be the little girl who inspired me to begin this journey. ♥",
+      "A brand born out of love and the desire to make childhood a little more special. And at the heart of it all will always be the little girl who inspired me to begin this journey. ♥",
     ],
     photo: asset("/images/family/anvi-singh-jadoun.avif"),
     tint: "sand-100",
