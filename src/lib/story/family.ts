@@ -49,7 +49,11 @@ export const FAMILY: FamilyMember[] = [
     role: "Co-founder",
     birthYear: "1998",
     eyeLine: 0.4,
-    note: "",
+    note: [
+      "With an MBA and years spent managing a school, I thought I knew where my journey was going. Then came motherhood, and everything changed.",
+      "Styling my daughter became something I loved even more than dressing myself. Choosing the perfect little outfit for her was pure joy, and that joy slowly grew into a bigger dream: Cocomishri.",
+      "A brand born out of love and creativity, to make childhood a little more special.",
+    ],
     photo: asset("/images/family/anvi-singh-jadoun.avif"),
     tint: "sand-100",
     group: "founders",
