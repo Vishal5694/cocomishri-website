@@ -1,7 +1,7 @@
 {
   "src/lib/header-config.ts": "962591febcd5895344fa50b562d659c69727a88a90e93c781b09c7eb7e88f006",
   "src/lib/hero-v2-config.ts": "75be8774b264b378a40a10b1492449c797522874f807278b4b171159dbf38af5",
-  "src/components/header/SiteHeader.tsx": "49b704cd3d2d4131312b42b9f51f7235f956a24631cc74697050f7aa1b248084",
+  "src/components/header/SiteHeader.tsx": "49ae29964785d2125d5dcdc0b428b3991e7e1c6b504dc894eec6ba7ae2149e70",
   "src/components/header/TopBar.tsx": "b4c2699129b4f72acd656daec348069a342fb0d8fd1e5257f398facb79be03df",
   "src/components/header/MenuDrawer.tsx": "1ef9b8bbe83a6766619692d230e1902a4728391918504cca3b4af85261b8dcec",
   "src/components/header/CountrySelector.tsx": "4bc02f73b7e3a8694d0e42ee971fcfd906cd62a4406b133d771758522f553f41",

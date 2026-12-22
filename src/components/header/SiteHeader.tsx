@@ -352,7 +352,7 @@ export function SiteHeader() {
           >
             {cfg.logoPosition === "left" && searchButton}
 
-            <CountrySelector transparent={isTransparent} />
+            <CountrySelector transparent={isDarkTransparent} />
 
             {cfg.accountOn && (
               <div
