@@ -1,0 +1,236 @@
+"use client";
+
+import type * as React from "react";
+import type { ISTDateTime, SkyBlend } from "@/lib/hours";
+
+interface DaySkyProps {
+  nowIST: ISTDateTime | null;
+  blend: SkyBlend;
+}
+
+// Deterministic 40 star positions in the upper 65% of the sky
+const STARS = Array.from({ length: 40 }, (_, i) => {
+  const x = ((i * 37 + 13) % 96) + 2;
+  const y = ((i * 29 + 7) % 62) + 3;
+  const size = i % 5 === 0 ? 3 : i % 2 === 0 ? 2 : 1.5;
+  const duration = 3 + (i % 3);
+  const delay = -((i * 0.7) % 4);
+  return { x, y, size, duration, delay };
+});
+
+const CLOUDS = [
+  { top: "16%", left: "10%", width: 150, height: 42, duration: 72, delay: -12 },
+  { top: "28%", left: "58%", width: 190, height: 50, duration: 88, delay: -38 },
+  { top: "12%", left: "74%", width: 130, height: 36, duration: 64, delay: -24 },
+] as const;
+
+function buildGradient(stops: readonly string[]): string {
+  return `linear-gradient(180deg, ${stops.join(", ")})`;
+}
+
+export function DaySky({ nowIST, blend }: DaySkyProps) {
+  const { from, to, t } = blend;
+
+  const starsOpacity =
+    from.starsOpacity * (1 - t) + to.starsOpacity * t;
+  const visibleStars = Math.max(from.starCount, to.starCount);
+
+  const fromHasClouds = from.cloudCount > 0 ? 1 : 0;
+  const toHasClouds = to.cloudCount > 0 ? 1 : 0;
+  const cloudsOpacity = fromHasClouds * (1 - t) + toHasClouds * t;
+  const visibleClouds = Math.max(from.cloudCount, to.cloudCount);
+
+  const hazeOpacity =
+    (from.warmHaze ? 1 : 0) * (1 - t) + (to.warmHaze ? 1 : 0) * t;
+
+  const isNight = from.isNight;
+
+  // Celestial arc across the whole section (desktop):
+  // Day: 06:00 -> 18:00 ; Night: 18:00 -> 06:00
+  let xPct = 50;
+  let yPct = 24;
+  if (nowIST) {
+    const h = nowIST.fractionalHour;
+    let progress = 0.5;
+    if (h >= 6 && h < 18) {
+      progress = (h - 6) / 12;
+    } else {
+      const nightH = h >= 18 ? h - 18 : h + 6;
+      progress = nightH / 12;
+    }
+    xPct = 8 + progress * 84;
+    yPct = 72 - 56 * Math.sin(Math.PI * progress);
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      {/* Base phase gradient */}
+      <div
+        className="absolute inset-0"
+        style={{ backgroundImage: buildGradient(from.bgStops) }}
+      />
+
+      {/* Next phase cross-fade layer (last 30 min of phase) */}
+      {t > 0 ? (
+        <div
+          className="absolute inset-0"
+          style={{
+            backgroundImage: buildGradient(to.bgStops),
+            opacity: t,
+          }}
+        />
+      ) : null}
+
+      {/* Evening warm bottom haze */}
+      {hazeOpacity > 0 ? (
+        <div
+          className="absolute inset-x-0 bottom-0 h-[45%]"
+          style={{
+            opacity: hazeOpacity * 0.6,
+            background:
+              "linear-gradient(to top, rgba(224,133,90,0.32), transparent)",
+          }}
+        />
+      ) : null}
+
+      {/* Stars */}
+      {starsOpacity > 0 && visibleStars > 0 ? (
+        <div className="absolute inset-0" style={{ opacity: starsOpacity }}>
+          {STARS.slice(0, visibleStars).map((star, idx) => (
+            <span
+              key={idx}
+              className="cm-sky-star absolute rounded-full bg-cream-50"
+              style={
+                {
+                  left: `${star.x}%`,
+                  top: `${star.y}%`,
+                  width: `${star.size}px`,
+                  height: `${star.size}px`,
+                  "--twinkle-dur": `${star.duration}s`,
+                  "--twinkle-delay": `${star.delay}s`,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </div>
+      ) : null}
+
+      {/* Clouds */}
+      {cloudsOpacity > 0 && visibleClouds > 0 ? (
+        <div className="absolute inset-0" style={{ opacity: cloudsOpacity }}>
+          {CLOUDS.slice(0, visibleClouds).map((cloud, idx) => (
+            <div
+              key={idx}
+              className="cm-sky-cloud absolute rounded-full bg-white/70 blur-[2px]"
+              style={
+                {
+                  top: cloud.top,
+                  left: cloud.left,
+                  width: `${cloud.width}px`,
+                  height: `${cloud.height}px`,
+                  "--drift-dur": `${cloud.duration}s`,
+                  "--drift-delay": `${cloud.delay}s`,
+                } as React.CSSProperties
+              }
+            />
+          ))}
+        </div>
+      ) : null}
+
+      {/* Sun / Moon — desktop arc; phone pinned top-right 40px */}
+      {nowIST ? (
+        <>
+          <div
+            className="hidden md:block absolute -translate-x-1/2 -translate-y-1/2 transition-[left,top] duration-700 ease-out motion-reduce:transition-none"
+            style={{ left: `${xPct}%`, top: `${yPct}%` }}
+          >
+            {isNight ? (
+              <svg
+                viewBox="0 0 90 90"
+                className="w-[90px] h-[90px] drop-shadow-[0_0_24px_rgba(252,248,242,0.3)]"
+              >
+                <defs>
+                  <mask id="cm-sky-moon-desktop">
+                    <rect width="90" height="90" fill="white" />
+                    <circle cx="56" cy="36" r="30" fill="black" />
+                  </mask>
+                </defs>
+                <circle
+                  cx="45"
+                  cy="45"
+                  r="34"
+                  fill="#FCF8F2"
+                  mask="url(#cm-sky-moon-desktop)"
+                />
+              </svg>
+            ) : (
+              <div
+                className="w-[90px] h-[90px] rounded-full"
+                style={{
+                  backgroundColor: from.sunColor,
+                  boxShadow: `0 0 48px 14px ${from.sunColor}40`,
+                }}
+              />
+            )}
+          </div>
+
+          {/* Phone: 40px in top-right corner, never covering time or text */}
+          <div className="md:hidden absolute top-4 right-4">
+            {isNight ? (
+              <svg viewBox="0 0 40 40" className="w-[40px] h-[40px]">
+                <defs>
+                  <mask id="cm-sky-moon-phone">
+                    <rect width="40" height="40" fill="white" />
+                    <circle cx="25" cy="16" r="13" fill="black" />
+                  </mask>
+                </defs>
+                <circle
+                  cx="20"
+                  cy="20"
+                  r="15"
+                  fill="#FCF8F2"
+                  mask="url(#cm-sky-moon-phone)"
+                />
+              </svg>
+            ) : (
+              <div
+                className="w-[40px] h-[40px] rounded-full"
+                style={{
+                  backgroundColor: from.sunColor,
+                  boxShadow: `0 0 20px 6px ${from.sunColor}40`,
+                }}
+              />
+            )}
+          </div>
+        </>
+      ) : null}
+
+      <style>{`
+        @keyframes cm-star-twinkle {
+          0%, 100% { opacity: 0.35; }
+          50% { opacity: 1; }
+        }
+        @keyframes cm-cloud-drift {
+          0% { transform: translateX(-18px); }
+          50% { transform: translateX(28px); }
+          100% { transform: translateX(-18px); }
+        }
+        .cm-sky-star {
+          animation: cm-star-twinkle var(--twinkle-dur, 4s) ease-in-out var(--twinkle-delay, 0s) infinite;
+        }
+        .cm-sky-cloud {
+          animation: cm-cloud-drift var(--drift-dur, 75s) ease-in-out var(--drift-delay, 0s) infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .cm-sky-star,
+          .cm-sky-cloud {
+            animation: none;
+          }
+        }
+      `}</style>
+    </div>
+  );
+}

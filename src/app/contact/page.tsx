@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
-import { ComingSoon } from "@/components/layout/ComingSoon";
+import { LiveHoursHero } from "@/components/contact/LiveHoursHero";
 import { contactPageContent } from "@/content/pages/contact";
 
 export const metadata: Metadata = {
   title: contactPageContent.metaTitle,
+  description: contactPageContent.metaDescription,
 };
 
 export default function ContactPage() {
-  return (
-    <ComingSoon
-      title={contactPageContent.title}
-      eyebrow={contactPageContent.eyebrow}
-    />
-  );
+  return <LiveHoursHero />;
 }
