@@ -11,6 +11,7 @@ export interface FamilyMember {
   role: string;
   birthYear?: string;
   eyeLine?: number;
+  quote?: string;
   note: string | readonly string[];
   photo?: string;
   secondPhoto?: string;
@@ -24,6 +25,8 @@ export const FAMILY: FamilyMember[] = [
     role: "Co-founder",
     birthYear: "1994",
     eyeLine: 0.3,
+    quote:
+      "From virtual worlds to real wardrobes, I still build things people love.",
     note: [
       "My work in apps, AR, and VR took me to tech events across the globe. New cities, new ideas, new people. But through every journey, one dream stayed quietly with me: to build something in fashion.",
       "Somewhere along the way, I noticed something small. Kids’ clothes rarely got the same care and style as grown-ups’. Our little ones deserved better.",

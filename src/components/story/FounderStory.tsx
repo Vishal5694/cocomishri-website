@@ -75,6 +75,20 @@ function InstagramQr({ size }: { size: number }) {
   );
 }
 
+function FounderQuote({ quote }: { quote: string }) {
+  return (
+    <>
+      <blockquote className="font-heading italic text-[16px] md:text-[17px] leading-[1.4] text-cocoa-900 text-center mx-auto max-w-[90%] mt-[10px] mb-[14px] shrink-0">
+        “{quote}”
+      </blockquote>
+      <div
+        aria-hidden="true"
+        className="w-[32px] h-[1px] bg-cocoa-900/30 mx-auto mb-[12px] shrink-0"
+      />
+    </>
+  );
+}
+
 export function FounderStory({
   members,
   signatureFontClass,
@@ -113,6 +127,7 @@ export function FounderStory({
   const current = founders[activeIndex] ?? founders[0];
   const hasPhoto = Boolean(current?.photo);
   const eyeLine = current?.eyeLine ?? 0.35;
+  const quote = current?.quote?.trim() || undefined;
   const noteParagraphs = React.useMemo(
     () => (current ? getNoteParagraphs(current.note) : []),
     [current],
@@ -562,8 +577,15 @@ export function FounderStory({
                 {nameWithDot}
               </h2>
 
+              {quote ? <FounderQuote quote={quote} /> : null}
+
               {isLongNote ? (
-                <div className="mt-4 flex-1 min-h-0 w-full flex flex-col items-start text-left">
+                <div
+                  className={cn(
+                    "flex-1 min-h-0 w-full flex flex-col items-start text-left",
+                    quote ? "mt-0" : "mt-4",
+                  )}
+                >
                   <div
                     ref={storyBoxRef}
                     className={cn(
@@ -724,7 +746,7 @@ export function FounderStory({
               key={`card-m-${activeIndex}`}
               className={cn(
                 "cm-card-fade w-full min-h-[260px] rounded-[8px] p-6 flex flex-col items-center text-center text-cocoa-900",
-                isLongNote ? "justify-start gap-3" : "justify-between",
+                isLongNote ? "justify-start" : "justify-between",
               )}
               style={{ backgroundColor: "rgba(196, 186, 160, 0.93)" }}
             >
@@ -734,13 +756,19 @@ export function FounderStory({
               <h2
                 className={cn(
                   "font-body font-bold tracking-[0.08em] uppercase text-cocoa-900",
-                  isLongNote ? "text-[20px]" : "text-[22px]",
+                  isLongNote ? "text-[20px] mt-1.5" : "text-[22px]",
                 )}
               >
                 {nameWithDot}
               </h2>
+              {quote ? <FounderQuote quote={quote} /> : null}
               {isLongNote ? (
-                <div className="w-full text-left font-body text-[12.5px] leading-[1.6] text-cocoa-900 space-y-[8px] mt-1">
+                <div
+                  className={cn(
+                    "w-full text-left font-body text-[12.5px] leading-[1.6] text-cocoa-900 space-y-[8px]",
+                    quote ? "mt-0" : "mt-3",
+                  )}
+                >
                   {noteParagraphs.map((p, idx) => (
                     <p key={idx}>{p}</p>
                   ))}
@@ -845,7 +873,14 @@ export function FounderStory({
               {nameWithDot}
             </h3>
 
-            <div className="mt-5 font-body text-[14px] leading-[1.7] text-cocoa-900 space-y-3">
+            {quote ? <FounderQuote quote={quote} /> : null}
+
+            <div
+              className={cn(
+                "font-body text-[14px] leading-[1.7] text-cocoa-900 space-y-3",
+                quote ? "mt-0" : "mt-5",
+              )}
+            >
               {noteParagraphs.map((p, idx) => (
                 <p key={idx}>{p}</p>
               ))}
