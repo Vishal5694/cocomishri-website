@@ -13,16 +13,8 @@ export const metadata: Metadata = {
 };
 
 function readIndiaMapSvg(): string {
-  const candidates = [
-    path.join(process.cwd(), "public/brand/maps/india-dots.svg"),
-    path.join(process.cwd(), "public/brand/maps/india-dots"),
-  ];
-  for (const filePath of candidates) {
-    if (fs.existsSync(filePath)) {
-      return fs.readFileSync(filePath, "utf8");
-    }
-  }
-  return "";
+  const filePath = path.join(process.cwd(), "public/brand/maps/india-dots.svg");
+  return fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : "";
 }
 
 export default function ContactPage() {

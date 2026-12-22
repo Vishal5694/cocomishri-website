@@ -42,6 +42,7 @@ export interface SiteConfig {
   whatsapp: string;
   mapsUrl: string;
   supportHours: string;
+  holidays?: readonly string[];
   legal: {
     entityName: string;
     cin: string;
@@ -149,6 +150,7 @@ export const siteConfig: SiteConfig = {
   whatsapp: "919871555951",
   mapsUrl: "https://maps.app.goo.gl/PTfWL4gkYKNWzJ6w8",
   supportHours: "Mon–Sat 9:00 AM to 6:00 PM (IST)",
+  holidays: [] as const,
   legal: {
     entityName: "Swarnagaurav Ventures Private Limited",
     cin: "PLACEHOLDER_CIN",

@@ -68,3 +68,26 @@ Unlocked data/content files (still editable): `src/lib/catalog/product-detail.ts
   - `/products-v2/sample-product-8`
   - `/products-v2/sample-product-9`
   - `/products-v2/sample-product-10`
+
+## Contact page — LOCKED by the owner (2026-12-22)
+
+4 sections: live hours hero with day-cycle sky, weather and 24-hour dial · How can we help? bento · Send us a message form · Find us map.
+
+Locked files:
+- `src/app/contact/page.tsx`
+- `src/components/contact/LiveHoursHero.tsx`
+- `src/components/contact/HoursDial.tsx`
+- `src/components/contact/DaySky.tsx`
+- `src/components/contact/WeatherLayer.tsx`
+- `src/components/contact/Cloud.tsx`
+- `src/components/contact/HelpBento.tsx`
+- `src/components/contact/MessageSection.tsx`
+- `src/components/contact/FindUs.tsx`
+- `src/lib/hours.ts`
+- `src/lib/weather.ts`
+- `src/content/pages/contact.ts`
+- `public/images/contact/old-phone.avif`
+- `public/images/contact/message-bg.avif`
+- `public/brand/maps/india-dots.svg`
+
+Note: Hours, holidays, phone, emails and the Maps link are edited in `site-config.ts`, which is not locked. Live weather at launch only needs `NEXT_PUBLIC_WEATHER_URL` (no code change).

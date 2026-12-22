@@ -95,6 +95,7 @@ export interface ISTDateTime {
   minute: number; // 0..59
   totalMinutes: number; // 0..1439
   fractionalHour: number; // 0..24
+  dateStr?: string; // YYYY-MM-DD in IST
 }
 
 export const SUPPORT_OPEN_MIN = 9 * 60; // 09:00
@@ -145,6 +146,9 @@ const WEEKDAY_FROM_INTL: Record<string, number> = {
 export function getRealNowIST(date: Date = new Date()): ISTDateTime {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
     weekday: "short",
     hour: "2-digit",
     minute: "2-digit",
@@ -161,6 +165,10 @@ export function getRealNowIST(date: Date = new Date()): ISTDateTime {
   const minute = Number.parseInt(map.minute ?? "0", 10);
   const dayOfWeek = WEEKDAY_FROM_INTL[map.weekday ?? "Mon"] ?? 1;
   const totalMinutes = hour * 60 + minute;
+  const dateStr =
+    map.year && map.month && map.day
+      ? `${map.year}-${map.month}-${map.day}`
+      : undefined;
 
   return {
     dayOfWeek,
@@ -168,6 +176,7 @@ export function getRealNowIST(date: Date = new Date()): ISTDateTime {
     minute,
     totalMinutes,
     fractionalHour: totalMinutes / 60,
+    dateStr,
   };
 }
 
@@ -203,6 +212,7 @@ export function parseNowOverride(
         minute,
         totalMinutes,
         fractionalHour: totalMinutes / 60,
+        dateStr: baseIST.dateStr,
       };
     }
   }
@@ -268,6 +278,12 @@ export type SupportAvailabilityState =
   | "after-hours"
   | "rest-day";
 
+export type TodayPillState =
+  | "open"
+  | "beforeOpen"
+  | "closedDay"
+  | "restDay";
+
 export interface SupportStatus {
   isOpen: boolean;
   isOpenDay: boolean;
@@ -276,7 +292,8 @@ export interface SupportStatus {
   countdownLabel: "CLOSES IN" | "OPENS IN";
   minutesUntil: number;
   countdownText: string;
-  activeDayIndex: number; // 0..6 (Sun..Sat)
+  todayIndex: number; // 0..6 (Sun..Sat)
+  pillState: TodayPillState;
   dayName: string;
   formattedTimeIST: string;
   timeNumeric: string;
@@ -305,35 +322,44 @@ export function formatTime12h(hour: number, minute: number): string {
 }
 
 export function getSupportStatus(nowIST: ISTDateTime): SupportStatus {
-  const openDayToday = isOpenDay(nowIST.dayOfWeek);
+  const isHolidayToday = Boolean(
+    nowIST.dateStr && (siteConfig.holidays ?? []).includes(nowIST.dateStr),
+  );
+  const openDayToday = isOpenDay(nowIST.dayOfWeek) && !isHolidayToday;
   const m = nowIST.totalMinutes;
   const isOpen = openDayToday && m >= SUPPORT_OPEN_MIN && m < SUPPORT_CLOSE_MIN;
 
   let state: SupportAvailabilityState;
+  let pillState: TodayPillState;
   let minutesUntil: number;
-  let activeDayIndex = nowIST.dayOfWeek;
+  let nextOpenDayIndex = nowIST.dayOfWeek;
 
   if (isOpen) {
     state = "open";
+    pillState = "open";
     minutesUntil = SUPPORT_CLOSE_MIN - m;
   } else if (openDayToday && m < SUPPORT_OPEN_MIN) {
     state = "before-open";
+    pillState = "beforeOpen";
     minutesUntil = SUPPORT_OPEN_MIN - m;
   } else {
     if (!openDayToday) {
       state = "rest-day";
+      pillState = "restDay";
     } else if (m < SUPPORT_CLOSE_MIN + 90) {
       state = "just-closed";
+      pillState = "closedDay";
     } else {
       state = "after-hours";
+      pillState = "closedDay";
     }
 
-    // Find next open day
+    // Find next open day for countdown & wording
     let daysAhead = 1;
     while (!isOpenDay((nowIST.dayOfWeek + daysAhead) % 7) && daysAhead < 7) {
       daysAhead++;
     }
-    activeDayIndex = (nowIST.dayOfWeek + daysAhead) % 7;
+    nextOpenDayIndex = (nowIST.dayOfWeek + daysAhead) % 7;
     minutesUntil = daysAhead * 24 * 60 - m + SUPPORT_OPEN_MIN;
   }
 
@@ -345,7 +371,8 @@ export function getSupportStatus(nowIST: ISTDateTime): SupportStatus {
   const nextOpenWhen: "today" | "tomorrow" | "on Monday" =
     state === "before-open"
       ? "today"
-      : activeDayIndex === 1 && (nowIST.dayOfWeek === 6 || nowIST.dayOfWeek === 0)
+      : nextOpenDayIndex === 1 &&
+          (nowIST.dayOfWeek === 6 || nowIST.dayOfWeek === 0)
         ? "on Monday"
         : "tomorrow";
 
@@ -357,7 +384,8 @@ export function getSupportStatus(nowIST: ISTDateTime): SupportStatus {
     countdownLabel: isOpen ? "CLOSES IN" : "OPENS IN",
     minutesUntil,
     countdownText: formatDuration(minutesUntil),
-    activeDayIndex,
+    todayIndex: nowIST.dayOfWeek,
+    pillState,
     dayName: WEEKDAY_NAMES[nowIST.dayOfWeek],
     formattedTimeIST: `${formatTime12h(nowIST.hour, nowIST.minute)} IST`,
     timeNumeric,

@@ -318,30 +318,51 @@ export function HoursDial({ nowIST, status, phase }: HoursDialProps) {
         aria-label="Support days"
       >
         {dialCopy.days.map((d) => {
-          const isActive = status
-            ? status.activeDayIndex === d.dayOfWeek
-            : d.dayOfWeek >= 1 && d.dayOfWeek <= 6;
+          const isToday = status ? status.todayIndex === d.dayOfWeek : false;
           const isSunday = d.dayOfWeek === 0;
+          const pillState = status?.pillState;
+
+          let pillClass: string;
+          let todayAriaLabel: string | undefined;
+
+          if (isToday && status && pillState) {
+            if (pillState === "open") {
+              pillClass = "bg-sage-700 text-cream-50";
+              todayAriaLabel = `${status.dayName}, open now`;
+            } else if (pillState === "beforeOpen") {
+              pillClass = isNight
+                ? "bg-cream-50/10 border-2 border-[#B9C29A] text-cream-50"
+                : "bg-sage-100 border-2 border-sage-700 text-cocoa-900";
+              todayAriaLabel = `${status.dayName}, opens at 9 AM`;
+            } else if (pillState === "closedDay") {
+              pillClass = isNight
+                ? "bg-blush-500 text-cocoa-900"
+                : "bg-blush-700 text-cream-50";
+              todayAriaLabel = `${status.dayName}, closed for today`;
+            } else {
+              pillClass = isNight
+                ? "bg-blush-500 text-cocoa-900"
+                : "bg-blush-700 text-cream-50";
+              todayAriaLabel = `${status.dayName}, rest day`;
+            }
+          } else if (isSunday) {
+            pillClass = isNight
+              ? "bg-cream-50/[0.06] text-blush-500"
+              : "bg-sand-100 text-blush-700";
+          } else {
+            pillClass = isNight
+              ? "bg-cream-50/10 text-sand-300"
+              : "bg-sage-100 text-cocoa-900";
+          }
+
           return (
             <div
               key={d.label}
+              aria-current={isToday ? "date" : undefined}
+              aria-label={todayAriaLabel}
               className={cn(
                 "rounded-[12px] py-[9px] px-0 flex flex-col items-center justify-center text-center leading-tight transition-colors",
-                isActive && !isSunday
-                  ? isNight
-                    ? "bg-blush-500 text-cocoa-900"
-                    : "bg-sage-700 text-cream-50"
-                  : isActive && isSunday
-                    ? isNight
-                      ? "bg-blush-500 text-cocoa-900"
-                      : "bg-blush-700 text-cream-50"
-                    : isSunday
-                      ? isNight
-                        ? "bg-cream-50/[0.06] text-blush-500"
-                        : "bg-sand-100 text-blush-700"
-                      : isNight
-                        ? "bg-cream-50/10 text-sand-300"
-                        : "bg-sage-100 text-cocoa-900"
+                pillClass,
               )}
             >
               <span className="font-body font-bold text-[12px]">
