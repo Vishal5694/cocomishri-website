@@ -1,5 +1,7 @@
 "use client";
 
+import type * as React from "react";
+import { Cloud } from "@/components/contact/Cloud";
 import type { WeatherKind } from "@/lib/weather";
 
 interface WeatherLayerProps {
@@ -12,26 +14,26 @@ interface CloudSpec {
   top: string;
   left: string;
   width: number;
-  height: number;
+  phoneWidth: number;
   duration: number;
   delay: number;
   phoneHide?: boolean;
 }
 
 const CLOUDY_CLOUDS: CloudSpec[] = [
-  { id: 1, top: "6%", left: "-6%", width: 320, height: 84, duration: 48, delay: -8 },
-  { id: 2, top: "14%", left: "24%", width: 380, height: 96, duration: 58, delay: -20 },
-  { id: 3, top: "4%", left: "58%", width: 300, height: 78, duration: 52, delay: -14, phoneHide: true },
-  { id: 4, top: "22%", left: "72%", width: 260, height: 72, duration: 44, delay: -30, phoneHide: true },
-  { id: 5, top: "18%", left: "4%", width: 280, height: 76, duration: 62, delay: -40 },
+  { id: 1, top: "4%", left: "-3%", width: 260, phoneWidth: 120, duration: 54, delay: -8 },
+  { id: 2, top: "11%", left: "22%", width: 310, phoneWidth: 140, duration: 64, delay: -20 },
+  { id: 3, top: "3%", left: "48%", width: 240, phoneWidth: 110, duration: 58, delay: -14, phoneHide: true },
+  { id: 4, top: "15%", left: "70%", width: 280, phoneWidth: 120, duration: 50, delay: -30, phoneHide: true },
+  { id: 5, top: "20%", left: "6%", width: 210, phoneWidth: 100, duration: 68, delay: -40, phoneHide: true },
 ];
 
 const STORM_CLOUDS: CloudSpec[] = [
-  { id: 1, top: "3%", left: "-10%", width: 380, height: 102, duration: 36, delay: -5 },
-  { id: 2, top: "10%", left: "18%", width: 420, height: 110, duration: 44, delay: -16 },
-  { id: 3, top: "2%", left: "50%", width: 360, height: 96, duration: 40, delay: -12, phoneHide: true },
-  { id: 4, top: "16%", left: "68%", width: 320, height: 88, duration: 34, delay: -24, phoneHide: true },
-  { id: 5, top: "14%", left: "-2%", width: 340, height: 90, duration: 46, delay: -28 },
+  { id: 1, top: "2%", left: "-5%", width: 300, phoneWidth: 135, duration: 40, delay: -5 },
+  { id: 2, top: "9%", left: "20%", width: 350, phoneWidth: 150, duration: 48, delay: -16 },
+  { id: 3, top: "2%", left: "46%", width: 280, phoneWidth: 125, duration: 44, delay: -12, phoneHide: true },
+  { id: 4, top: "13%", left: "68%", width: 320, phoneWidth: 135, duration: 38, delay: -24, phoneHide: true },
+  { id: 5, top: "18%", left: "4%", width: 250, phoneWidth: 115, duration: 50, delay: -28, phoneHide: true },
 ];
 
 const FOG_BANDS = [
@@ -87,14 +89,10 @@ export default function WeatherLayer({ weather, isNight }: WeatherLayerProps) {
   const isRain = weather === "rain";
   const isStorm = weather === "storm";
 
-  const cloudFill = isStorm
-    ? isNight
-      ? "rgba(43, 20, 3, 0.52)"
-      : "#C8BDB6"
-    : isNight
-      ? "rgba(107, 74, 53, 0.35)"
-      : "#E6DDD6";
+  const showGreyClouds = isCloudy || isRain;
 
+  const greyCloudColor = isNight ? "rgba(107, 74, 53, 0.35)" : "#E6DDD6";
+  const stormCloudColor = isNight ? "rgba(43, 20, 3, 0.6)" : "#C8BDB6";
   const streakColor = isNight ? "rgba(244, 234, 221, 0.42)" : "rgba(107, 74, 53, 0.38)";
 
   return (
@@ -139,33 +137,47 @@ export default function WeatherLayer({ weather, isNight }: WeatherLayerProps) {
         }
       `}</style>
 
-      {/* Cloudy layer */}
+      {/* Cloudy & Rain clouds */}
       <div
         className="absolute inset-0 transition-opacity duration-1000"
-        style={{ opacity: isCloudy ? 1 : 0 }}
+        style={{ opacity: showGreyClouds ? 1 : 0 }}
       >
         {CLOUDY_CLOUDS.map((c) => (
           <div
             key={c.id}
-            className={`cm-weather-cloud absolute rounded-full ${c.phoneHide ? "hidden md:block" : ""}`}
+            className={`cm-weather-cloud absolute ${c.phoneHide ? "hidden md:block" : ""}`}
             style={
               {
                 top: c.top,
                 left: c.left,
-                width: c.width,
-                height: c.height,
-                backgroundColor: cloudFill,
-                filter: "blur(10px)",
-                opacity: 0.85,
                 "--dur": `${c.duration}s`,
                 "--delay": `${c.delay}s`,
               } as React.CSSProperties
             }
-          />
+          >
+            <div className="hidden md:block">
+              <Cloud
+                width={c.width}
+                color={greyCloudColor}
+                opacity={0.95}
+                shadow={!isNight}
+              />
+            </div>
+            {!c.phoneHide ? (
+              <div className="md:hidden">
+                <Cloud
+                  width={c.phoneWidth}
+                  color={greyCloudColor}
+                  opacity={0.95}
+                  shadow={!isNight}
+                />
+              </div>
+            ) : null}
+          </div>
         ))}
       </div>
 
-      {/* Fog layer */}
+      {/* Fog layer (blurred soft bands, no clouds) */}
       <div
         className="absolute inset-0 transition-opacity duration-1000"
         style={{ opacity: isFog ? 1 : 0 }}
@@ -190,7 +202,7 @@ export default function WeatherLayer({ weather, isNight }: WeatherLayerProps) {
         ))}
       </div>
 
-      {/* Rain layer */}
+      {/* Rain streaks (sit in front of clouds) */}
       <div
         className="absolute inset-0 transition-opacity duration-1000"
         style={{ opacity: isRain ? 1 : 0 }}
@@ -214,7 +226,7 @@ export default function WeatherLayer({ weather, isNight }: WeatherLayerProps) {
         ))}
       </div>
 
-      {/* Storm layer (darker clouds + heavier rain, no lightning) */}
+      {/* Storm layer (darker clouds + heavier rain streaks in front, no lightning) */}
       <div
         className="absolute inset-0 transition-opacity duration-1000"
         style={{ opacity: isStorm ? 1 : 0 }}
@@ -222,21 +234,35 @@ export default function WeatherLayer({ weather, isNight }: WeatherLayerProps) {
         {STORM_CLOUDS.map((c) => (
           <div
             key={c.id}
-            className={`cm-weather-cloud absolute rounded-full ${c.phoneHide ? "hidden md:block" : ""}`}
+            className={`cm-weather-cloud absolute ${c.phoneHide ? "hidden md:block" : ""}`}
             style={
               {
                 top: c.top,
                 left: c.left,
-                width: c.width,
-                height: c.height,
-                backgroundColor: cloudFill,
-                filter: "blur(12px)",
-                opacity: 0.9,
                 "--dur": `${c.duration}s`,
                 "--delay": `${c.delay}s`,
               } as React.CSSProperties
             }
-          />
+          >
+            <div className="hidden md:block">
+              <Cloud
+                width={c.width}
+                color={stormCloudColor}
+                opacity={0.95}
+                shadow={!isNight}
+              />
+            </div>
+            {!c.phoneHide ? (
+              <div className="md:hidden">
+                <Cloud
+                  width={c.phoneWidth}
+                  color={stormCloudColor}
+                  opacity={0.95}
+                  shadow={!isNight}
+                />
+              </div>
+            ) : null}
+          </div>
         ))}
         {STORM_STREAKS.map((s) => (
           <span

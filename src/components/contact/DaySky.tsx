@@ -1,6 +1,7 @@
 "use client";
 
 import type * as React from "react";
+import { Cloud } from "@/components/contact/Cloud";
 import type { ISTDateTime, SkyBlend } from "@/lib/hours";
 import type { WeatherKind } from "@/lib/weather";
 
@@ -30,9 +31,33 @@ const STARS = Array.from({ length: 40 }, (_, i) => {
 });
 
 const CLOUDS = [
-  { top: "14%", left: "10%", width: 150, height: 42, duration: 72, delay: -12 },
-  { top: "24%", left: "58%", width: 190, height: 50, duration: 88, delay: -38 },
-  { top: "10%", left: "74%", width: 130, height: 36, duration: 64, delay: -24 },
+  {
+    top: "8%",
+    left: "8%",
+    width: 195,
+    phoneWidth: 100,
+    duration: 72,
+    delay: -12,
+    phoneHide: false,
+  },
+  {
+    top: "14%",
+    left: "58%",
+    width: 175,
+    phoneWidth: 92,
+    duration: 88,
+    delay: -38,
+    phoneHide: false,
+  },
+  {
+    top: "4%",
+    left: "36%",
+    width: 160,
+    phoneWidth: 85,
+    duration: 80,
+    delay: -24,
+    phoneHide: true,
+  },
 ] as const;
 
 function buildGradient(stops: readonly string[]): string {
@@ -58,7 +83,7 @@ export function DaySky({
   const fromHasClouds = from.cloudCount > 0 ? 1 : 0;
   const toHasClouds = to.cloudCount > 0 ? 1 : 0;
   const cloudsOpacity =
-    isFog ? 0 : fromHasClouds * (1 - t) + toHasClouds * t;
+    weather === "clear" ? fromHasClouds * (1 - t) + toHasClouds * t : 0;
   const visibleClouds = Math.max(from.cloudCount, to.cloudCount);
 
   const hazeOpacity =
@@ -194,29 +219,6 @@ export function DaySky({
         </div>
       ) : null}
 
-      {/* Clouds */}
-      {cloudsOpacity > 0 && visibleClouds > 0 ? (
-        <div className="absolute inset-0" style={{ opacity: cloudsOpacity }}>
-          {CLOUDS.slice(0, visibleClouds).map((cloud, idx) => (
-            <div
-              key={idx}
-              className="cm-sky-cloud absolute rounded-full blur-[2px]"
-              style={
-                {
-                  top: cloud.top,
-                  left: cloud.left,
-                  width: `${cloud.width}px`,
-                  height: `${cloud.height}px`,
-                  backgroundColor: "rgba(255, 255, 255, 0.7)",
-                  "--drift-dur": `${cloud.duration}s`,
-                  "--drift-delay": `${cloud.delay}s`,
-                } as React.CSSProperties
-              }
-            />
-          ))}
-        </div>
-      ) : null}
-
       {/* Sun / Moon — desktop arc; phone pinned top-right 40px */}
       {nowIST ? (
         <>
@@ -294,6 +296,45 @@ export function DaySky({
             )}
           </div>
         </>
+      ) : null}
+
+      {/* Clear-sky clouds — sit in front of sun/moon, behind text & card */}
+      {cloudsOpacity > 0 && visibleClouds > 0 ? (
+        <div className="absolute inset-0" style={{ opacity: cloudsOpacity }}>
+          {CLOUDS.slice(0, visibleClouds).map((cloud, idx) => (
+            <div
+              key={idx}
+              className={`cm-sky-cloud absolute ${cloud.phoneHide ? "hidden md:block" : ""}`}
+              style={
+                {
+                  top: cloud.top,
+                  left: cloud.left,
+                  "--drift-dur": `${cloud.duration}s`,
+                  "--drift-delay": `${cloud.delay}s`,
+                } as React.CSSProperties
+              }
+            >
+              <div className="hidden md:block">
+                <Cloud
+                  width={cloud.width}
+                  color="#FFFFFF"
+                  opacity={0.9}
+                  shadow={!isNight}
+                />
+              </div>
+              {!cloud.phoneHide ? (
+                <div className="md:hidden">
+                  <Cloud
+                    width={cloud.phoneWidth}
+                    color="#FFFFFF"
+                    opacity={0.9}
+                    shadow={!isNight}
+                  />
+                </div>
+              ) : null}
+            </div>
+          ))}
+        </div>
       ) : null}
 
       <style>{`
