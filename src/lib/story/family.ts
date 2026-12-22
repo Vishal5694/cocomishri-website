@@ -1,3 +1,5 @@
+import { asset } from "@/lib/asset";
+
 export type FounderTint =
   | "blush-100"
   | "sage-100"
@@ -35,7 +37,7 @@ export const FAMILY: FamilyMember[] = [
     name: "Anvi Singh Jadoun",
     role: "Co-founder",
     note: "",
-    photo: undefined,
+    photo: asset("/images/family/anvi-singh-jadoun.avif"),
     tint: "sand-100",
     group: "founders",
   },

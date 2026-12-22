@@ -303,7 +303,7 @@ export function FounderStory({
                   alt={`Portrait of ${current.name}, ${current.role} at Cocomishri`}
                   fill
                   sizes="100vw"
-                  className="object-cover object-[center_30%]"
+                  className="object-cover object-[center_25%]"
                 />
                 <div
                   className="absolute inset-0"
@@ -364,7 +364,7 @@ export function FounderStory({
                     alt={`Portrait of ${current.name}, ${current.role} at Cocomishri`}
                     fill
                     sizes="216px"
-                    className="object-cover"
+                    className="object-cover object-[center_20%]"
                   />
                 ) : (
                   /* eslint-disable-next-line @next/next/no-img-element */
@@ -503,7 +503,7 @@ export function FounderStory({
                     alt={`Portrait of ${current.name}, ${current.role} at Cocomishri`}
                     fill
                     sizes="160px"
-                    className="object-cover"
+                    className="object-cover object-[center_20%]"
                   />
                 ) : (
                   /* eslint-disable-next-line @next/next/no-img-element */
