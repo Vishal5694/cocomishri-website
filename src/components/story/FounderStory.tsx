@@ -71,11 +71,11 @@ export function FounderStory({
       const dCard = desktopCardRef.current;
       if (dSig && dCard && window.innerWidth >= 768) {
         const cardRect = dCard.getBoundingClientRect();
-        const avail = Math.max(120, cardRect.left - frameRect.left - 24 - 28);
+        const avail = Math.max(100, cardRect.left - frameRect.left - 64 - 48);
         let chosen = 36;
         for (let size = 68; size >= 36; size -= 2) {
           dSig.style.fontSize = `${size}px`;
-          if (dSig.scrollWidth <= avail) {
+          if (dSig.scrollWidth * 1.08 <= avail) {
             chosen = size;
             break;
           }
@@ -84,14 +84,14 @@ export function FounderStory({
         setDesktopSigSize(chosen);
       }
 
-      // Fit phone signature (40px down to 28px)
+      // Fit phone signature (40px down to 28px), >= 24px from both edges
       const pSig = phoneSigRef.current;
       if (pSig && window.innerWidth < 768) {
-        const avail = Math.max(160, frameRect.width - 32);
+        const avail = Math.max(160, frameRect.width - 48);
         let chosen = 28;
         for (let size = 40; size >= 28; size -= 1) {
           pSig.style.fontSize = `${size}px`;
-          if (pSig.scrollWidth <= avail) {
+          if (pSig.scrollWidth * 1.08 <= avail) {
             chosen = size;
             break;
           }
@@ -241,21 +241,25 @@ export function FounderStory({
           ref={frameRef}
           aria-label={slideLabel}
           className={cn(
-            "relative w-full h-full rounded-[6px] border overflow-hidden",
+            "relative w-full h-full rounded-[6px] border",
             hasPhoto
               ? "border-cream-50/35 text-cream-50"
               : "border-[rgba(69,33,4,0.25)] text-cocoa-900",
           )}
         >
-          {/* Faint teddy clipped inside the frame */}
+          {/* Faint teddy in its own clipped wrapper inside the frame */}
           {!hasPhoto ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
-              src={asset("/brand/mascot.svg")}
-              alt=""
+            <div
               aria-hidden="true"
-              className="hidden md:block pointer-events-none select-none absolute -right-10 -bottom-10 w-[520px] lg:w-[620px] h-auto opacity-10 z-0"
-            />
+              className="pointer-events-none absolute inset-0 overflow-hidden rounded-[6px] z-0"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={asset("/brand/mascot.svg")}
+                alt=""
+                className="hidden md:block select-none absolute -right-10 -bottom-10 w-[520px] lg:w-[620px] h-auto opacity-10"
+              />
+            </div>
           ) : null}
 
           {/* ================= DESKTOP & TABLET (md+) ================= */}
@@ -306,10 +310,10 @@ export function FounderStory({
               </div>
             </div>
 
-            {/* Left signature (vertically centred on card's middle, never overlapping card) */}
+            {/* Left signature (64px from frame border, vertically centred on card) */}
             <div
               aria-hidden="true"
-              className="absolute left-[24px] top-1/2 -translate-y-1/2 pointer-events-none select-none z-10"
+              className="absolute left-[64px] top-1/2 -translate-y-1/2 pointer-events-none select-none z-10"
             >
               <p
                 ref={desktopSigRef}
