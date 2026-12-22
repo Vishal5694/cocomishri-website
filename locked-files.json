@@ -44,7 +44,7 @@
   "src/app/our-story/page.tsx": "a5684216c823de667fdb31c6d7500d29ee93ec98a57e4f40d1eff0034ab9294f",
   "src/components/story/DashedEmblem.tsx": "a72ca03f4648b28f66618e6088189db8ce3ad8fe74defb4b1d8a8436d26cca9e",
   "src/components/story/DoubleCrystalFrame.tsx": "9700fed0ea8f7095479682435d17ef8997abcf2c90f070a1f3c10f985cf6d853",
-  "src/components/story/FounderStory.tsx": "4974f8ef40e0a1110e231cb05ccaa94487f2e3bebe746ebc631e0e7bd897ae8a",
+  "src/components/story/FounderStory.tsx": "cba228e310634eb01b2688913349cd69730254c4b3eb1d0174e3c261c91ded41",
   "src/components/story/MomentsTicker.tsx": "2733f6ec196b94c4849b0c78fe3968decbd329064c130a20835b47cbf1f0d346",
   "src/components/story/PhilosophyGrid.tsx": "116fa50cfa9367f4cc7b108ec6776f1a3136a3fd5169bc59f1114856a26c7c7c",
   "src/components/story/StoryMosaic.tsx": "d321b38dbba908468f4cdf4cc9a496d9f3214ea8b781c46e5344a551584a97bc",
