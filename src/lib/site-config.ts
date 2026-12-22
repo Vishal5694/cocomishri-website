@@ -52,10 +52,17 @@ export interface SiteConfig {
     prepaidFree: boolean;
     codFee: number;
     codMaxOrderValue: number;
+    dispatchDays: string;
+    deliveryDays: string;
   };
   returns: {
     windowDays: number;
     reviewTimeText: string;
+    refundText: string;
+  };
+  gifting: {
+    freeWrap: boolean;
+    freeNote: boolean;
   };
   ageGroups: readonly string[];
   announcements: readonly string[];
@@ -87,11 +94,19 @@ const shippingConfig = {
   prepaidFree: true,
   codFee: 99,
   codMaxOrderValue: 1999,
+  dispatchDays: "1–2",
+  deliveryDays: "3–7",
 };
 
 const returnsConfig = {
   windowDays: 7,
   reviewTimeText: "within 24–48 hours",
+  refundText: "within 7 working days after the item reaches us and passes our check",
+};
+
+const giftingConfig = {
+  freeWrap: true,
+  freeNote: true,
 };
 
 const registeredAddress =
@@ -141,6 +156,7 @@ export const siteConfig: SiteConfig = {
   },
   shipping: shippingConfig,
   returns: returnsConfig,
+  gifting: giftingConfig,
   ageGroups: ["0–6M", "6–12M", "1–2Y", "2–4Y", "4–6Y", "6–8Y", "8–12Y"] as const,
   announcements: [
     "Free shipping on all prepaid orders",

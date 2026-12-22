@@ -83,6 +83,130 @@ export const contactPageContent = {
       ],
     },
   },
+
+  bento: {
+    eyebrow: "HOW CAN WE HELP?",
+    heading: {
+      prefix: "Pick a topic, ",
+      italic: "we'll keep it short.",
+    },
+    sub: "Tap a card to open it. Tap again to close.",
+    whatsappButtonLabel: "Ask on WhatsApp",
+    whatsappMessageTemplate: "Hi Cocomishri, I have a question about {title}.",
+    defaultOpenId: "help-track",
+    cards: [
+      {
+        id: "help-track",
+        icon: "package" as const,
+        title: "Track my order",
+        closedLine: "Where is my parcel?",
+        openParagraph:
+          "We dispatch in {dispatchDays} days. Delivery takes {deliveryDays} days. Track your parcel with your order number and phone.",
+        openBullets: null,
+        includeWhatsApp: true,
+        buttons: [{ label: "Track my order", href: "/track-order" }],
+      },
+      {
+        id: "help-returns",
+        icon: "returns" as const,
+        title: "Returns & exchanges",
+        closedLine: "{windowDays} days, free pickup",
+        openParagraph: null,
+        openBullets: [
+          "Request within {windowDays} days of delivery.",
+          "Unworn, unwashed, tags on, original packaging.",
+          "An unboxing video is needed for every return and exchange.",
+          "Pickup is free. We review your request {reviewTimeText}.",
+          "Refunds go out {refundText}.",
+          "Not for sale items, innerwear or personalised pieces.",
+        ],
+        includeWhatsApp: true,
+        buttons: [
+          { label: "Start a return", href: "/returns/start" },
+          { label: "Full policy", href: "/returns" },
+        ],
+      },
+      {
+        id: "help-shipping",
+        icon: "shipping" as const,
+        title: "Shipping & COD",
+        closedLine: "Free on prepaid",
+        openParagraph: null,
+        openBullets: [
+          "Free shipping on every prepaid order (UPI, cards, netbanking).",
+          "Cash on delivery: ₹{codFee} extra, for orders up to {codMaxOrderValue}.",
+          "Dispatch in {dispatchDays} days, delivery in {deliveryDays} days.",
+          "We ship within India for now.",
+        ],
+        includeWhatsApp: true,
+        buttons: [{ label: "Shipping policy", href: "/shipping" }],
+      },
+      {
+        id: "help-sizes",
+        icon: "sizes" as const,
+        title: "Sizes",
+        closedLine: "Help choosing a size",
+        openParagraph:
+          "Not sure which size? Our size finder helps you pick the right one.",
+        openBullets: null,
+        includeWhatsApp: false,
+        buttons: [
+          { label: "Find my size", href: "/size-finder" },
+          { label: "Size guide", href: "/size-guide" },
+        ],
+      },
+      {
+        id: "help-personalise",
+        icon: "personalise" as const,
+        title: "Personalise",
+        closedLine: "Names, initials, made to measure",
+        openParagraph: null,
+        openBullets: [
+          "Name or initials embroidery, made-to-measure pieces and sibling sets.",
+          "We confirm the price and timeline with you before we start.",
+          "Personalised pieces can't be returned.",
+        ],
+        includeWhatsApp: true,
+        buttons: [{ label: "Personalise", href: "/customisation" }],
+      },
+      {
+        id: "help-payments",
+        icon: "payments" as const,
+        title: "Payments",
+        closedLine: "UPI, cards, netbanking, COD",
+        openParagraph: null,
+        openBullets: [
+          "Pay securely with UPI, cards or netbanking.",
+          "Cash on delivery for orders up to {codMaxOrderValue} (₹{codFee} extra).",
+          "We will never ask for OTPs or payments over calls.",
+        ],
+        includeWhatsApp: true,
+        buttons: [],
+      },
+      {
+        id: "help-gifts",
+        icon: "gifts" as const,
+        title: "Gifts & sets",
+        closedLine: "Free gift wrap",
+        openParagraph:
+          "Every gift can be wrapped for free, with a gift note in your words. Gift sets and boxes are on their way.",
+        openBullets: null,
+        includeWhatsApp: true,
+        buttons: [{ label: "Gifting", href: "/gifting" }],
+      },
+      {
+        id: "help-bulk",
+        icon: "bulk" as const,
+        title: "Corporate & bulk",
+        closedLine: "{corporateEmail}",
+        openParagraph:
+          "Planning return gifts or a bulk order? Write to us at {corporateEmail} and we'll get back to you.",
+        openBullets: null,
+        includeWhatsApp: true,
+        buttons: [{ label: "Email us", href: "mailto:{corporateEmail}" }],
+      },
+    ],
+  },
 } as const;
 
 export type ContactPageContent = typeof contactPageContent;

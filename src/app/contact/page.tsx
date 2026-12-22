@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HelpBento } from "@/components/contact/HelpBento";
 import { LiveHoursHero } from "@/components/contact/LiveHoursHero";
 import { contactPageContent } from "@/content/pages/contact";
 
@@ -8,5 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default function ContactPage() {
-  return <LiveHoursHero />;
+  return (
+    <>
+      <LiveHoursHero />
+      <HelpBento />
+    </>
+  );
 }
