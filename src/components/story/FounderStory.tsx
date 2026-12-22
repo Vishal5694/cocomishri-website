@@ -71,6 +71,7 @@ export function FounderStory({
   );
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [desktopSigSize, setDesktopSigSize] = React.useState(84);
+  const [photoSigTop, setPhotoSigTop] = React.useState(94);
   const [phoneSigSize, setPhoneSigSize] = React.useState(48);
   const [sigRevealed, setSigRevealed] = React.useState(false);
   const [portraitBox, setPortraitBox] = React.useState<{
@@ -80,6 +81,7 @@ export function FounderStory({
 
   const touchStartX = React.useRef<number | null>(null);
   const frameRef = React.useRef<HTMLDivElement>(null);
+  const logoRef = React.useRef<HTMLImageElement>(null);
   const desktopCardRef = React.useRef<HTMLDivElement>(null);
   const topRightRef = React.useRef<HTMLDivElement>(null);
   const bottomRightRef = React.useRef<HTMLDivElement>(null);
@@ -109,18 +111,44 @@ export function FounderStory({
         const cardRect = dCard.getBoundingClientRect();
 
         if (hasPhoto) {
-          // Photo mode signature: 70px down to 48px under logo
+          // Photo mode signature: top = logo bottom + 28px, >= 16px gap from logo & card
           if (dSig) {
+            const logoRect = logoRef.current?.getBoundingClientRect();
+            const baseTop = logoRect
+              ? logoRect.bottom - frameRect.top + 28
+              : 94;
+            const dSigWrap = dSig.parentElement;
+            if (dSigWrap) {
+              dSigWrap.style.top = `${Math.round(baseTop)}px`;
+            }
+
             const avail = Math.max(140, frameRect.width * 0.44 - 36);
             let chosen = 48;
             for (let size = 70; size >= 48; size -= 2) {
               dSig.style.fontSize = `${size}px`;
-              if (dSig.scrollWidth * 1.06 <= avail) {
+              if (dSig.scrollWidth * 1.06 > avail) continue;
+
+              const sigRect = dSig.getBoundingClientRect();
+              const overlapsCard =
+                sigRect.right > cardRect.left - 16 &&
+                sigRect.bottom > cardRect.top - 16;
+              if (!overlapsCard) {
                 chosen = size;
                 break;
               }
             }
             dSig.style.fontSize = `${chosen}px`;
+
+            // Ensure rotated bounding box keeps >= 16px gap below the logo
+            let finalTop = baseTop;
+            if (logoRect) {
+              const sigRect = dSig.getBoundingClientRect();
+              const gapFromLogo = sigRect.top - logoRect.bottom;
+              if (gapFromLogo < 16) {
+                finalTop += 16 - gapFromLogo;
+              }
+            }
+            setPhotoSigTop(Math.round(finalTop));
             setDesktopSigSize(chosen);
           }
 
@@ -411,6 +439,7 @@ export function FounderStory({
             {/* Top-left: wordmark-cream 30px tall */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
+              ref={logoRef}
               src={asset("/brand/wordmark-cream.svg")}
               alt="Cocomishri"
               width={573}
@@ -444,11 +473,11 @@ export function FounderStory({
                   />
                 )}
               </div>
-              <div className="mt-[14px] flex items-baseline justify-between gap-2 text-cream-50">
-                <span className="font-body font-bold text-[12px] tracking-[0.06em] uppercase">
+              <div className="mt-[14px] flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 text-cream-50">
+                <span className="font-body font-bold text-[11px] tracking-[0.06em] uppercase whitespace-nowrap">
                   {nameWithDot}
                 </span>
-                <span className="font-heading italic text-[15px] shrink-0">
+                <span className="font-heading italic text-[15px] whitespace-nowrap shrink-0">
                   {current.role}
                 </span>
               </div>
@@ -457,11 +486,10 @@ export function FounderStory({
             {/* Signature: under logo in photo mode, left-middle in no-photo mode */}
             <div
               aria-hidden="true"
+              style={hasPhoto ? { top: `${photoSigTop}px` } : undefined}
               className={cn(
                 "absolute left-[36px] pointer-events-none select-none z-10",
-                hasPhoto
-                  ? "top-[82px]"
-                  : "top-[40%] -translate-y-1/2",
+                !hasPhoto && "top-[40%] -translate-y-1/2",
               )}
             >
               <p
