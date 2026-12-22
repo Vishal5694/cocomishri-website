@@ -170,7 +170,7 @@ export function LiveHoursHero() {
       />
       <WeatherLayer weather={weatherKind} isNight={isNight} bounds={bounds} />
 
-      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] items-center gap-[30px]">
+      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-6 pt-16 pb-12 md:py-16 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] items-center gap-[30px]">
         {/* Left side */}
         <div className="min-w-0">
           {/* a. Greeting + optional weather chip */}
