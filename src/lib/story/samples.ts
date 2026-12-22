@@ -9,22 +9,6 @@ export const isSampleStoriesEnabled =
 
 export const FAMILY_SAMPLE: readonly FamilyMember[] = [
   {
-    name: "Founder name",
-    role: "Co-founder",
-    note: "A few lines about this person will go here.",
-    photo: u("1600377202759-e783ff47dff7"),
-    secondPhoto: u("1515563562861-4d2514edb3e3"),
-    group: "founders",
-  },
-  {
-    name: "Founder name",
-    role: "Co-founder",
-    note: "A few lines about this person will go here.",
-    photo: u("1595762336539-66770550bcad"),
-    secondPhoto: u("1530047625168-4b29bfbbe1fc"),
-    group: "founders",
-  },
-  {
     name: "Team member",
     role: "Pattern making",
     note: "A few lines about this person will go here.",
