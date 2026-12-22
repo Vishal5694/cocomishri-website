@@ -73,15 +73,22 @@ export function FounderStory({
   const [desktopSigSize, setDesktopSigSize] = React.useState(84);
   const [phoneSigSize, setPhoneSigSize] = React.useState(48);
   const [sigRevealed, setSigRevealed] = React.useState(false);
+  const [portraitBox, setPortraitBox] = React.useState<{
+    left: number;
+    width: number;
+  } | null>(null);
 
   const touchStartX = React.useRef<number | null>(null);
   const frameRef = React.useRef<HTMLDivElement>(null);
   const desktopCardRef = React.useRef<HTMLDivElement>(null);
+  const topRightRef = React.useRef<HTMLDivElement>(null);
+  const bottomRightRef = React.useRef<HTMLDivElement>(null);
   const desktopSigRef = React.useRef<HTMLParagraphElement>(null);
   const phoneSigRef = React.useRef<HTMLParagraphElement>(null);
 
   const total = founders.length;
   const current = founders[activeIndex] ?? founders[0];
+  const hasPhoto = Boolean(current?.photo);
 
   React.useEffect(() => {
     setSigRevealed(false);
@@ -90,27 +97,68 @@ export function FounderStory({
   React.useLayoutEffect(() => {
     if (!current) return;
 
-    const fitSignatures = () => {
+    const fitSignaturesAndPortrait = () => {
       const frame = frameRef.current;
       if (!frame) return;
       const frameRect = frame.getBoundingClientRect();
 
-      // Desktop/tablet signature: 92px down to 56px, one line left of card
+      // Desktop/tablet layout measurements
       const dSig = desktopSigRef.current;
       const dCard = desktopCardRef.current;
-      if (dSig && dCard && window.innerWidth >= 768) {
+      if (dCard && window.innerWidth >= 768) {
         const cardRect = dCard.getBoundingClientRect();
-        const avail = Math.max(120, cardRect.left - frameRect.left - 36 - 32);
-        let chosen = 56;
-        for (let size = 92; size >= 56; size -= 2) {
-          dSig.style.fontSize = `${size}px`;
-          if (dSig.scrollWidth * 1.06 <= avail) {
-            chosen = size;
-            break;
+
+        if (hasPhoto) {
+          // Photo mode signature: 70px down to 48px under logo
+          if (dSig) {
+            const avail = Math.max(140, frameRect.width * 0.44 - 36);
+            let chosen = 48;
+            for (let size = 70; size >= 48; size -= 2) {
+              dSig.style.fontSize = `${size}px`;
+              if (dSig.scrollWidth * 1.06 <= avail) {
+                chosen = size;
+                break;
+              }
+            }
+            dSig.style.fontSize = `${chosen}px`;
+            setDesktopSigSize(chosen);
           }
+
+          // Sharp portrait bounds: between cardRight + 24 and rightColLeft - 24
+          const trRect = topRightRef.current?.getBoundingClientRect();
+          const brRect = bottomRightRef.current?.getBoundingClientRect();
+          const rightColLeft = Math.min(
+            trRect ? trRect.left - frameRect.left : frameRect.width - 252,
+            brRect ? brRect.left - frameRect.left : frameRect.width - 252,
+          );
+          const minLeft = Math.max(
+            frameRect.width * 0.52,
+            cardRect.right - frameRect.left + 24,
+          );
+          const maxRight = rightColLeft - 24;
+          const naturalWidth = frameRect.height * 0.75;
+          const availPortrait = Math.max(120, maxRight - minLeft);
+          setPortraitBox({
+            left: Math.round(minLeft),
+            width: Math.round(Math.min(naturalWidth, availPortrait)),
+          });
+        } else if (dSig) {
+          // Non-photo mode signature: 92px down to 56px left of card
+          const avail = Math.max(
+            120,
+            cardRect.left - frameRect.left - 36 - 32,
+          );
+          let chosen = 56;
+          for (let size = 92; size >= 56; size -= 2) {
+            dSig.style.fontSize = `${size}px`;
+            if (dSig.scrollWidth * 1.06 <= avail) {
+              chosen = size;
+              break;
+            }
+          }
+          dSig.style.fontSize = `${chosen}px`;
+          setDesktopSigSize(chosen);
         }
-        dSig.style.fontSize = `${chosen}px`;
-        setDesktopSigSize(chosen);
       }
 
       // Phone signature: 56px down to 40px, one line
@@ -130,17 +178,16 @@ export function FounderStory({
       }
     };
 
-    fitSignatures();
-    window.addEventListener("resize", fitSignatures);
+    fitSignaturesAndPortrait();
+    window.addEventListener("resize", fitSignaturesAndPortrait);
     if (typeof document !== "undefined" && document.fonts?.ready) {
-      document.fonts.ready.then(fitSignatures);
+      document.fonts.ready.then(fitSignaturesAndPortrait);
     }
-    return () => window.removeEventListener("resize", fitSignatures);
-  }, [activeIndex, current]);
+    return () => window.removeEventListener("resize", fitSignaturesAndPortrait);
+  }, [activeIndex, current, hasPhoto]);
 
   if (total === 0) return null;
 
-  const hasPhoto = Boolean(current.photo);
   const nameWithDot = `${current.name.toUpperCase()}.`;
 
   const goPrev = () => {
@@ -298,20 +345,39 @@ export function FounderStory({
           >
             {hasPhoto && current.photo ? (
               <>
+                {/* a) Blurred soft background filling the whole frame */}
                 <Image
                   src={current.photo}
-                  alt={`Portrait of ${current.name}, ${current.role} at Cocomishri`}
+                  alt=""
                   fill
                   sizes="100vw"
-                  className="object-cover object-[center_25%]"
+                  className="object-cover blur-[24px] brightness-[0.6] scale-110"
                 />
+                {/* b) Sharp portrait at natural 3:4 shape on the right of centre (desktop/tablet) */}
                 <div
-                  className="absolute inset-0"
+                  className="hidden md:block absolute top-0 bottom-0"
                   style={{
-                    backgroundImage:
-                      "linear-gradient(180deg, rgba(30,15,4,0.25), rgba(30,15,4,0.45))",
+                    left: portraitBox ? `${portraitBox.left}px` : "52%",
+                    width: portraitBox ? `${portraitBox.width}px` : "auto",
+                    aspectRatio: portraitBox ? undefined : "3 / 4",
+                    maskImage:
+                      "linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent)",
+                    WebkitMaskImage:
+                      "linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent)",
                   }}
-                />
+                >
+                  <Image
+                    src={current.photo}
+                    alt={`Portrait of ${current.name}, ${current.role} at Cocomishri`}
+                    fill
+                    sizes="(min-width: 1024px) 520px, 360px"
+                    className="object-cover object-top"
+                  />
+                  <div
+                    className="absolute inset-0"
+                    style={{ backgroundColor: "rgba(30, 15, 4, 0.15)" }}
+                  />
+                </div>
               </>
             ) : (
               <>
@@ -353,7 +419,10 @@ export function FounderStory({
             />
 
             {/* Top-right: 216x250 photo box + caption row */}
-            <div className="absolute top-[36px] right-[36px] w-[180px] lg:w-[216px] z-20">
+            <div
+              ref={topRightRef}
+              className="absolute top-[36px] right-[36px] w-[180px] lg:w-[216px] z-20"
+            >
               <div
                 className="relative w-full h-[208px] lg:h-[250px] rounded-[6px] border-[1.5px] border-[rgba(252,248,242,0.85)] overflow-hidden flex items-center justify-center"
                 style={{ backgroundColor: hasPhoto ? undefined : "#4A2A12" }}
@@ -385,10 +454,15 @@ export function FounderStory({
               </div>
             </div>
 
-            {/* Left signature (~40% vertically, Allison 56-92px, rotate -14deg) */}
+            {/* Signature: under logo in photo mode, left-middle in no-photo mode */}
             <div
               aria-hidden="true"
-              className="absolute left-[36px] top-[40%] -translate-y-1/2 pointer-events-none select-none z-10"
+              className={cn(
+                "absolute left-[36px] pointer-events-none select-none z-10",
+                hasPhoto
+                  ? "top-[82px]"
+                  : "top-[40%] -translate-y-1/2",
+              )}
             >
               <p
                 ref={desktopSigRef}
@@ -414,7 +488,12 @@ export function FounderStory({
             <div
               ref={desktopCardRef}
               key={`card-d-${activeIndex}`}
-              className="cm-card-fade absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[44%] h-[min(500px,calc(100%-160px))] aspect-[4/5] rounded-[8px] p-7 lg:p-9 flex flex-col justify-between items-center text-center text-cocoa-900 z-20"
+              className={cn(
+                "cm-card-fade absolute top-1/2 -translate-x-1/2 -translate-y-[44%] rounded-[8px] p-7 lg:p-9 flex flex-col justify-between items-center text-center text-cocoa-900 z-20",
+                hasPhoto
+                  ? "left-[30%] h-[min(440px,calc(100%-150px))] aspect-[77/100]"
+                  : "left-1/2 h-[min(500px,calc(100%-160px))] aspect-[4/5]",
+              )}
               style={{ backgroundColor: "rgba(196, 186, 160, 0.93)" }}
             >
               <p className="font-heading italic text-[24px] text-cocoa-900 pt-1">
@@ -451,7 +530,10 @@ export function FounderStory({
             </div>
 
             {/* Bottom-right: INSTAGRAM + QR + Prev/NEXT */}
-            <div className="absolute bottom-[36px] right-[36px] flex flex-col items-end gap-4 z-20">
+            <div
+              ref={bottomRightRef}
+              className="absolute bottom-[36px] right-[36px] flex flex-col items-end gap-4 z-20"
+            >
               <div className="flex flex-col items-end gap-2">
                 <p className="font-body font-bold text-[12px] tracking-[0.08em] uppercase text-cream-50">
                   INSTAGRAM.
@@ -491,38 +573,40 @@ export function FounderStory({
               className="h-[24px] w-auto object-contain self-start"
             />
 
-            {/* Photo box (160x190) + caption */}
-            <div className="mx-auto w-[160px]">
-              <div
-                className="relative w-full h-[190px] rounded-[6px] border-[1.5px] border-[rgba(252,248,242,0.85)] overflow-hidden flex items-center justify-center"
-                style={{ backgroundColor: hasPhoto ? undefined : "#4A2A12" }}
-              >
-                {hasPhoto && current.photo ? (
-                  <Image
-                    src={current.photo}
-                    alt={`Portrait of ${current.name}, ${current.role} at Cocomishri`}
-                    fill
-                    sizes="160px"
-                    className="object-cover object-[center_20%]"
-                  />
-                ) : (
-                  /* eslint-disable-next-line @next/next/no-img-element */
+            {/* Phone top visual: sharp 3:4 portrait in photo mode; 160x190 mascot box otherwise */}
+            {hasPhoto && current.photo ? (
+              <div className="relative w-full aspect-[3/4] rounded-[6px] overflow-hidden">
+                <Image
+                  src={current.photo}
+                  alt={`Portrait of ${current.name}, ${current.role} at Cocomishri`}
+                  fill
+                  sizes="(max-width: 767px) 100vw, 390px"
+                  className="object-cover object-top"
+                />
+              </div>
+            ) : (
+              <div className="mx-auto w-[160px]">
+                <div
+                  className="relative w-full h-[190px] rounded-[6px] border-[1.5px] border-[rgba(252,248,242,0.85)] overflow-hidden flex items-center justify-center"
+                  style={{ backgroundColor: "#4A2A12" }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={asset("/brand/mascot.svg")}
                     alt=""
                     className="w-[52%] h-auto object-contain opacity-90"
                   />
-                )}
+                </div>
+                <div className="mt-3 flex items-baseline justify-between gap-2 text-cream-50">
+                  <span className="font-body font-bold text-[11px] tracking-[0.05em] uppercase">
+                    {nameWithDot}
+                  </span>
+                  <span className="font-heading italic text-[13px] shrink-0">
+                    {current.role}
+                  </span>
+                </div>
               </div>
-              <div className="mt-3 flex items-baseline justify-between gap-2 text-cream-50">
-                <span className="font-body font-bold text-[11px] tracking-[0.05em] uppercase">
-                  {nameWithDot}
-                </span>
-                <span className="font-heading italic text-[13px] shrink-0">
-                  {current.role}
-                </span>
-              </div>
-            </div>
+            )}
 
             {/* Signature */}
             <p
