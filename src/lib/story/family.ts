@@ -25,7 +25,9 @@ export const FAMILY: FamilyMember[] = [
     birthYear: "1994",
     eyeLine: 0.3,
     note: [
-      "My work in apps, AR, and VR took me to tech events across the globe. But I always dreamed of building something in fashion. I noticed kids’ clothes rarely got the same style as grown-ups’, so I set out to change that in my own country, from everyday little looks to “like father, like son” and “like mother, like daughter” moments.",
+      "My work in apps, AR, and VR took me to tech events across the globe. New cities, new ideas, new people. But through every journey, one dream stayed quietly with me: to build something in fashion.",
+      "Somewhere along the way, I noticed something small. Kids’ clothes rarely got the same care and style as grown-ups’. Our little ones deserved better.",
+      "So I came home with a promise to create it, right here in my own country. Clothes made with love, from everyday little looks to “like father, like son” and “like mother, like daughter” moments.",
     ],
     photo: asset("/images/family/vishal-dhiman.avif"),
     tint: "blush-100",
