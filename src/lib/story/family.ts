@@ -22,7 +22,7 @@ export interface FamilyMember {
 export const FAMILY: FamilyMember[] = [
   {
     name: "Vishal Dhiman",
-    role: "Co-founder",
+    role: "Coco-founder",
     birthYear: "1994",
     eyeLine: 0.3,
     quote:
@@ -38,7 +38,7 @@ export const FAMILY: FamilyMember[] = [
   },
   {
     name: "Abhishek Singh Rana",
-    role: "Co-founder",
+    role: "Coco-founder",
     birthYear: "1995",
     eyeLine: 0.38,
     note: [
@@ -53,7 +53,7 @@ export const FAMILY: FamilyMember[] = [
   },
   {
     name: "Anvi Singh Jadoun",
-    role: "Co-founder",
+    role: "Coco-founder",
     birthYear: "1998",
     eyeLine: 0.4,
     note: [
@@ -67,10 +67,10 @@ export const FAMILY: FamilyMember[] = [
   },
   {
     name: "Akriti Singh Rana",
-    role: "Co-founder",
+    role: "Coco-founder",
     birthYear: "1997",
     eyeLine: 0.37,
-    note: "",
+    note: "Before anything reaches you, we ask one question: would we put this on our Mishri? Akriti helps keep that promise, so every piece feels as good as it looks.",
     photo: asset("/images/family/akriti-singh-rana.avif"),
     tint: "caramel-100",
     group: "founders",

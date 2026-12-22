@@ -257,8 +257,8 @@ export function FounderStory({
   const nameWithDot = `${current.name.toUpperCase()}.`;
   const cardTopLabel = current.birthYear ?? current.role;
   const counterLine = current.birthYear
-    ? `CO-FOUNDER / ${current.birthYear}`
-    : `CO-FOUNDER / ${pad2(activeIndex + 1)} OF ${pad2(total)}`;
+    ? `COCO-FOUNDER / ${current.birthYear}`
+    : `COCO-FOUNDER / ${pad2(activeIndex + 1)} OF ${pad2(total)}`;
 
   const goPrev = () => {
     setActiveIndex((prev) => (prev - 1 + total) % total);
@@ -416,7 +416,7 @@ export function FounderStory({
               <>
                 <Image
                   src={current.photo}
-                  alt={`Portrait of ${current.name}, ${current.role} at Cocomishri`}
+                  alt={`Portrait of ${current.name}, co-founder at Cocomishri`}
                   fill
                   sizes="100vw"
                   className="object-cover"
@@ -479,7 +479,7 @@ export function FounderStory({
                 {hasPhoto && current.photo ? (
                   <Image
                     src={current.photo}
-                    alt={`Portrait of ${current.name}, ${current.role} at Cocomishri`}
+                    alt={`Portrait of ${current.name}, co-founder at Cocomishri`}
                     fill
                     sizes="216px"
                     className="object-cover object-[center_20%]"
