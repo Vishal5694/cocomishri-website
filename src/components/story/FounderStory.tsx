@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import { X } from "lucide-react";
 import { asset } from "@/lib/asset";
 import { getBrandHex } from "@/lib/brand-colors";
 import { HEADER_CONFIG } from "@/lib/header-config";
@@ -35,6 +36,19 @@ const COLOUR_SPOTS = [
 
 function pad2(n: number): string {
   return String(n).padStart(2, "0");
+}
+
+function getNoteParagraphs(note: string | readonly string[]): string[] {
+  if (Array.isArray(note)) {
+    return note.map((p) => p.trim()).filter(Boolean);
+  }
+  if (typeof note === "string") {
+    return note
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+  }
+  return [];
 }
 
 function InstagramQr({ size }: { size: number }) {
@@ -73,6 +87,8 @@ export function FounderStory({
   const [desktopSigSize, setDesktopSigSize] = React.useState(76);
   const [phoneSigSize, setPhoneSigSize] = React.useState(48);
   const [sigRevealed, setSigRevealed] = React.useState(false);
+  const [needsReadMore, setNeedsReadMore] = React.useState(false);
+  const [modalOpen, setModalOpen] = React.useState(false);
 
   const [photoPosY, setPhotoPosY] = React.useState("30%");
   const [cardLayout, setCardLayout] = React.useState<{
@@ -86,6 +102,10 @@ export function FounderStory({
   const logoRef = React.useRef<HTMLImageElement>(null);
   const bottomLeftRef = React.useRef<HTMLDivElement>(null);
   const desktopCardRef = React.useRef<HTMLDivElement>(null);
+  const storyBoxRef = React.useRef<HTMLDivElement>(null);
+  const readMoreBtnRef = React.useRef<HTMLButtonElement>(null);
+  const modalRef = React.useRef<HTMLDivElement>(null);
+  const modalCloseRef = React.useRef<HTMLButtonElement>(null);
   const desktopSigRef = React.useRef<HTMLParagraphElement>(null);
   const phoneSigRef = React.useRef<HTMLParagraphElement>(null);
 
@@ -93,10 +113,59 @@ export function FounderStory({
   const current = founders[activeIndex] ?? founders[0];
   const hasPhoto = Boolean(current?.photo);
   const eyeLine = current?.eyeLine ?? 0.35;
+  const noteParagraphs = React.useMemo(
+    () => (current ? getNoteParagraphs(current.note) : []),
+    [current],
+  );
+  const noteWordCount = React.useMemo(
+    () => noteParagraphs.join(" ").trim().split(/\s+/).filter(Boolean).length,
+    [noteParagraphs],
+  );
+  const isLongNote = noteWordCount > 45;
 
   React.useEffect(() => {
     setSigRevealed(false);
+    setNeedsReadMore(false);
+    setModalOpen(false);
   }, [activeIndex]);
+
+  // Modal scroll lock, Esc to close, focus trap, and focus return
+  React.useEffect(() => {
+    if (!modalOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    modalCloseRef.current?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setModalOpen(false);
+        readMoreBtnRef.current?.focus();
+        return;
+      }
+      if (e.key === "Tab" && modalRef.current) {
+        const focusables = modalRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [modalOpen]);
 
   React.useLayoutEffect(() => {
     if (!current) return;
@@ -128,9 +197,20 @@ export function FounderStory({
       // 2. Desktop/tablet centre card & left-middle signature
       if (!isPhone) {
         const cTop = Math.round(Math.max(fh * 0.26, actualEyeY + 24));
-        const cHeight = Math.round(Math.min(500, Math.max(260, fh - cTop - 40)));
-        const cWidth = Math.round(Math.min(400, cHeight * 0.8));
+        const maxCardH = Math.max(260, fh - cTop - 40);
+        const cHeight = Math.round(
+          isLongNote ? maxCardH : Math.min(500, maxCardH),
+        );
+        const cWidth = Math.round(Math.min(400, Math.max(320, cHeight * 0.8)));
         setCardLayout({ top: cTop, height: cHeight, width: cWidth });
+
+        // Check if long story overflows the card body
+        if (isLongNote && storyBoxRef.current) {
+          const box = storyBoxRef.current;
+          if (box.scrollHeight > box.clientHeight + 2) {
+            setNeedsReadMore(true);
+          }
+        }
 
         const dSig = desktopSigRef.current;
         if (dSig) {
@@ -172,7 +252,7 @@ export function FounderStory({
       document.fonts.ready.then(updateLayout);
     }
     return () => window.removeEventListener("resize", updateLayout);
-  }, [activeIndex, current, eyeLine]);
+  }, [activeIndex, current, eyeLine, isLongNote]);
 
   if (total === 0) return null;
 
@@ -455,7 +535,12 @@ export function FounderStory({
             <div
               ref={desktopCardRef}
               key={`card-d-${activeIndex}`}
-              className="cm-card-fade absolute left-1/2 -translate-x-1/2 rounded-[8px] p-7 lg:p-9 flex flex-col justify-between items-center text-center text-cocoa-900 z-20"
+              className={cn(
+                "cm-card-fade absolute left-1/2 -translate-x-1/2 rounded-[8px] flex flex-col items-center text-center text-cocoa-900 z-20",
+                isLongNote
+                  ? "p-6 lg:p-7 justify-start overflow-hidden"
+                  : "p-7 lg:p-9 justify-between",
+              )}
               style={{
                 top: `${cardLayout.top}px`,
                 height: `${cardLayout.height}px`,
@@ -463,15 +548,60 @@ export function FounderStory({
                 backgroundColor: "rgba(196, 186, 160, 0.93)",
               }}
             >
-              <p className="font-heading italic text-[26px] text-cocoa-900 pt-1">
+              <p className="font-heading italic text-[26px] text-cocoa-900 pt-1 shrink-0">
                 {cardTopLabel}
               </p>
-              <h2 className="font-body font-bold text-[24px] lg:text-[26px] tracking-[0.08em] uppercase text-cocoa-900 leading-tight px-2">
+              <h2
+                className={cn(
+                  "font-body font-bold tracking-[0.08em] uppercase text-cocoa-900 leading-tight px-2 shrink-0",
+                  isLongNote
+                    ? "text-[20px] mt-1.5"
+                    : "text-[24px] lg:text-[26px]",
+                )}
+              >
                 {nameWithDot}
               </h2>
-              {current.note.trim() ? (
+
+              {isLongNote ? (
+                <div className="mt-4 flex-1 min-h-0 w-full flex flex-col items-start text-left">
+                  <div
+                    ref={storyBoxRef}
+                    className={cn(
+                      "flex-1 min-h-0 w-full overflow-hidden font-body text-[12.5px] leading-[1.6] text-cocoa-900 space-y-[8px]",
+                      needsReadMore && "relative",
+                    )}
+                    style={
+                      needsReadMore
+                        ? {
+                            maskImage:
+                              "linear-gradient(180deg, #000 70%, transparent 100%)",
+                            WebkitMaskImage:
+                              "linear-gradient(180deg, #000 70%, transparent 100%)",
+                          }
+                        : undefined
+                    }
+                  >
+                    {(needsReadMore
+                      ? noteParagraphs.slice(0, 2)
+                      : noteParagraphs
+                    ).map((p, idx) => (
+                      <p key={idx}>{p}</p>
+                    ))}
+                  </div>
+                  {needsReadMore ? (
+                    <button
+                      ref={readMoreBtnRef}
+                      type="button"
+                      onClick={() => setModalOpen(true)}
+                      className="mt-2 shrink-0 font-body font-bold text-[12px] underline underline-offset-2 text-cocoa-900 hover:opacity-75 focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2"
+                    >
+                      Read more
+                    </button>
+                  ) : null}
+                </div>
+              ) : noteParagraphs.length > 0 ? (
                 <p className="font-body font-bold text-[10.5px] leading-[1.55] uppercase tracking-[0.06em] text-cocoa-900 max-w-[300px]">
-                  {current.note}
+                  {noteParagraphs.join(" ")}
                 </p>
               ) : (
                 <div aria-hidden="true" className="h-6" />
@@ -592,18 +722,32 @@ export function FounderStory({
             {/* Card */}
             <div
               key={`card-m-${activeIndex}`}
-              className="cm-card-fade w-full min-h-[260px] rounded-[8px] p-6 flex flex-col justify-between items-center text-center text-cocoa-900"
+              className={cn(
+                "cm-card-fade w-full min-h-[260px] rounded-[8px] p-6 flex flex-col items-center text-center text-cocoa-900",
+                isLongNote ? "justify-start gap-3" : "justify-between",
+              )}
               style={{ backgroundColor: "rgba(196, 186, 160, 0.93)" }}
             >
               <p className="font-heading italic text-[24px] text-cocoa-900">
                 {cardTopLabel}
               </p>
-              <h2 className="font-body font-bold text-[22px] tracking-[0.08em] uppercase text-cocoa-900">
+              <h2
+                className={cn(
+                  "font-body font-bold tracking-[0.08em] uppercase text-cocoa-900",
+                  isLongNote ? "text-[20px]" : "text-[22px]",
+                )}
+              >
                 {nameWithDot}
               </h2>
-              {current.note.trim() ? (
+              {isLongNote ? (
+                <div className="w-full text-left font-body text-[12.5px] leading-[1.6] text-cocoa-900 space-y-[8px] mt-1">
+                  {noteParagraphs.map((p, idx) => (
+                    <p key={idx}>{p}</p>
+                  ))}
+                </div>
+              ) : noteParagraphs.length > 0 ? (
                 <p className="font-body font-bold text-[10.5px] leading-[1.55] uppercase tracking-[0.05em] text-cocoa-900">
-                  {current.note}
+                  {noteParagraphs.join(" ")}
                 </p>
               ) : (
                 <div aria-hidden="true" className="h-4" />
@@ -659,6 +803,56 @@ export function FounderStory({
           </div>
         </div>
       </div>
+
+      {/* Full-story modal when desktop card overflows */}
+      {modalOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="founder-story-modal-title"
+          className="fixed inset-0 z-50 bg-cocoa-900/60 flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setModalOpen(false);
+              readMoreBtnRef.current?.focus();
+            }
+          }}
+        >
+          <div
+            ref={modalRef}
+            className="relative w-full max-w-[560px] max-h-[85vh] overflow-y-auto rounded-[16px] bg-cream-50 p-7 md:p-9 text-cocoa-900 shadow-2xl"
+          >
+            <button
+              ref={modalCloseRef}
+              type="button"
+              aria-label="Close story"
+              onClick={() => {
+                setModalOpen(false);
+                readMoreBtnRef.current?.focus();
+              }}
+              className="absolute top-4 right-4 w-11 h-11 rounded-full inline-flex items-center justify-center text-cocoa-900 hover:bg-cocoa-900/5 focus-visible:outline-2 focus-visible:outline-cocoa-900"
+            >
+              <X size={20} strokeWidth={1.8} aria-hidden="true" />
+            </button>
+
+            <p className="font-heading italic text-[24px] text-cocoa-900">
+              {cardTopLabel}
+            </p>
+            <h3
+              id="founder-story-modal-title"
+              className="mt-1 font-body font-bold text-[20px] tracking-[0.08em] uppercase text-cocoa-900 pr-10"
+            >
+              {nameWithDot}
+            </h3>
+
+            <div className="mt-5 font-body text-[14px] leading-[1.7] text-cocoa-900 space-y-3">
+              {noteParagraphs.map((p, idx) => (
+                <p key={idx}>{p}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

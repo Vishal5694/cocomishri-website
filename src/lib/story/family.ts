@@ -11,7 +11,7 @@ export interface FamilyMember {
   role: string;
   birthYear?: string;
   eyeLine?: number;
-  note: string;
+  note: string | readonly string[];
   photo?: string;
   secondPhoto?: string;
   tint?: FounderTint;
@@ -34,7 +34,12 @@ export const FAMILY: FamilyMember[] = [
     role: "Co-founder",
     birthYear: "1995",
     eyeLine: 0.38,
-    note: "",
+    note: [
+      "Ask me about construction, real estate, or running a school, and I could talk for hours. Ask me why I started a kids’ clothing brand, and I’ll simply point to my daughter.",
+      "Her name is Adira, but at home she’s our Mishri. Before her naming ceremony, we searched for an outfit that was soft, comfortable, and beautiful. It sounded easy. It wasn’t.",
+      "So we came together as a family to make the clothes we couldn’t find, and we named the brand after her: Cocomishri.",
+      "One day, when she’s old enough to read this, I hope she knows it all began with her.",
+    ],
     photo: asset("/images/family/abhishek-singh-rana.avif"),
     tint: "sage-100",
     group: "founders",
