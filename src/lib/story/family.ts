@@ -42,7 +42,7 @@ export const FAMILY: FamilyMember[] = [
     birthYear: "1995",
     eyeLine: 0.38,
     quote:
-      "Our founders’ muse is very small and naps a lot.",
+      "We were getting ready to name our daughter. We ended up naming a brand too.",
     note: [
       "Ask me about construction, real estate, or running a school, and I could talk for hours. Ask me why I started a kids’ clothing brand, and I’ll simply point to my daughter.",
       "Her name is Adira, but at home she’s our Mishri. Before her naming ceremony, we searched for an outfit that was soft, comfortable, and beautiful. It sounded easy. It wasn’t.",
