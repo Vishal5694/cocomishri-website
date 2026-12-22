@@ -9,8 +9,6 @@ export const contactPageContent = {
 
   hero: {
     eyebrow: "Talk to us",
-    heading: "Real parents, real answers.",
-    neutralStatusLine: "We're available Mon–Sat, 9 AM to 6 PM (IST).",
     greetings: {
       earlyMorning: "Early bird?",
       morning: "Good morning!",
@@ -19,20 +17,32 @@ export const contactPageContent = {
       night: "Good night.",
     } satisfies Record<DayPhaseId, string>,
     timePrefix: "It's",
-    statusLines: {
-      open: "We're here right now — call or message us.",
-      "before-open": "We open at 9 AM",
-      "just-closed": "We just closed, see you at 9 AM",
-      "after-hours":
-        "We're away for the night. Leave a message and we'll reply at 9 AM.",
-      "rest-day":
-        "Sunday is our family rest day. Leave a message and we'll reply Monday at 9 AM.",
+    neutralHeading: "We're here Mon – Sat, 9 AM – 6 PM (IST).",
+    stateHeadings: {
+      open: { prefix: "in Faridabad. ", italic: "We're open." },
+      "before-open": { prefix: "in Faridabad. We open at ", italic: "9 AM." },
+      "just-closed": {
+        prefix: "in Faridabad. We just closed, ",
+        italic: "see you at 9 AM.",
+      },
+      "just-closed-saturday": {
+        prefix: "in Faridabad. We just closed, ",
+        italic: "see you Monday at 9 AM.",
+      },
+      "after-hours": { prefix: "in Faridabad. ", italic: "We're resting." },
+      "rest-day": { prefix: "in Faridabad. ", italic: "It's our rest day." },
     },
+    bodyOpen: "Talk to us, we're parents too. Mon – Sat, 9 AM – 6 PM (IST).",
+    bodyClosedPrefix:
+      "Leave us a WhatsApp or an email now. We'll reply when we're back at 9 AM",
     actions: {
-      whatsappLabel: "WhatsApp us",
-      callPrefix: "Call",
-      emailPrefix: "Or email",
+      whatsappOpen: "WhatsApp",
+      whatsappClosed: "Leave a WhatsApp",
+      call: "Call",
+      email: "Email",
+      directions: "Directions",
     },
+    otpNote: "We will never ask for OTPs or payments over calls.",
     dial: {
       mascotAlt: "Cocomishri mascot",
       closesIn: "CLOSES IN",
@@ -48,13 +58,13 @@ export const contactPageContent = {
         sunset: "6 PM",
       },
       days: [
-        { label: "Mon", dayOfWeek: 1 },
-        { label: "Tue", dayOfWeek: 2 },
-        { label: "Wed", dayOfWeek: 3 },
-        { label: "Thu", dayOfWeek: 4 },
-        { label: "Fri", dayOfWeek: 5 },
-        { label: "Sat", dayOfWeek: 6 },
-        { label: "Sun", dayOfWeek: 0 },
+        { label: "Mon", hours: "9–6", dayOfWeek: 1 },
+        { label: "Tue", hours: "9–6", dayOfWeek: 2 },
+        { label: "Wed", hours: "9–6", dayOfWeek: 3 },
+        { label: "Thu", hours: "9–6", dayOfWeek: 4 },
+        { label: "Fri", hours: "9–6", dayOfWeek: 5 },
+        { label: "Sat", hours: "9–6", dayOfWeek: 6 },
+        { label: "Sun", hours: "Closed", dayOfWeek: 0 },
       ],
     },
   },

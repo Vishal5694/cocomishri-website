@@ -3,9 +3,18 @@
 import type * as React from "react";
 import type { ISTDateTime, SkyBlend } from "@/lib/hours";
 
+export interface SkyBoxBounds {
+  sectionWidth: number;
+  sectionHeight: number;
+  cardLeft: number;
+  cardRight: number;
+  cardTop: number;
+}
+
 interface DaySkyProps {
   nowIST: ISTDateTime | null;
   blend: SkyBlend;
+  bounds?: SkyBoxBounds | null;
 }
 
 // Deterministic 40 star positions in the upper 65% of the sky
@@ -19,20 +28,19 @@ const STARS = Array.from({ length: 40 }, (_, i) => {
 });
 
 const CLOUDS = [
-  { top: "16%", left: "10%", width: 150, height: 42, duration: 72, delay: -12 },
-  { top: "28%", left: "58%", width: 190, height: 50, duration: 88, delay: -38 },
-  { top: "12%", left: "74%", width: 130, height: 36, duration: 64, delay: -24 },
+  { top: "14%", left: "10%", width: 150, height: 42, duration: 72, delay: -12 },
+  { top: "24%", left: "58%", width: 190, height: 50, duration: 88, delay: -38 },
+  { top: "10%", left: "74%", width: 130, height: 36, duration: 64, delay: -24 },
 ] as const;
 
 function buildGradient(stops: readonly string[]): string {
   return `linear-gradient(180deg, ${stops.join(", ")})`;
 }
 
-export function DaySky({ nowIST, blend }: DaySkyProps) {
+export function DaySky({ nowIST, blend, bounds }: DaySkyProps) {
   const { from, to, t } = blend;
 
-  const starsOpacity =
-    from.starsOpacity * (1 - t) + to.starsOpacity * t;
+  const starsOpacity = from.starsOpacity * (1 - t) + to.starsOpacity * t;
   const visibleStars = Math.max(from.starCount, to.starCount);
 
   const fromHasClouds = from.cloudCount > 0 ? 1 : 0;
@@ -48,7 +56,8 @@ export function DaySky({ nowIST, blend }: DaySkyProps) {
   // Celestial arc across the whole section (desktop):
   // Day: 06:00 -> 18:00 ; Night: 18:00 -> 06:00
   let xPct = 50;
-  let yPct = 24;
+  let yStyle: string = "70px";
+
   if (nowIST) {
     const h = nowIST.fractionalHour;
     let progress = 0.5;
@@ -59,13 +68,34 @@ export function DaySky({ nowIST, blend }: DaySkyProps) {
       progress = nightH / 12;
     }
     xPct = 8 + progress * 84;
-    yPct = 72 - 56 * Math.sin(Math.PI * progress);
+    const sinVal = Math.sin(Math.PI * progress);
+
+    if (bounds && bounds.sectionHeight > 0 && bounds.sectionWidth > 0) {
+      const horizonY = bounds.sectionHeight * 0.45;
+      const peakY = 70;
+      let yPx = horizonY - (horizonY - peakY) * sinVal;
+      const xPx = (xPct / 100) * bounds.sectionWidth;
+
+      // Keep sun/moon above the card's top edge if horizontally near the card
+      if (
+        xPx >= bounds.cardLeft - 55 &&
+        xPx <= bounds.cardRight + 55 &&
+        yPx > bounds.cardTop - 60
+      ) {
+        yPx = Math.max(48, bounds.cardTop - 60);
+      }
+      yStyle = `${Math.round(yPx)}px`;
+    } else {
+      const horizonPct = 45;
+      const peakPct = 10;
+      yStyle = `${(horizonPct - (horizonPct - peakPct) * sinVal).toFixed(1)}%`;
+    }
   }
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
       {/* Base phase gradient */}
       <div
@@ -145,7 +175,7 @@ export function DaySky({ nowIST, blend }: DaySkyProps) {
         <>
           <div
             className="hidden md:block absolute -translate-x-1/2 -translate-y-1/2 transition-[left,top] duration-700 ease-out motion-reduce:transition-none"
-            style={{ left: `${xPct}%`, top: `${yPct}%` }}
+            style={{ left: `${xPct}%`, top: yStyle }}
           >
             {isNight ? (
               <svg

@@ -271,6 +271,7 @@ export type SupportAvailabilityState =
 export interface SupportStatus {
   isOpen: boolean;
   isOpenDay: boolean;
+  isSaturdayAfterClose: boolean;
   state: SupportAvailabilityState;
   countdownLabel: "CLOSES IN" | "OPENS IN";
   minutesUntil: number;
@@ -278,6 +279,9 @@ export interface SupportStatus {
   activeDayIndex: number; // 0..6 (Sun..Sat)
   dayName: string;
   formattedTimeIST: string;
+  timeNumeric: string;
+  timePeriod: "AM" | "PM";
+  nextOpenWhen: "today" | "tomorrow" | "on Monday";
 }
 
 export function isOpenDay(dayOfWeek: number): boolean {
@@ -333,9 +337,22 @@ export function getSupportStatus(nowIST: ISTDateTime): SupportStatus {
     minutesUntil = daysAhead * 24 * 60 - m + SUPPORT_OPEN_MIN;
   }
 
+  const period: "AM" | "PM" = nowIST.hour >= 12 ? "PM" : "AM";
+  const h12 = nowIST.hour % 12 === 0 ? 12 : nowIST.hour % 12;
+  const timeNumeric = `${h12}:${String(nowIST.minute).padStart(2, "0")}`;
+  const isSaturdayAfterClose =
+    nowIST.dayOfWeek === 6 && m >= SUPPORT_CLOSE_MIN;
+  const nextOpenWhen: "today" | "tomorrow" | "on Monday" =
+    state === "before-open"
+      ? "today"
+      : activeDayIndex === 1 && (nowIST.dayOfWeek === 6 || nowIST.dayOfWeek === 0)
+        ? "on Monday"
+        : "tomorrow";
+
   return {
     isOpen,
     isOpenDay: openDayToday,
+    isSaturdayAfterClose,
     state,
     countdownLabel: isOpen ? "CLOSES IN" : "OPENS IN",
     minutesUntil,
@@ -343,5 +360,8 @@ export function getSupportStatus(nowIST: ISTDateTime): SupportStatus {
     activeDayIndex,
     dayName: WEEKDAY_NAMES[nowIST.dayOfWeek],
     formattedTimeIST: `${formatTime12h(nowIST.hour, nowIST.minute)} IST`,
+    timeNumeric,
+    timePeriod: period,
+    nextOpenWhen,
   };
 }

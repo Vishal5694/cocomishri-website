@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Mail, MessageCircle, Phone } from "lucide-react";
-import { DaySky } from "@/components/contact/DaySky";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { DaySky, type SkyBoxBounds } from "@/components/contact/DaySky";
 import { HoursDial } from "@/components/contact/HoursDial";
 import { contactPageContent } from "@/content/pages/contact";
 import {
@@ -17,9 +17,16 @@ import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
 
 const heroCopy = contactPageContent.hero;
+const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  siteConfig.legal.address
+)}`;
 
 export function LiveHoursHero() {
   const [nowIST, setNowIST] = React.useState<ISTDateTime | null>(null);
+  const [bounds, setBounds] = React.useState<SkyBoxBounds | null>(null);
+
+  const sectionRef = React.useRef<HTMLElement>(null);
+  const cardWrapRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     const readNow = () => {
@@ -33,6 +40,36 @@ export function LiveHoursHero() {
     return () => window.clearInterval(timer);
   }, []);
 
+  React.useEffect(() => {
+    const sec = sectionRef.current;
+    const card = cardWrapRef.current;
+    if (!sec || !card) return;
+
+    const measure = () => {
+      const secRect = sec.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      setBounds({
+        sectionWidth: secRect.width,
+        sectionHeight: secRect.height,
+        cardLeft: cardRect.left - secRect.left,
+        cardRight: cardRect.right - secRect.left,
+        cardTop: cardRect.top - secRect.top,
+      });
+    };
+
+    measure();
+    const ro =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    ro?.observe(sec);
+    ro?.observe(card);
+    window.addEventListener("resize", measure);
+
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
+
   const phase = nowIST ? getDayPhase(nowIST) : PHASES.morning;
   const blend = nowIST
     ? getSkyBlend(nowIST)
@@ -41,19 +78,55 @@ export function LiveHoursHero() {
 
   const isNight = phase.isNight;
   const isEvening = phase.id === "evening";
+  const isOpen = Boolean(status?.isOpen);
 
   const greetingText = nowIST ? heroCopy.greetings[phase.id] : heroCopy.eyebrow;
 
+  const stateHeading = !status
+    ? null
+    : status.state === "just-closed" && status.isSaturdayAfterClose
+      ? heroCopy.stateHeadings["just-closed-saturday"]
+      : heroCopy.stateHeadings[status.state];
+
+  const stateItalicColor = !status
+    ? ""
+    : status.state === "open"
+      ? isNight
+        ? "text-[#B9C29A]"
+        : "text-sage-700"
+      : status.state === "after-hours"
+        ? isNight
+          ? "text-blush-500"
+          : isEvening
+            ? "text-[#6D2C24]"
+            : "text-blush-500"
+        : isNight
+          ? "text-blush-500"
+          : isEvening
+            ? "text-[#6D2C24]"
+            : "text-blush-700";
+
+  const bodyText = !status
+    ? heroCopy.bodyOpen
+    : status.isOpen
+      ? heroCopy.bodyOpen
+      : `${heroCopy.bodyClosedPrefix} ${status.nextOpenWhen}.`;
+
+  const whatsappHref = `https://wa.me/${siteConfig.whatsapp}`;
+  const mailHref = `mailto:${siteConfig.emails.care}`;
+
   return (
     <section
+      ref={sectionRef}
       aria-labelledby="contact-hero-heading"
-      className="relative w-full overflow-hidden"
+      className="relative w-full overflow-hidden md:min-h-[760px] flex items-center"
     >
-      <DaySky nowIST={nowIST} blend={blend} />
+      <DaySky nowIST={nowIST} blend={blend} bounds={bounds} />
 
-      <div className="relative z-10 max-w-[1200px] mx-auto px-6 py-12 md:py-20 grid grid-cols-1 lg:grid-cols-[1fr_auto] items-center gap-10 lg:gap-14">
-        {/* Left: Live greeting, IST time, heading, status & contact actions */}
-        <div className="max-w-[540px] pr-10 md:pr-0">
+      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] items-center gap-[30px]">
+        {/* Left side */}
+        <div className="min-w-0">
+          {/* a. Greeting */}
           <p
             className={cn(
               "font-body font-bold text-[16px] leading-snug",
@@ -67,38 +140,67 @@ export function LiveHoursHero() {
             {greetingText}
           </p>
 
+          {/* b & c. "It's" + BIG TIME (aria-hidden; sr-only full sentence) */}
           {nowIST && status ? (
-            <p
-              className={cn(
-                "mt-1 font-body text-[14px] font-medium",
-                isNight
-                  ? "text-sand-300"
-                  : isEvening
-                    ? "text-cocoa-900"
-                    : "text-cocoa-700"
-              )}
-            >
-              {heroCopy.timePrefix}{" "}
-              <span className="font-semibold tabular-nums">
-                {status.formattedTimeIST}
-              </span>{" "}
-              on {status.dayName}
-            </p>
+            <>
+              <p className="sr-only">
+                {heroCopy.timePrefix} {status.formattedTimeIST} on{" "}
+                {status.dayName}
+              </p>
+              <p
+                aria-hidden="true"
+                className={cn(
+                  "mt-1 font-body text-[19px]",
+                  isNight
+                    ? "text-sand-300"
+                    : isEvening
+                      ? "text-cocoa-900"
+                      : "text-cocoa-700"
+                )}
+              >
+                {heroCopy.timePrefix}
+              </p>
+              <div
+                aria-hidden="true"
+                className={cn(
+                  "mt-1 flex items-baseline gap-[10px] font-heading font-normal leading-[0.9] tabular-nums",
+                  isNight ? "text-cream-50" : "text-cocoa-900"
+                )}
+              >
+                <span className="text-[80px] md:text-[132px] tracking-[-0.02em]">
+                  {status.timeNumeric}
+                </span>
+                <span className="text-[28px] md:text-[44px]">
+                  {status.timePeriod}
+                </span>
+              </div>
+            </>
           ) : null}
 
+          {/* d. STATE LINE (h1) */}
           <h1
             id="contact-hero-heading"
             className={cn(
-              "mt-3 font-heading font-normal text-[34px] md:text-[48px] leading-[1.12]",
+              "mt-3 font-heading font-normal text-[24px] md:text-[40px] leading-[1.15]",
               isNight ? "!text-cream-50" : "text-cocoa-900"
             )}
           >
-            {heroCopy.heading}
+            {stateHeading ? (
+              <>
+                {stateHeading.prefix}
+                <em className={cn("italic", stateItalicColor)}>
+                  {stateHeading.italic}
+                </em>
+              </>
+            ) : (
+              heroCopy.neutralHeading
+            )}
           </h1>
 
+          {/* e. Body copy */}
           <p
             className={cn(
-              "mt-4 font-body text-[16px] leading-[1.65]",
+              "mt-3 max-w-[480px] font-body text-[17px] leading-[1.6]",
               isNight
                 ? "text-sand-300"
                 : isEvening
@@ -106,46 +208,125 @@ export function LiveHoursHero() {
                   : "text-cocoa-700"
             )}
           >
-            {status
-              ? heroCopy.statusLines[status.state]
-              : heroCopy.neutralStatusLine}
+            {bodyText}
           </p>
 
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <a
-              href={`https://wa.me/${siteConfig.whatsapp}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={cn(
-                "min-h-[44px] px-6 rounded-pill inline-flex items-center gap-2 font-body font-semibold text-[13px] tracking-[0.06em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
-                isNight
-                  ? "bg-cream-50 text-cocoa-900 hover:bg-sand-100 focus-visible:outline-cream-50"
-                  : "bg-cocoa-900 text-cream-50 hover:bg-cocoa-700 focus-visible:outline-cocoa-900"
-              )}
-            >
-              <MessageCircle size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span>{heroCopy.actions.whatsappLabel}</span>
-            </a>
+          {/* f. Actions */}
+          <div className="mt-6">
+            {isOpen ? (
+              <div className="grid grid-cols-2 sm:inline-flex items-center gap-2 p-[8px] rounded-[24px] sm:rounded-full bg-white shadow-[0_20px_40px_-20px_rgba(69,33,4,0.45)] max-w-full">
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-[48px] px-5 rounded-full bg-cocoa-900 text-cream-50 inline-flex items-center justify-center gap-2 font-body font-semibold text-[13.5px] whitespace-nowrap hover:bg-cocoa-700 transition-colors focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2"
+                >
+                  <MessageCircle
+                    size={17}
+                    strokeWidth={1.8}
+                    className="text-[#4ADE80] shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{heroCopy.actions.whatsappOpen}</span>
+                </a>
 
-            <a
-              href={siteConfig.phoneHref}
-              className={cn(
-                "min-h-[44px] px-6 rounded-pill inline-flex items-center gap-2 border font-body font-semibold text-[13px] tracking-[0.04em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
-                isNight
-                  ? "border-cream-50/40 text-cream-50 hover:bg-cream-50/10 focus-visible:outline-cream-50"
-                  : "border-cocoa-900 text-cocoa-900 hover:bg-cocoa-900/5 focus-visible:outline-cocoa-900"
-              )}
-            >
-              <Phone size={16} strokeWidth={1.75} aria-hidden="true" />
-              <span>
-                {heroCopy.actions.callPrefix} {siteConfig.phone}
-              </span>
-            </a>
+                <a
+                  href={siteConfig.phoneHref}
+                  className="h-[48px] px-4 rounded-full bg-sand-100 text-cocoa-900 inline-flex items-center justify-center gap-2 font-body font-semibold text-[13.5px] whitespace-nowrap hover:bg-sand-300/60 transition-colors focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2"
+                >
+                  <Phone
+                    size={16}
+                    strokeWidth={1.8}
+                    className="text-blush-700 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{heroCopy.actions.call}</span>
+                </a>
+
+                <a
+                  href={mailHref}
+                  className="h-[48px] px-4 rounded-full bg-sand-100 text-cocoa-900 inline-flex items-center justify-center gap-2 font-body font-semibold text-[13.5px] whitespace-nowrap hover:bg-sand-300/60 transition-colors focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2"
+                >
+                  <Mail
+                    size={16}
+                    strokeWidth={1.8}
+                    className="text-blush-700 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{heroCopy.actions.email}</span>
+                </a>
+
+                <a
+                  href={MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-[48px] px-4 rounded-full bg-sand-100 text-cocoa-900 inline-flex items-center justify-center gap-2 font-body font-semibold text-[13.5px] whitespace-nowrap hover:bg-sand-300/60 transition-colors focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2"
+                >
+                  <MapPin
+                    size={16}
+                    strokeWidth={1.8}
+                    className="text-blush-700 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>{heroCopy.actions.directions}</span>
+                </a>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 max-w-[460px] sm:max-w-none">
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(
+                    "col-span-2 sm:col-span-1 h-[48px] px-6 rounded-full inline-flex items-center justify-center gap-2 font-body font-semibold text-[13.5px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+                    isNight
+                      ? "bg-cream-50 text-cocoa-900 hover:bg-sand-100 focus-visible:outline-cream-50"
+                      : "bg-cocoa-900 text-cream-50 hover:bg-cocoa-700 focus-visible:outline-cocoa-900"
+                  )}
+                >
+                  <MessageCircle
+                    size={17}
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
+                  <span>{heroCopy.actions.whatsappClosed}</span>
+                </a>
+
+                <a
+                  href={mailHref}
+                  className={cn(
+                    "h-[48px] px-5 rounded-full border inline-flex items-center justify-center gap-2 font-body font-semibold text-[13.5px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+                    isNight
+                      ? "border-cream-50/40 text-cream-50 hover:bg-cream-50/10 focus-visible:outline-cream-50"
+                      : "border-cocoa-900/30 text-cocoa-900 hover:bg-cocoa-900/5 focus-visible:outline-cocoa-900"
+                  )}
+                >
+                  <Mail size={16} strokeWidth={1.8} aria-hidden="true" />
+                  <span>{heroCopy.actions.email}</span>
+                </a>
+
+                <a
+                  href={MAPS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(
+                    "h-[48px] px-5 rounded-full border inline-flex items-center justify-center gap-2 font-body font-semibold text-[13.5px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+                    isNight
+                      ? "border-cream-50/40 text-cream-50 hover:bg-cream-50/10 focus-visible:outline-cream-50"
+                      : "border-cocoa-900/30 text-cocoa-900 hover:bg-cocoa-900/5 focus-visible:outline-cocoa-900"
+                  )}
+                >
+                  <MapPin size={16} strokeWidth={1.8} aria-hidden="true" />
+                  <span>{heroCopy.actions.directions}</span>
+                </a>
+              </div>
+            )}
           </div>
 
+          {/* g. OTP note */}
           <p
             className={cn(
-              "mt-4 inline-flex items-center gap-1.5 font-body text-[13.5px]",
+              "mt-4 font-body text-[13px]",
               isNight
                 ? "text-sand-300"
                 : isEvening
@@ -153,24 +334,15 @@ export function LiveHoursHero() {
                   : "text-cocoa-700"
             )}
           >
-            <Mail size={14} strokeWidth={1.6} aria-hidden="true" />
-            <span>{heroCopy.actions.emailPrefix}</span>
-            <a
-              href={`mailto:${siteConfig.emails.care}`}
-              className={cn(
-                "font-semibold underline underline-offset-4",
-                isNight
-                  ? "text-cream-50 hover:text-sand-100"
-                  : "text-cocoa-900 hover:text-blush-700"
-              )}
-            >
-              {siteConfig.emails.care}
-            </a>
+            {heroCopy.otpNote}
           </p>
         </div>
 
-        {/* Right: 24-hour dial card */}
-        <div className="flex justify-center lg:justify-end">
+        {/* Right side: 24-hour dial card */}
+        <div
+          ref={cardWrapRef}
+          className="flex justify-center lg:justify-self-end"
+        >
           <HoursDial nowIST={nowIST} status={status} phase={phase} />
         </div>
       </div>

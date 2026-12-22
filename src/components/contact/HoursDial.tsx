@@ -82,10 +82,10 @@ export function HoursDial({ nowIST, status, phase }: HoursDialProps) {
   return (
     <div
       className={cn(
-        "w-full md:w-[440px] rounded-[20px] px-5 py-6 md:px-7 md:py-7 border transition-colors duration-300",
+        "w-full md:w-[440px] rounded-[28px] pt-[24px] px-[26px] pb-[22px] border transition-colors duration-300",
         isNight
           ? "bg-cream-50/[0.07] border-cream-50/[0.14]"
-          : "bg-white/[0.82] border-white backdrop-blur-[10px] shadow-[0_12px_36px_rgba(69,33,4,0.06)]"
+          : "bg-white/[0.82] border-white/90 backdrop-blur-[10px] shadow-[0_40px_70px_-44px_rgba(69,33,4,0.5)]"
       )}
     >
       {/* Dial container */}
@@ -198,17 +198,37 @@ export function HoursDial({ nowIST, status, phase }: HoursDialProps) {
           {markerPoint ? (
             isNight ? (
               <g>
+                <defs>
+                  <mask id="cm-dial-moon-crescent">
+                    <rect
+                      x={markerPoint.x - 12}
+                      y={markerPoint.y - 12}
+                      width={24}
+                      height={24}
+                      fill="white"
+                    />
+                    <circle
+                      cx={markerPoint.x + 4}
+                      cy={markerPoint.y - 2}
+                      r={7.5}
+                      fill="black"
+                    />
+                  </mask>
+                </defs>
                 <circle
                   cx={markerPoint.x}
                   cy={markerPoint.y}
                   r={17}
-                  fill="#2E1603"
-                  stroke="rgba(252,248,242,0.4)"
+                  fill="#452104"
+                  stroke="#F4EADD"
                   strokeWidth={2}
                 />
-                <path
-                  d={`M ${markerPoint.x + 2} ${markerPoint.y - 8} A 8 8 0 1 0 ${markerPoint.x + 2} ${markerPoint.y + 8} A 6 6 0 1 1 ${markerPoint.x + 2} ${markerPoint.y - 8} Z`}
-                  fill="#FCF8F2"
+                <circle
+                  cx={markerPoint.x}
+                  cy={markerPoint.y}
+                  r={9}
+                  fill="#F4EADD"
+                  mask="url(#cm-dial-moon-crescent)"
                 />
               </g>
             ) : (
@@ -291,17 +311,19 @@ export function HoursDial({ nowIST, status, phase }: HoursDialProps) {
 
       {/* Day pills */}
       <div
-        className="mt-4 flex items-center justify-center gap-1.5 flex-wrap"
+        className="mt-4 grid grid-cols-7 gap-[5px]"
         aria-label="Support days"
       >
         {dialCopy.days.map((d) => {
-          const isActive = status ? status.activeDayIndex === d.dayOfWeek : d.dayOfWeek >= 1 && d.dayOfWeek <= 6;
+          const isActive = status
+            ? status.activeDayIndex === d.dayOfWeek
+            : d.dayOfWeek >= 1 && d.dayOfWeek <= 6;
           const isSunday = d.dayOfWeek === 0;
           return (
-            <span
+            <div
               key={d.label}
               className={cn(
-                "px-2.5 py-1 rounded-pill text-[11.5px] font-body font-semibold transition-colors",
+                "rounded-[12px] py-[9px] px-0 flex flex-col items-center justify-center text-center leading-tight transition-colors",
                 isActive && !isSunday
                   ? isNight
                     ? "bg-[#B9C29A] text-cocoa-900"
@@ -310,13 +332,22 @@ export function HoursDial({ nowIST, status, phase }: HoursDialProps) {
                     ? isNight
                       ? "bg-blush-500 text-cocoa-900"
                       : "bg-blush-700 text-cream-50"
-                    : isNight
-                      ? "bg-cream-50/10 text-sand-300"
-                      : "bg-sand-100 text-cocoa-700"
+                    : isSunday
+                      ? isNight
+                        ? "bg-cream-50/[0.06] text-blush-500"
+                        : "bg-sand-100 text-blush-700"
+                      : isNight
+                        ? "bg-cream-50/10 text-sand-300"
+                        : "bg-sage-100 text-cocoa-900"
               )}
             >
-              {d.label}
-            </span>
+              <span className="font-body font-bold text-[12px]">
+                {d.label}
+              </span>
+              <span className="font-body text-[10.5px] mt-0.5 opacity-90">
+                {d.hours}
+              </span>
+            </div>
           );
         })}
       </div>
