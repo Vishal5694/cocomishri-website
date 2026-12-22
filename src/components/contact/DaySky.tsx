@@ -1,6 +1,6 @@
 "use client";
 
-import type * as React from "react";
+import * as React from "react";
 import {
   Cloud,
   placeClouds,
@@ -66,12 +66,89 @@ function buildGradient(stops: readonly string[]): string {
   return `linear-gradient(180deg, ${stops.join(", ")})`;
 }
 
+interface BoxRect {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+interface MeasuredBoxes {
+  sectionWidth: number;
+  sectionHeight: number;
+  greetingTop: number;
+  leftBox: BoxRect | null;
+  cardBox: BoxRect | null;
+}
+
+function touchesBox(cx: number, cy: number, margin: number, box: BoxRect | null): boolean {
+  if (!box) return false;
+  return (
+    cx + margin > box.left &&
+    cx - margin < box.right &&
+    cy + margin > box.top &&
+    cy - margin < box.bottom
+  );
+}
+
 export function DaySky({
   nowIST,
   blend,
   bounds,
   weather = "clear",
 }: DaySkyProps) {
+  const skyRef = React.useRef<HTMLDivElement>(null);
+  const [measured, setMeasured] = React.useState<MeasuredBoxes | null>(null);
+
+  React.useEffect(() => {
+    const sky = skyRef.current;
+    const sec = sky?.parentElement;
+    if (!sec) return;
+
+    const measure = () => {
+      const secRect = sec.getBoundingClientRect();
+      const grid = sec.querySelector(":scope > div");
+      const leftCol = grid?.children?.[0] as HTMLElement | undefined;
+      const rightCol = grid?.children?.[1] as HTMLElement | undefined;
+      const greetingEl = leftCol?.firstElementChild as HTMLElement | undefined;
+
+      const toLocal = (el: HTMLElement | undefined): BoxRect | null => {
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return {
+          left: r.left - secRect.left,
+          right: r.right - secRect.left,
+          top: r.top - secRect.top,
+          bottom: r.bottom - secRect.top,
+        };
+      };
+
+      const leftBox = toLocal(leftCol);
+      const cardBox = toLocal(rightCol);
+      const greetingRect = greetingEl?.getBoundingClientRect();
+
+      setMeasured({
+        sectionWidth: secRect.width,
+        sectionHeight: secRect.height,
+        greetingTop: greetingRect
+          ? greetingRect.top - secRect.top
+          : leftBox?.top ?? 150,
+        leftBox,
+        cardBox,
+      });
+    };
+
+    measure();
+    const ro =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    ro?.observe(sec);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [nowIST?.totalMinutes, nowIST?.dayOfWeek]);
+
   const { from, to, t } = blend;
 
   const isFog = weather === "fog";
@@ -117,10 +194,10 @@ export function DaySky({
         ? 0.6
         : 1;
 
-  // Celestial arc across the whole section (desktop):
+  // Celestial arc inside the safe top strip (desktop 72px):
   // Day: 06:00 -> 18:00 ; Night: 18:00 -> 06:00
-  let xPct = 50;
-  let yStyle: string = "70px";
+  let leftStyle = "50%";
+  let topStyle = "48px";
 
   if (nowIST) {
     const h = nowIST.fractionalHour;
@@ -131,33 +208,88 @@ export function DaySky({
       const nightH = h >= 18 ? h - 18 : h + 6;
       progress = nightH / 12;
     }
-    xPct = 8 + progress * 84;
+    const baseXPct = 8 + progress * 84;
     const sinVal = Math.sin(Math.PI * progress);
 
-    if (bounds && bounds.sectionHeight > 0 && bounds.sectionWidth > 0) {
-      const horizonY = bounds.sectionHeight * 0.45;
-      const peakY = 70;
-      let yPx = horizonY - (horizonY - peakY) * sinVal;
-      const xPx = (xPct / 100) * bounds.sectionWidth;
+    const activeWidth = measured?.sectionWidth ?? bounds?.sectionWidth ?? 0;
+    const activeGreetingTop =
+      measured?.greetingTop ?? bounds?.greetingTop ?? 150;
+    const leftBox = measured?.leftBox ?? null;
+    const cardBox =
+      measured?.cardBox ??
+      (bounds
+        ? {
+            left: bounds.cardLeft,
+            right: bounds.cardRight,
+            top: bounds.cardTop,
+            bottom: bounds.sectionHeight,
+          }
+        : null);
 
-      // Keep sun/moon above the card's top edge if horizontally near the card
+    if (activeWidth > 0) {
+      const r = 36; // 72px / 2
+      const margin = 24;
+      const halfSpan = r + margin; // 60px
+      const minY = r + 12; // 48px
+      const stripMaxY = Math.max(minY, activeGreetingTop - margin - r);
+
+      let xPx = (baseXPct / 100) * activeWidth;
+      let yPx = stripMaxY - (stripMaxY - minY) * sinVal;
+
       if (
-        xPx >= bounds.cardLeft - 55 &&
-        xPx <= bounds.cardRight + 55 &&
-        yPx > bounds.cardTop - 60
+        touchesBox(xPx, yPx, halfSpan, leftBox) ||
+        touchesBox(xPx, yPx, halfSpan, cardBox)
       ) {
-        yPx = Math.max(48, bounds.cardTop - 60);
+        // 1. Try moving up into the strip above whichever box it touches
+        let candidateY = yPx;
+        if (touchesBox(xPx, candidateY, halfSpan, leftBox) && leftBox) {
+          candidateY = Math.min(candidateY, leftBox.top - halfSpan);
+        }
+        if (touchesBox(xPx, candidateY, halfSpan, cardBox) && cardBox) {
+          candidateY = Math.min(candidateY, cardBox.top - halfSpan);
+        }
+
+        if (
+          candidateY >= minY &&
+          !touchesBox(xPx, candidateY, halfSpan, leftBox) &&
+          !touchesBox(xPx, candidateY, halfSpan, cardBox)
+        ) {
+          yPx = candidateY;
+        } else if (leftBox && cardBox) {
+          // 2. Strip too short at this x: slide sideways into the gap between text and card (or right of card)
+          const candidates: number[] = [];
+          const gapLeft = leftBox.right + halfSpan;
+          const gapRight = cardBox.left - halfSpan;
+          if (gapRight >= gapLeft) {
+            candidates.push(Math.min(gapRight, Math.max(gapLeft, xPx)));
+          }
+          const rightOfCard = cardBox.right + halfSpan;
+          if (rightOfCard <= activeWidth - r - 12) {
+            candidates.push(rightOfCard);
+          }
+          const leftOfText = leftBox.left - halfSpan;
+          if (leftOfText >= r + 12) {
+            candidates.push(leftOfText);
+          }
+
+          if (candidates.length > 0) {
+            candidates.sort((a, b) => Math.abs(a - xPx) - Math.abs(b - xPx));
+            xPx = candidates[0];
+          }
+        }
       }
-      yStyle = `${Math.round(yPx)}px`;
+
+      leftStyle = `${Math.round(xPx)}px`;
+      topStyle = `${Math.round(yPx)}px`;
     } else {
-      const horizonPct = 45;
-      const peakPct = 10;
-      yStyle = `${(horizonPct - (horizonPct - peakPct) * sinVal).toFixed(1)}%`;
+      leftStyle = `${baseXPct.toFixed(1)}%`;
+      topStyle = `${Math.round(88 - 40 * sinVal)}px`;
     }
   }
 
   return (
     <div
+      ref={skyRef}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
@@ -227,8 +359,8 @@ export function DaySky({
           <div
             className="hidden md:block absolute -translate-x-1/2 -translate-y-1/2 transition-[left,top,opacity,filter] duration-1000 ease-out motion-reduce:transition-none"
             style={{
-              left: `${xPct}%`,
-              top: yStyle,
+              left: leftStyle,
+              top: topStyle,
               opacity: celestialOpacity,
               filter: isFog && !isNight ? "blur(6px)" : undefined,
             }}
@@ -236,7 +368,7 @@ export function DaySky({
             {isNight ? (
               <svg
                 viewBox="0 0 90 90"
-                className="w-[90px] h-[90px] drop-shadow-[0_0_24px_rgba(252,248,242,0.3)]"
+                className="w-[72px] h-[72px] drop-shadow-[0_0_24px_rgba(252,248,242,0.3)]"
               >
                 <defs>
                   <mask id="cm-sky-moon-desktop">
@@ -254,10 +386,10 @@ export function DaySky({
               </svg>
             ) : (
               <div
-                className="w-[90px] h-[90px] rounded-full"
+                className="w-[72px] h-[72px] rounded-full"
                 style={{
                   backgroundColor: from.sunColor,
-                  boxShadow: `0 0 48px 14px ${from.sunColor}40`,
+                  boxShadow: `0 0 42px 12px ${from.sunColor}40`,
                 }}
               />
             )}
