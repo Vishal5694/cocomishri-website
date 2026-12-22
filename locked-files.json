@@ -5,7 +5,7 @@
   "src/components/header/TopBar.tsx": "b4c2699129b4f72acd656daec348069a342fb0d8fd1e5257f398facb79be03df",
   "src/components/header/MenuDrawer.tsx": "1ef9b8bbe83a6766619692d230e1902a4728391918504cca3b4af85261b8dcec",
   "src/components/header/CountrySelector.tsx": "4bc02f73b7e3a8694d0e42ee971fcfd906cd62a4406b133d771758522f553f41",
-  "src/components/brand/BrandLogo.tsx": "5072ae1f939b21007e55de6636fc7c1775229d03ce6a6da089666c75ad70dddb",
+  "src/components/brand/BrandLogo.tsx": "d4f3519ed35649ef32d596e8266c6a0bb9ad244e0864e38e26fc8e74c6ac1cf8",
   "src/components/v2/HeroSliderV2.tsx": "cc8f9df3fec2700378986bc0ca5334287ad9fffc4d14f03d93c84c5dc9a6e10a",
   "src/lib/baby-toddler-config.ts": "acd039b8a746979addc65c0cefccc06222a840e322fa7924047d81ab5c39766b",
   "src/lib/girls-boys-config.ts": "449b17bc653b122d6d1fc9f5afb1c047504ab91d6fe79143cd2e878df0b729b9",

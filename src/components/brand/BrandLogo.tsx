@@ -18,7 +18,9 @@ export function BrandLogo({
   heightDesktop = 40,
   className,
   focusClassName,
+  color,
 }: BrandLogoProps) {
+  const isCream = color === "cream-50";
   const styleVars = {
     "--logo-h-m": `${heightMobile}px`,
     "--logo-h-d": `${heightDesktop}px`,
@@ -36,12 +38,12 @@ export function BrandLogo({
       )}
     >
       <img
-        src={asset("/brand/wordmark.svg")}
+        src={asset(isCream ? "/brand/wordmark-cream.svg" : "/brand/wordmark.svg")}
         alt="Cocomishri"
         width={573}
         height={137}
-        loading="lazy"
-        className="w-auto object-contain block h-[var(--logo-h)]"
+        loading="eager"
+        className="w-auto object-contain block h-[var(--logo-h)] transition-opacity duration-300 motion-reduce:transition-none"
       />
     </Link>
   );
