@@ -179,8 +179,9 @@ export function LiveHoursHero() {
   return (
     <section
       ref={sectionRef}
+      data-transparent-header={nowIST && isNight ? "dark" : "light"}
       aria-labelledby="contact-hero-heading"
-      className="relative w-full overflow-hidden md:min-h-[760px] flex items-center"
+      className="relative -mt-16 lg:-mt-[72px] w-full overflow-hidden md:min-h-[832px] flex items-center"
     >
       <DaySky
         nowIST={nowIST}
@@ -188,9 +189,32 @@ export function LiveHoursHero() {
         bounds={bounds}
         weather={weatherKind}
       />
-      <WeatherLayer weather={weatherKind} isNight={isNight} bounds={bounds} />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 top-16 lg:top-[72px] z-[1] overflow-hidden"
+      >
+        <WeatherLayer
+          weather={weatherKind}
+          isNight={isNight}
+          bounds={
+            bounds
+              ? {
+                  ...bounds,
+                  greetingTop: Math.max(
+                    0,
+                    bounds.greetingTop - (bounds.sectionWidth >= 1024 ? 72 : 64),
+                  ),
+                  cardTop: Math.max(
+                    0,
+                    bounds.cardTop - (bounds.sectionWidth >= 1024 ? 72 : 64),
+                  ),
+                }
+              : null
+          }
+        />
+      </div>
 
-      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-6 pt-16 pb-12 md:py-16 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] items-center gap-[30px]">
+      <div className="relative z-10 w-full max-w-[1200px] mx-auto px-6 pt-32 pb-12 md:pt-32 md:pb-16 lg:pt-[136px] lg:pb-16 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] items-center gap-[30px]">
         {/* Left side */}
         <div className="min-w-0">
           {/* a. Greeting + optional weather chip */}

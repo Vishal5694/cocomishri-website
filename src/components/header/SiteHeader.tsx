@@ -28,7 +28,10 @@ export function SiteHeader() {
   const { user, openSignIn } = useAuth();
   const cfg = HEADER_CONFIG;
 
-  const [hasHeroFlag, setHasHeroFlag] = React.useState(false);
+  const [transparentState, setTransparentState] = React.useState<{
+    mode: "none" | "dark" | "light";
+    explicitDark: boolean;
+  }>({ mode: "none", explicitDark: false });
   const [scrollY, setScrollY] = React.useState(0);
   const [isHidden, setIsHidden] = React.useState(false);
   const [isAccountCardOpen, setIsAccountCardOpen] = React.useState(false);
@@ -100,15 +103,37 @@ export function SiteHeader() {
 
   const isOverlayOpen = activePanel !== null;
 
-  // Detect [data-transparent-header] on the current page
+  // Detect and watch [data-transparent-header] on the current page
   React.useEffect(() => {
     const check = () => {
       const el = document.querySelector("[data-transparent-header]");
-      setHasHeroFlag(Boolean(el));
+      if (!el) {
+        setTransparentState({ mode: "none", explicitDark: false });
+        return;
+      }
+      const raw = el
+        .getAttribute("data-transparent-header")
+        ?.trim()
+        .toLowerCase();
+      if (raw === "light") {
+        setTransparentState({ mode: "light", explicitDark: false });
+      } else {
+        setTransparentState({ mode: "dark", explicitDark: raw === "dark" });
+      }
     };
     check();
     const raf = window.requestAnimationFrame(check);
-    return () => window.cancelAnimationFrame(raf);
+    const observer = new MutationObserver(check);
+    observer.observe(document.body, {
+      attributes: true,
+      attributeFilter: ["data-transparent-header"],
+      subtree: true,
+      childList: true,
+    });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
   }, [pathname]);
 
   React.useEffect(() => {
@@ -147,9 +172,11 @@ export function SiteHeader() {
 
   const isTransparent =
     cfg.transparentOnHero &&
-    hasHeroFlag &&
+    transparentState.mode !== "none" &&
     scrollY < cfg.solidAfterPx &&
     !isOverlayOpen;
+  const isDarkTransparent = isTransparent && transparentState.mode === "dark";
+  const isLightTransparent = isTransparent && transparentState.mode === "light";
 
   const topBarOffset = cfg.topBarOn ? cfg.topBarHeight : 0;
   const topOffset =
@@ -157,22 +184,24 @@ export function SiteHeader() {
       ? topBarOffset
       : Math.max(0, topBarOffset - scrollY);
 
-  const activeIconColor = isTransparent
+  const activeIconColor = isDarkTransparent
     ? getBrandHex(cfg.iconColorOverHero)
     : getBrandHex(cfg.iconColor);
-  const activeLogoColor = isTransparent
-    ? cfg.sameLogoColor
-      ? cfg.logoColor
-      : cfg.logoColorOverHero
+  const activeLogoColor = isDarkTransparent
+    ? transparentState.explicitDark || !cfg.sameLogoColor
+      ? cfg.logoColorOverHero
+      : cfg.logoColor
     : cfg.logoColor;
   const showLabels = cfg.iconLabels === "icons+labels";
 
   const iconBtnClass = cn(
     "relative flex items-center justify-center rounded-pill text-inherit transition-colors duration-300 ease-soft motion-reduce:transition-none shrink-0",
     showLabels ? "flex-col gap-0.5 min-w-[44px] h-11 px-1.5" : "size-11",
-    isTransparent
+    isDarkTransparent
       ? "hover:bg-cream-50/15 focus-visible:outline-2 focus-visible:outline-cream-50 focus-visible:outline-offset-2"
-      : "hover:bg-sand-100 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+      : isLightTransparent
+        ? "hover:bg-cocoa-900/5 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+        : "hover:bg-sand-100 focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
   );
 
   const iconSize = showLabels ? 18 : 22;
@@ -252,7 +281,7 @@ export function SiteHeader() {
       heightMobile={cfg.logoHeightMobile}
       heightDesktop={cfg.logoHeightDesktop}
       focusClassName={
-        isTransparent
+        isDarkTransparent
           ? "focus-visible:outline-2 focus-visible:outline-cream-50 focus-visible:outline-offset-2"
           : "focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
       }
@@ -283,7 +312,7 @@ export function SiteHeader() {
           isHidden && cfg.scrollMode === "hide-show"
             ? "-translate-y-full pointer-events-none"
             : "translate-y-0",
-          isTransparent && "bg-gradient-to-b from-cocoa-900/55 to-transparent"
+          isDarkTransparent && "bg-gradient-to-b from-cocoa-900/55 to-transparent"
         )}
       >
         <Container

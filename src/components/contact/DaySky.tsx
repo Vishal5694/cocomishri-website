@@ -76,6 +76,7 @@ interface BoxRect {
 interface MeasuredBoxes {
   sectionWidth: number;
   sectionHeight: number;
+  headerBottom: number;
   greetingTop: number;
   leftBox: BoxRect | null;
   cardBox: BoxRect | null;
@@ -126,13 +127,20 @@ export function DaySky({
       const leftBox = toLocal(leftCol);
       const cardBox = toLocal(rightCol);
       const greetingRect = greetingEl?.getBoundingClientRect();
+      const headerEl = document.querySelector("header");
+      const headerRect = headerEl?.getBoundingClientRect();
+      const fallbackHeaderH = secRect.width >= 1024 ? 72 : 64;
+      const headerBottom = headerRect
+        ? Math.max(fallbackHeaderH, headerRect.bottom - secRect.top)
+        : fallbackHeaderH;
 
       setMeasured({
         sectionWidth: secRect.width,
         sectionHeight: secRect.height,
+        headerBottom,
         greetingTop: greetingRect
           ? greetingRect.top - secRect.top
-          : leftBox?.top ?? 150,
+          : leftBox?.top ?? 220,
         leftBox,
         cardBox,
       });
@@ -194,26 +202,29 @@ export function DaySky({
         ? 0.6
         : 1;
 
-  // Celestial arc inside the safe top strip (desktop 72px):
-  // Day: 06:00 -> 18:00 ; Night: 18:00 -> 06:00
+  // Celestial arc inside the safe top strip below the header (desktop 72px):
+  // Sun: 06:00 -> 18:59 (setting low on right 18:00..18:59)
+  // Moon: 19:00 -> 05:59 (moving left -> right)
   let leftStyle = "50%";
-  let topStyle = "48px";
+  let topStyle = "120px";
+
+  const headerBottom = measured?.headerBottom ?? 72;
 
   if (nowIST) {
     const h = nowIST.fractionalHour;
     let progress = 0.5;
-    if (h >= 6 && h < 18) {
-      progress = (h - 6) / 12;
+    if (h >= 6 && h < 19) {
+      progress = h >= 18 ? 0.96 : (h - 6) / 12.5;
     } else {
-      const nightH = h >= 18 ? h - 18 : h + 6;
-      progress = nightH / 12;
+      const nightH = h >= 19 ? h - 19 : h + 5;
+      progress = nightH / 11;
     }
     const baseXPct = 8 + progress * 84;
     const sinVal = Math.sin(Math.PI * progress);
 
     const activeWidth = measured?.sectionWidth ?? bounds?.sectionWidth ?? 0;
     const activeGreetingTop =
-      measured?.greetingTop ?? bounds?.greetingTop ?? 150;
+      measured?.greetingTop ?? bounds?.greetingTop ?? 220;
     const leftBox = measured?.leftBox ?? null;
     const cardBox =
       measured?.cardBox ??
@@ -230,7 +241,7 @@ export function DaySky({
       const r = 36; // 72px / 2
       const margin = 24;
       const halfSpan = r + margin; // 60px
-      const minY = r + 12; // 48px
+      const minY = headerBottom + r + 12;
       const stripMaxY = Math.max(minY, activeGreetingTop - margin - r);
 
       let xPx = (baseXPct / 100) * activeWidth;
@@ -240,7 +251,6 @@ export function DaySky({
         touchesBox(xPx, yPx, halfSpan, leftBox) ||
         touchesBox(xPx, yPx, halfSpan, cardBox)
       ) {
-        // 1. Try moving up into the strip above whichever box it touches
         let candidateY = yPx;
         if (touchesBox(xPx, candidateY, halfSpan, leftBox) && leftBox) {
           candidateY = Math.min(candidateY, leftBox.top - halfSpan);
@@ -256,7 +266,6 @@ export function DaySky({
         ) {
           yPx = candidateY;
         } else if (leftBox && cardBox) {
-          // 2. Strip too short at this x: slide sideways into the gap between text and card (or right of card)
           const candidates: number[] = [];
           const gapLeft = leftBox.right + halfSpan;
           const gapRight = cardBox.left - halfSpan;
@@ -283,7 +292,7 @@ export function DaySky({
       topStyle = `${Math.round(yPx)}px`;
     } else {
       leftStyle = `${baseXPct.toFixed(1)}%`;
-      topStyle = `${Math.round(88 - 40 * sinVal)}px`;
+      topStyle = `${Math.round(headerBottom + 64 - 24 * sinVal)}px`;
     }
   }
 
@@ -395,10 +404,11 @@ export function DaySky({
             )}
           </div>
 
-          {/* Phone: 40px in top-right corner, never covering time or text */}
+          {/* Phone: 40px in top-right corner below header, never covering time or text */}
           <div
-            className="md:hidden absolute top-4 right-4 transition-[opacity,filter] duration-1000"
+            className="md:hidden absolute right-4 transition-[opacity,filter] duration-1000"
             style={{
+              top: `${headerBottom + 12}px`,
               opacity: celestialOpacity,
               filter: isFog && !isNight ? "blur(4px)" : undefined,
             }}
@@ -432,10 +442,22 @@ export function DaySky({
         </>
       ) : null}
 
-      {/* Clear-sky clouds — sit in front of sun/moon, behind text & card */}
+      {/* Clear-sky clouds — sit below header, in front of sun/moon, behind text & card */}
       {cloudsOpacity > 0 && visibleClouds > 0 ? (
-        <div className="absolute inset-0" style={{ opacity: cloudsOpacity }}>
-          {placeClouds(CLOUDS.slice(0, visibleClouds), bounds).map((cloud) => (
+        <div
+          className="absolute inset-x-0 bottom-0"
+          style={{ top: `${headerBottom}px`, opacity: cloudsOpacity }}
+        >
+          {placeClouds(
+            CLOUDS.slice(0, visibleClouds),
+            bounds
+              ? {
+                  ...bounds,
+                  greetingTop: Math.max(0, bounds.greetingTop - headerBottom),
+                  cardTop: Math.max(0, bounds.cardTop - headerBottom),
+                }
+              : null,
+          ).map((cloud) => (
             <div
               key={cloud.id}
               className="cm-sky-cloud absolute"
