@@ -34,6 +34,7 @@ export function LiveHoursHero() {
 
   const sectionRef = React.useRef<HTMLElement>(null);
   const cardWrapRef = React.useRef<HTMLDivElement>(null);
+  const greetingRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     const readNow = () => {
@@ -69,17 +70,20 @@ export function LiveHoursHero() {
   React.useEffect(() => {
     const sec = sectionRef.current;
     const card = cardWrapRef.current;
-    if (!sec || !card) return;
+    const greeting = greetingRef.current;
+    if (!sec || !card || !greeting) return;
 
     const measure = () => {
       const secRect = sec.getBoundingClientRect();
       const cardRect = card.getBoundingClientRect();
+      const greetingRect = greeting.getBoundingClientRect();
       setBounds({
         sectionWidth: secRect.width,
         sectionHeight: secRect.height,
         cardLeft: cardRect.left - secRect.left,
         cardRight: cardRect.right - secRect.left,
         cardTop: cardRect.top - secRect.top,
+        greetingTop: greetingRect.top - secRect.top,
       });
     };
 
@@ -88,6 +92,7 @@ export function LiveHoursHero() {
       typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
     ro?.observe(sec);
     ro?.observe(card);
+    ro?.observe(greeting);
     window.addEventListener("resize", measure);
 
     return () => {
@@ -163,13 +168,13 @@ export function LiveHoursHero() {
         bounds={bounds}
         weather={weatherKind}
       />
-      <WeatherLayer weather={weatherKind} isNight={isNight} />
+      <WeatherLayer weather={weatherKind} isNight={isNight} bounds={bounds} />
 
       <div className="relative z-10 w-full max-w-[1200px] mx-auto px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] items-center gap-[30px]">
         {/* Left side */}
         <div className="min-w-0">
           {/* a. Greeting + optional weather chip */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div ref={greetingRef} className="flex flex-wrap items-center gap-2.5">
             <p
               className={cn(
                 "font-body font-bold text-[16px] leading-snug",
