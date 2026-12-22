@@ -5,10 +5,10 @@ import Image from "next/image";
 import { asset } from "@/lib/asset";
 import { getBrandHex } from "@/lib/brand-colors";
 import { HEADER_CONFIG } from "@/lib/header-config";
+import { siteConfig } from "@/lib/site-config";
 import {
   FAMILY_STORY_COPY,
   type FamilyMember,
-  type FounderTint,
 } from "@/lib/story/family";
 import { cn } from "@/lib/utils";
 
@@ -17,19 +17,48 @@ interface FounderStoryProps {
   signatureFontClass: string;
 }
 
-const TINT_HEX: Record<FounderTint, string> = {
-  "blush-100": getBrandHex("blush-100"),
-  "sage-100": getBrandHex("sage-100"),
-  "sand-100": getBrandHex("sand-100"),
-  "caramel-100": getBrandHex("caramel-100"),
-};
+const TOP_BAR_H = HEADER_CONFIG.topBarOn ? HEADER_CONFIG.topBarHeight : 0;
+const HDR_M = HEADER_CONFIG.headerHeightMobile;
+const HDR_D = HEADER_CONFIG.headerHeightDesktop;
 
-const DESKTOP_HEADER_OFFSET =
-  HEADER_CONFIG.headerHeightDesktop +
-  (HEADER_CONFIG.topBarOn ? HEADER_CONFIG.topBarHeight : 0);
+// Scannable QR matrix for https://instagram.com/cocomishri
+const INSTAGRAM_QR_PATH =
+  "M0 0.5h7m6 0h3m2 0h3m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h1m1 0h6m1 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m3 0h2m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h5m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m1 0h2m4 0h1m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m1 0h1m3 0h1m1 0h1m3 0h1M0 8.5h1m1 0h5m4 0h2m3 0h2m1 0h1m2 0h5M1 9.5h2m1 0h2m1 0h1m5 0h3m2 0h7m3 0h1M0 10.5h3m3 0h3m4 0h6m1 0h2m2 0h1M1 11.5h4m3 0h3m1 0h2m1 0h1m3 0h2m2 0h3m1 0h1M0 12.5h3m2 0h2m4 0h1m2 0h2m1 0h1m1 0h1m3 0h1m1 0h2M0 13.5h4m4 0h1m1 0h3m2 0h10m3 0h1M1 14.5h2m3 0h2m2 0h1m1 0h1m4 0h1m2 0h1m2 0h1m1 0h2M0 15.5h1m2 0h2m3 0h3m3 0h1m1 0h1m2 0h1m2 0h1m1 0h1m2 0h1M0 16.5h3m2 0h2m1 0h4m5 0h1m5 0h1m1 0h2M0 17.5h1m1 0h4m1 0h9m1 0h4m1 0h3m1 0h1m1 0h1M0 18.5h1m5 0h2m3 0h6m4 0h1m4 0h1M0 19.5h1m7 0h1m1 0h1m2 0h1m1 0h1m3 0h5m3 0h1M0 20.5h1m2 0h2m1 0h2m1 0h2m3 0h1m2 0h1m1 0h6m1 0h3M8 21.5h2m2 0h1m3 0h3m1 0h1m3 0h5M0 22.5h7m2 0h1m2 0h1m2 0h1m2 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m2 0h2m1 0h1m5 0h1m3 0h1m2 0h1M0 24.5h1m1 0h3m1 0h1m1 0h4m3 0h3m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m1 0h1m2 0h1m5 0h4M0 26.5h1m1 0h3m1 0h1m1 0h5m2 0h1m1 0h11M0 27.5h1m5 0h1m3 0h1m4 0h1m4 0h2m1 0h3m1 0h1M0 28.5h7m1 0h3m2 0h1m3 0h1m1 0h1m6 0h1";
+
+const COLOUR_SPOTS = [
+  { color: getBrandHex("caramel-700"), top: "6%", left: "8%", size: 320 },
+  { color: getBrandHex("cocoa-700"), top: "48%", left: "2%", size: 360 },
+  { color: getBrandHex("blush-700"), top: "14%", left: "62%", size: 300 },
+  { color: getBrandHex("caramel-500"), top: "66%", left: "58%", size: 340 },
+  { color: getBrandHex("sage-700"), top: "36%", left: "40%", size: 280 },
+] as const;
 
 function pad2(n: number): string {
   return String(n).padStart(2, "0");
+}
+
+function InstagramQr({ size }: { size: number }) {
+  return (
+    <a
+      href={siteConfig.instagram.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Cocomishri on Instagram"
+      className="inline-block text-cream-50 rounded-[4px] focus-visible:outline-2 focus-visible:outline-cream-50 focus-visible:outline-offset-4"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 29 29"
+        width={size}
+        height={size}
+        shapeRendering="crispEdges"
+        aria-hidden="true"
+        className="block"
+      >
+        <path stroke="currentColor" d={INSTAGRAM_QR_PATH} />
+      </svg>
+    </a>
+  );
 }
 
 export function FounderStory({
@@ -41,8 +70,8 @@ export function FounderStory({
     [members],
   );
   const [activeIndex, setActiveIndex] = React.useState(0);
-  const [desktopSigSize, setDesktopSigSize] = React.useState(64);
-  const [phoneSigSize, setPhoneSigSize] = React.useState(38);
+  const [desktopSigSize, setDesktopSigSize] = React.useState(84);
+  const [phoneSigSize, setPhoneSigSize] = React.useState(48);
   const [sigRevealed, setSigRevealed] = React.useState(false);
 
   const touchStartX = React.useRef<number | null>(null);
@@ -66,16 +95,16 @@ export function FounderStory({
       if (!frame) return;
       const frameRect = frame.getBoundingClientRect();
 
-      // Fit desktop/tablet signature (68px down to 36px)
+      // Desktop/tablet signature: 92px down to 56px, one line left of card
       const dSig = desktopSigRef.current;
       const dCard = desktopCardRef.current;
       if (dSig && dCard && window.innerWidth >= 768) {
         const cardRect = dCard.getBoundingClientRect();
-        const avail = Math.max(100, cardRect.left - frameRect.left - 64 - 48);
-        let chosen = 36;
-        for (let size = 68; size >= 36; size -= 2) {
+        const avail = Math.max(120, cardRect.left - frameRect.left - 36 - 32);
+        let chosen = 56;
+        for (let size = 92; size >= 56; size -= 2) {
           dSig.style.fontSize = `${size}px`;
-          if (dSig.scrollWidth * 1.08 <= avail) {
+          if (dSig.scrollWidth * 1.06 <= avail) {
             chosen = size;
             break;
           }
@@ -84,14 +113,14 @@ export function FounderStory({
         setDesktopSigSize(chosen);
       }
 
-      // Fit phone signature (40px down to 28px), >= 24px from both edges
+      // Phone signature: 56px down to 40px, one line
       const pSig = phoneSigRef.current;
       if (pSig && window.innerWidth < 768) {
-        const avail = Math.max(160, frameRect.width - 48);
-        let chosen = 28;
-        for (let size = 40; size >= 28; size -= 1) {
+        const avail = Math.max(180, frameRect.width - 40);
+        let chosen = 40;
+        for (let size = 56; size >= 40; size -= 1) {
           pSig.style.fontSize = `${size}px`;
-          if (pSig.scrollWidth * 1.08 <= avail) {
+          if (pSig.scrollWidth * 1.06 <= avail) {
             chosen = size;
             break;
           }
@@ -110,8 +139,9 @@ export function FounderStory({
   }, [activeIndex, current]);
 
   if (total === 0) return null;
+
   const hasPhoto = Boolean(current.photo);
-  const tintHex = TINT_HEX[current.tint ?? "blush-100"];
+  const nameWithDot = `${current.name.toUpperCase()}.`;
 
   const goPrev = () => {
     setActiveIndex((prev) => (prev - 1 + total) % total);
@@ -145,33 +175,30 @@ export function FounderStory({
     else goPrev();
   };
 
-  const counterText = `${FAMILY_STORY_COPY.eyebrow} · ${pad2(activeIndex + 1)} / ${pad2(total)}`;
   const slideLabel = `${activeIndex + 1} of ${total}: ${current.name}, ${current.role}`;
+  const counterLine = `CO-FOUNDER / ${pad2(activeIndex + 1)} OF ${pad2(total)}`;
 
   return (
     <section
       role="region"
       aria-roledescription="carousel"
       aria-label={FAMILY_STORY_COPY.carouselAria}
+      data-transparent-header="dark"
       tabIndex={0}
       onKeyDown={handleKeyDown}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       style={
         {
-          "--fs-desktop-h": `calc(100svh - ${DESKTOP_HEADER_OFFSET}px)`,
+          "--fs-sec-h": `calc(100svh - ${TOP_BAR_H}px)`,
         } as React.CSSProperties
       }
-      className="relative w-full overflow-hidden md:h-[clamp(640px,var(--fs-desktop-h),860px)] focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-[-4px]"
+      className="relative -mt-16 lg:-mt-[72px] w-full overflow-hidden md:h-[clamp(640px,var(--fs-sec-h),1000px)] focus-visible:outline-2 focus-visible:outline-cream-50 focus-visible:outline-offset-[-4px]"
     >
       <style>{`
         @keyframes cm-sig-reveal {
           from { clip-path: inset(-40% 100% -40% -20%); }
           to   { clip-path: inset(-40% -20% -40% -20%); }
-        }
-        @keyframes cm-polaroid-drop {
-          from { opacity: 0; transform: translateY(-8px) rotate(3deg); }
-          to { opacity: 1; transform: translateY(0) rotate(3deg); }
         }
         @keyframes cm-card-fade {
           from { opacity: 0; }
@@ -180,15 +207,11 @@ export function FounderStory({
         .cm-sig-reveal {
           animation: cm-sig-reveal 700ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
         }
-        .cm-polaroid-drop {
-          animation: cm-polaroid-drop 500ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
-        }
         .cm-card-fade {
           animation: cm-card-fade 500ms ease-out both;
         }
         @media (prefers-reduced-motion: reduce) {
           .cm-sig-reveal,
-          .cm-polaroid-drop,
           .cm-card-fade {
             animation: none !important;
             clip-path: none !important;
@@ -197,98 +220,150 @@ export function FounderStory({
         }
       `}</style>
 
-      {/* Live region for screen readers */}
+      {/* Polite live region */}
       <p aria-live="polite" className="sr-only">
         {slideLabel}
       </p>
 
-      {/* Background layer */}
+      {/* OUTER FULL-BLEED BACKGROUND */}
       <div
-        key={`bg-${activeIndex}`}
+        key={`outer-bg-${activeIndex}`}
         aria-hidden="true"
-        className="cm-card-fade pointer-events-none absolute inset-0 z-0"
+        className="cm-card-fade pointer-events-none absolute inset-0 z-0 bg-[#2E1603] overflow-hidden"
       >
         {hasPhoto && current.photo ? (
+          <Image
+            src={current.photo}
+            alt=""
+            fill
+            sizes="100vw"
+            className="object-cover scale-110 blur-[28px] brightness-[0.55]"
+          />
+        ) : (
           <>
-            <Image
-              src={current.photo}
-              alt={`Portrait of ${current.name}, ${current.role} at Cocomishri`}
-              fill
-              sizes="100vw"
-              className="object-cover"
-            />
+            {COLOUR_SPOTS.map((spot, i) => (
+              <div
+                key={i}
+                className="absolute rounded-full"
+                style={{
+                  top: spot.top,
+                  left: spot.left,
+                  width: spot.size,
+                  height: spot.size,
+                  backgroundColor: spot.color,
+                  filter: "blur(40px)",
+                  opacity: 0.55,
+                }}
+              />
+            ))}
             <div
               className="absolute inset-0"
               style={{
                 backgroundImage:
-                  "linear-gradient(180deg, rgba(46,22,3,0.35), rgba(46,22,3,0.55))",
+                  "radial-gradient(transparent, rgba(0,0,0,0.55))",
               }}
             />
           </>
-        ) : (
-          <div
-            className="absolute inset-0"
-            style={{
-              backgroundImage: `linear-gradient(160deg, ${tintHex}, ${getBrandHex("sand-100")} 60%, ${getBrandHex("sage-100")})`,
-            }}
-          />
         )}
       </div>
 
-      {/* Inset 32px desktop / 16px phone */}
-      <div className="relative z-10 w-full h-full p-[16px] md:p-[32px]">
+      {/* FRAME CONTAINER */}
+      <style>{`
+        @media (min-width: 768px) {
+          .cm-visio-frame-wrap {
+            padding-top: ${HDR_M + 24}px !important;
+          }
+        }
+        @media (min-width: 1024px) {
+          .cm-visio-frame-wrap {
+            padding-top: ${HDR_D + 24}px !important;
+          }
+        }
+      `}</style>
+
+      <div
+        className="cm-visio-frame-wrap relative md:absolute md:inset-0 z-10 w-full md:h-full px-[12px] pb-[12px] md:px-[56px] md:pb-[56px]"
+        style={{ paddingTop: `${HDR_M + 12}px` }}
+      >
         <div
           ref={frameRef}
           aria-label={slideLabel}
-          className={cn(
-            "relative w-full h-full rounded-[6px] border",
-            hasPhoto
-              ? "border-cream-50/35 text-cream-50"
-              : "border-[rgba(69,33,4,0.25)] text-cocoa-900",
-          )}
+          className="relative w-full h-full rounded-[16px] border-[1.5px] border-[rgba(252,248,242,0.75)] overflow-hidden text-cream-50"
         >
-          {/* Faint teddy in its own clipped wrapper inside the frame */}
-          {!hasPhoto ? (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 overflow-hidden rounded-[6px] z-0"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={asset("/brand/mascot.svg")}
-                alt=""
-                className="hidden md:block select-none absolute -right-10 -bottom-10 w-[520px] lg:w-[620px] h-auto opacity-10"
-              />
-            </div>
-          ) : null}
+          {/* INNER FRAME BACKGROUND */}
+          <div
+            key={`inner-bg-${activeIndex}`}
+            aria-hidden="true"
+            className="cm-card-fade pointer-events-none absolute inset-0 z-0 bg-[#3A1D06]"
+          >
+            {hasPhoto && current.photo ? (
+              <>
+                <Image
+                  src={current.photo}
+                  alt={`Portrait of ${current.name}, ${current.role} at Cocomishri`}
+                  fill
+                  sizes="100vw"
+                  className="object-cover object-[center_30%]"
+                />
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    backgroundImage:
+                      "linear-gradient(180deg, rgba(30,15,4,0.25), rgba(30,15,4,0.45))",
+                  }}
+                />
+              </>
+            ) : (
+              <>
+                {COLOUR_SPOTS.map((spot, i) => (
+                  <div
+                    key={i}
+                    className="absolute rounded-full"
+                    style={{
+                      top: spot.top,
+                      left: spot.left,
+                      width: spot.size,
+                      height: spot.size,
+                      backgroundColor: spot.color,
+                      filter: "blur(40px)",
+                      opacity: 0.55,
+                    }}
+                  />
+                ))}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={asset("/brand/mascot.svg")}
+                  alt=""
+                  className="hidden md:block select-none absolute -right-10 -bottom-10 w-[520px] lg:w-[600px] h-auto opacity-[0.13]"
+                />
+              </>
+            )}
+          </div>
 
           {/* ================= DESKTOP & TABLET (md+) ================= */}
           <div className="hidden md:block relative z-10 w-full h-full">
-            {/* Top-left counter */}
-            <p
-              className={cn(
-                "absolute top-[28px] left-[36px] font-body font-bold text-[12px] tracking-[0.22em] uppercase",
-                hasPhoto ? "text-cream-50" : "text-caramel-700",
-              )}
-            >
-              {counterText}
-            </p>
+            {/* Top-left: wordmark-cream 30px tall */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={asset("/brand/wordmark-cream.svg")}
+              alt="Cocomishri"
+              width={573}
+              height={137}
+              className="absolute top-[36px] left-[36px] h-[30px] w-auto object-contain"
+            />
 
-            {/* Top-right Polaroid */}
-            <div
-              key={`polaroid-d-${activeIndex}`}
-              className="cm-polaroid-drop absolute top-[28px] right-[36px] w-[170px] lg:w-[200px] bg-[#FFFFFF] p-[10px_10px_14px] rounded-[2px] shadow-[0_24px_48px_-24px_rgba(69,33,4,0.45)] z-20"
-            >
+            {/* Top-right: 216x250 photo box + caption row */}
+            <div className="absolute top-[36px] right-[36px] w-[180px] lg:w-[216px] z-20">
               <div
-                className="relative aspect-[4/5] w-full overflow-hidden flex items-center justify-center"
-                style={{ backgroundColor: tintHex }}
+                className="relative w-full h-[208px] lg:h-[250px] rounded-[6px] border-[1.5px] border-[rgba(252,248,242,0.85)] overflow-hidden flex items-center justify-center"
+                style={{ backgroundColor: hasPhoto ? undefined : "#4A2A12" }}
               >
                 {hasPhoto && current.photo ? (
                   <Image
                     src={current.photo}
                     alt={`Portrait of ${current.name}, ${current.role} at Cocomishri`}
                     fill
-                    sizes="200px"
+                    sizes="216px"
                     className="object-cover"
                   />
                 ) : (
@@ -296,24 +371,24 @@ export function FounderStory({
                   <img
                     src={asset("/brand/mascot.svg")}
                     alt=""
-                    className="w-[38%] h-auto object-contain opacity-90"
+                    className="w-[52%] h-auto object-contain opacity-90"
                   />
                 )}
               </div>
-              <div className="mt-2.5 text-cocoa-900">
-                <p className="font-body font-bold text-[11px] tracking-[0.1em] uppercase leading-snug">
-                  {current.name}
-                </p>
-                <p className="font-heading italic text-[12px] text-blush-700 mt-0.5">
+              <div className="mt-[14px] flex items-baseline justify-between gap-2 text-cream-50">
+                <span className="font-body font-bold text-[12px] tracking-[0.06em] uppercase">
+                  {nameWithDot}
+                </span>
+                <span className="font-heading italic text-[15px] shrink-0">
                   {current.role}
-                </p>
+                </span>
               </div>
             </div>
 
-            {/* Left signature (64px from frame border, vertically centred on card) */}
+            {/* Left signature (~40% vertically, Allison 56-92px, rotate -14deg) */}
             <div
               aria-hidden="true"
-              className="absolute left-[64px] top-1/2 -translate-y-1/2 pointer-events-none select-none z-10"
+              className="absolute left-[36px] top-[40%] -translate-y-1/2 pointer-events-none select-none z-10"
             >
               <p
                 ref={desktopSigRef}
@@ -321,15 +396,14 @@ export function FounderStory({
                 onAnimationEnd={() => setSigRevealed(true)}
                 style={{
                   fontSize: `${desktopSigSize}px`,
-                  padding: "0.3em 0.4em",
-                  margin: "-0.3em -0.4em",
+                  padding: "0.2em 0.3em",
+                  margin: "-0.2em -0.3em",
                   clipPath: sigRevealed ? "none" : undefined,
                 }}
                 className={cn(
                   !sigRevealed && "cm-sig-reveal",
-                  "whitespace-nowrap leading-[1.05] -rotate-[8deg] origin-left",
+                  "whitespace-nowrap leading-[1.05] -rotate-[14deg] origin-left text-cream-50",
                   signatureFontClass,
-                  hasPhoto ? "text-cream-50" : "text-cocoa-900",
                 )}
               >
                 {current.name}
@@ -340,17 +414,17 @@ export function FounderStory({
             <div
               ref={desktopCardRef}
               key={`card-d-${activeIndex}`}
-              className="cm-card-fade absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[min(520px,calc(100%-120px))] aspect-[73/100] max-w-[320px] lg:max-w-[380px] rounded-[4px] p-7 lg:p-9 flex flex-col justify-between items-center text-center shadow-[0_40px_80px_-50px_rgba(69,33,4,0.5)] z-20"
-              style={{ backgroundColor: "rgba(252, 248, 242, 0.92)" }}
+              className="cm-card-fade absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-[44%] h-[min(500px,calc(100%-160px))] aspect-[4/5] rounded-[8px] p-7 lg:p-9 flex flex-col justify-between items-center text-center text-cocoa-900 z-20"
+              style={{ backgroundColor: "rgba(196, 186, 160, 0.93)" }}
             >
-              <p className="font-heading italic text-[18px] text-blush-700 pt-2">
+              <p className="font-heading italic text-[24px] text-cocoa-900 pt-1">
                 {current.role}
               </p>
-              <h2 className="font-body font-bold text-[19px] lg:text-[20px] tracking-[0.16em] uppercase text-cocoa-900 px-2">
-                {current.name}
+              <h2 className="font-body font-bold text-[24px] lg:text-[26px] tracking-[0.08em] uppercase text-cocoa-900 leading-tight px-2">
+                {nameWithDot}
               </h2>
               {current.note.trim() ? (
-                <p className="font-body text-[13px] leading-[1.7] text-cocoa-700 max-w-[290px] pb-2">
+                <p className="font-body font-bold text-[10.5px] leading-[1.5] uppercase tracking-[0.06em] text-cocoa-900 max-w-[300px]">
                   {current.note}
                 </p>
               ) : (
@@ -358,53 +432,39 @@ export function FounderStory({
               )}
             </div>
 
-            {/* Bottom-left location */}
-            <div className="absolute bottom-[28px] left-[36px] z-20">
-              <p className="font-body font-bold text-[14px]">
-                {FAMILY_STORY_COPY.footerTitle}
+            {/* Bottom-left stacked metadata */}
+            <div className="absolute bottom-[36px] left-[36px] text-cream-50 uppercase z-20">
+              <p className="font-body font-bold text-[15px] leading-tight">
+                {nameWithDot}
               </p>
-              <p className="font-body text-[13px] opacity-85">
-                {FAMILY_STORY_COPY.footerLocation}
+              <p className="font-body font-bold text-[10.5px] tracking-[0.08em] mt-0.5 opacity-90">
+                {counterLine}
               </p>
+              <p className="font-heading italic text-[15px] lowercase mt-[14px] mb-[4px] opacity-85">
+                cocomishri
+              </p>
+              <div className="font-body text-[11.5px] leading-[1.55] tracking-[0.04em] opacity-90">
+                <p>TEL. {siteConfig.phone}</p>
+                <p>E-MAIL {siteConfig.emails.care.toUpperCase()}</p>
+                <p>{FAMILY_STORY_COPY.footerLocation.toUpperCase()}</p>
+              </div>
             </div>
 
-            {/* Bottom-right dots + prev + NEXT */}
-            <div className="absolute bottom-[28px] right-[36px] flex items-center gap-3 z-20">
-              <div className="flex items-center gap-1.5">
-                {founders.map((f, idx) => {
-                  const isCurrent = idx === activeIndex;
-                  return (
-                    <button
-                      key={f.name}
-                      type="button"
-                      onClick={() => setActiveIndex(idx)}
-                      aria-label={`Show ${f.name} (${idx + 1} of ${total})`}
-                      aria-current={isCurrent ? "true" : undefined}
-                      className={cn(
-                        "h-[8px] rounded-full transition-all duration-300 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2",
-                        isCurrent
-                          ? "w-[22px]"
-                          : "w-[8px] opacity-40 hover:opacity-70",
-                        hasPhoto
-                          ? "bg-cream-50 focus-visible:outline-cream-50"
-                          : "bg-cocoa-900 focus-visible:outline-cocoa-900",
-                      )}
-                    />
-                  );
-                })}
+            {/* Bottom-right: INSTAGRAM + QR + Prev/NEXT */}
+            <div className="absolute bottom-[36px] right-[36px] flex flex-col items-end gap-4 z-20">
+              <div className="flex flex-col items-end gap-2">
+                <p className="font-body font-bold text-[12px] tracking-[0.08em] uppercase text-cream-50">
+                  INSTAGRAM.
+                </p>
+                <InstagramQr size={120} />
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2.5">
                 <button
                   type="button"
                   onClick={goPrev}
                   aria-label={FAMILY_STORY_COPY.prevAria}
-                  className={cn(
-                    "h-[40px] w-[40px] rounded-full border-[1.5px] inline-flex items-center justify-center font-body font-bold text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
-                    hasPhoto
-                      ? "border-cream-50 text-cream-50 hover:bg-cream-50/15 focus-visible:outline-cream-50"
-                      : "border-cocoa-900 text-cocoa-900 hover:bg-cocoa-900/5 focus-visible:outline-cocoa-900",
-                  )}
+                  className="rounded-[50%] border-[1.5px] border-cream-50 px-4 py-2 font-body font-bold text-[16px] leading-none text-cream-50 hover:bg-cream-50/15 transition-colors focus-visible:outline-2 focus-visible:outline-cream-50 focus-visible:outline-offset-2"
                 >
                   ←
                 </button>
@@ -412,45 +472,37 @@ export function FounderStory({
                   type="button"
                   onClick={goNext}
                   aria-label={FAMILY_STORY_COPY.nextAria}
-                  className={cn(
-                    "h-[40px] px-5 rounded-full border-[1.5px] inline-flex items-center justify-center gap-1.5 font-body font-bold text-[13px] tracking-[0.14em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
-                    hasPhoto
-                      ? "border-cream-50 text-cream-50 hover:bg-cream-50/15 focus-visible:outline-cream-50"
-                      : "border-cocoa-900 text-cocoa-900 hover:bg-cocoa-900/5 focus-visible:outline-cocoa-900",
-                  )}
+                  className="rounded-[50%] border-[1.5px] border-cream-50 px-[22px] py-[8px] font-body font-bold text-[20px] leading-none uppercase tracking-[0.06em] text-cream-50 hover:bg-cream-50/15 transition-colors focus-visible:outline-2 focus-visible:outline-cream-50 focus-visible:outline-offset-2"
                 >
-                  <span>{FAMILY_STORY_COPY.nextLabel} →</span>
+                  {FAMILY_STORY_COPY.nextLabel}
                 </button>
               </div>
             </div>
           </div>
 
           {/* ================= PHONE (< 768px) ================= */}
-          <div className="md:hidden relative z-10 p-4 flex flex-col gap-3">
-            <p
-              className={cn(
-                "font-body font-bold text-[11px] tracking-[0.2em] uppercase",
-                hasPhoto ? "text-cream-50" : "text-caramel-700",
-              )}
-            >
-              {counterText}
-            </p>
+          <div className="md:hidden relative z-10 p-4 flex flex-col gap-5">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={asset("/brand/wordmark-cream.svg")}
+              alt="Cocomishri"
+              width={573}
+              height={137}
+              className="h-[24px] w-auto object-contain self-start"
+            />
 
-            {/* Polaroid (170px, centred, tilted, full name on its own line) */}
-            <div
-              key={`polaroid-m-${activeIndex}`}
-              className="cm-polaroid-drop mx-auto w-[170px] bg-[#FFFFFF] p-[8px_8px_12px] rounded-[2px] shadow-[0_20px_40px_-20px_rgba(69,33,4,0.45)]"
-            >
+            {/* Photo box (160x190) + caption */}
+            <div className="mx-auto w-[160px]">
               <div
-                className="relative aspect-[4/5] w-full overflow-hidden flex items-center justify-center"
-                style={{ backgroundColor: tintHex }}
+                className="relative w-full h-[190px] rounded-[6px] border-[1.5px] border-[rgba(252,248,242,0.85)] overflow-hidden flex items-center justify-center"
+                style={{ backgroundColor: hasPhoto ? undefined : "#4A2A12" }}
               >
                 {hasPhoto && current.photo ? (
                   <Image
                     src={current.photo}
                     alt={`Portrait of ${current.name}, ${current.role} at Cocomishri`}
                     fill
-                    sizes="170px"
+                    sizes="160px"
                     className="object-cover"
                   />
                 ) : (
@@ -458,17 +510,17 @@ export function FounderStory({
                   <img
                     src={asset("/brand/mascot.svg")}
                     alt=""
-                    className="w-[38%] h-auto object-contain opacity-90"
+                    className="w-[52%] h-auto object-contain opacity-90"
                   />
                 )}
               </div>
-              <div className="mt-2 text-cocoa-900">
-                <p className="font-body font-bold text-[11px] tracking-[0.08em] uppercase leading-snug">
-                  {current.name}
-                </p>
-                <p className="font-heading italic text-[12px] text-blush-700 mt-0.5">
+              <div className="mt-3 flex items-baseline justify-between gap-2 text-cream-50">
+                <span className="font-body font-bold text-[11px] tracking-[0.05em] uppercase">
+                  {nameWithDot}
+                </span>
+                <span className="font-heading italic text-[13px] shrink-0">
                   {current.role}
-                </p>
+                </span>
               </div>
             </div>
 
@@ -480,15 +532,14 @@ export function FounderStory({
               aria-hidden="true"
               style={{
                 fontSize: `${phoneSigSize}px`,
-                padding: "0.3em 0.4em",
-                margin: "-0.3em auto",
+                padding: "0.2em 0.3em",
+                margin: "-0.2em auto",
                 clipPath: sigRevealed ? "none" : undefined,
               }}
               className={cn(
                 !sigRevealed && "cm-sig-reveal",
-                "whitespace-nowrap text-center leading-[1.02] -rotate-[8deg] select-none",
+                "whitespace-nowrap text-center leading-[1.05] -rotate-[14deg] text-cream-50 select-none",
                 signatureFontClass,
-                hasPhoto ? "text-cream-50" : "text-cocoa-900",
               )}
             >
               {current.name}
@@ -497,65 +548,57 @@ export function FounderStory({
             {/* Card */}
             <div
               key={`card-m-${activeIndex}`}
-              className="cm-card-fade w-full min-h-[170px] rounded-[4px] p-5 flex flex-col justify-between items-center text-center shadow-[0_30px_60px_-40px_rgba(69,33,4,0.45)]"
-              style={{ backgroundColor: "rgba(252, 248, 242, 0.92)" }}
+              className="cm-card-fade w-full h-[300px] rounded-[8px] p-6 flex flex-col justify-between items-center text-center text-cocoa-900"
+              style={{ backgroundColor: "rgba(196, 186, 160, 0.93)" }}
             >
-              <p className="font-heading italic text-[17px] text-blush-700">
+              <p className="font-heading italic text-[22px] text-cocoa-900">
                 {current.role}
               </p>
-              <h2 className="font-body font-bold text-[18px] tracking-[0.14em] uppercase text-cocoa-900">
-                {current.name}
+              <h2 className="font-body font-bold text-[22px] tracking-[0.08em] uppercase text-cocoa-900">
+                {nameWithDot}
               </h2>
               {current.note.trim() ? (
-                <p className="font-body text-[13px] leading-[1.65] text-cocoa-700 mt-2">
+                <p className="font-body font-bold text-[10.5px] leading-[1.5] uppercase tracking-[0.05em] text-cocoa-900">
                   {current.note}
                 </p>
               ) : (
-                <div aria-hidden="true" className="h-3" />
+                <div aria-hidden="true" className="h-4" />
               )}
             </div>
 
-            {/* Footer + Controls */}
-            <div className="flex items-center justify-between gap-2 pt-1">
-              <div className="min-w-0">
-                <p className="font-body font-bold text-[12.5px] leading-tight">
-                  {FAMILY_STORY_COPY.footerTitle}
+            {/* Bottom-left block */}
+            <div className="text-cream-50 uppercase">
+              <p className="font-body font-bold text-[14px] leading-tight">
+                {nameWithDot}
+              </p>
+              <p className="font-body font-bold text-[10.5px] tracking-[0.08em] mt-0.5 opacity-90">
+                {counterLine}
+              </p>
+              <p className="font-heading italic text-[14px] lowercase mt-3 mb-1 opacity-85">
+                cocomishri
+              </p>
+              <div className="font-body text-[11px] leading-[1.55] tracking-[0.04em] opacity-90">
+                <p>TEL. {siteConfig.phone}</p>
+                <p>E-MAIL {siteConfig.emails.care.toUpperCase()}</p>
+                <p>{FAMILY_STORY_COPY.footerLocation.toUpperCase()}</p>
+              </div>
+            </div>
+
+            {/* INSTAGRAM QR (96px) + NEXT side by side */}
+            <div className="flex items-end justify-between gap-4 pt-1">
+              <div className="flex flex-col items-start gap-2">
+                <p className="font-body font-bold text-[11.5px] tracking-[0.08em] uppercase text-cream-50">
+                  INSTAGRAM.
                 </p>
-                <p className="font-body text-[11.5px] opacity-85">
-                  {FAMILY_STORY_COPY.footerLocation}
-                </p>
+                <InstagramQr size={96} />
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <div className="flex items-center gap-1">
-                  {founders.map((f, idx) => {
-                    const isCurrent = idx === activeIndex;
-                    return (
-                      <button
-                        key={f.name}
-                        type="button"
-                        onClick={() => setActiveIndex(idx)}
-                        aria-label={`Show ${f.name} (${idx + 1} of ${total})`}
-                        aria-current={isCurrent ? "true" : undefined}
-                        className={cn(
-                          "h-[7px] rounded-full transition-all duration-300 motion-reduce:transition-none",
-                          isCurrent ? "w-[18px]" : "w-[7px] opacity-40",
-                          hasPhoto ? "bg-cream-50" : "bg-cocoa-900",
-                        )}
-                      />
-                    );
-                  })}
-                </div>
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={goPrev}
                   aria-label={FAMILY_STORY_COPY.prevAria}
-                  className={cn(
-                    "h-[36px] w-[36px] rounded-full border-[1.5px] inline-flex items-center justify-center font-body font-bold text-[12px]",
-                    hasPhoto
-                      ? "border-cream-50 text-cream-50"
-                      : "border-cocoa-900 text-cocoa-900",
-                  )}
+                  className="rounded-[50%] border-[1.5px] border-cream-50 px-3.5 py-2 font-body font-bold text-[14px] leading-none text-cream-50"
                 >
                   ←
                 </button>
@@ -563,14 +606,9 @@ export function FounderStory({
                   type="button"
                   onClick={goNext}
                   aria-label={FAMILY_STORY_COPY.nextAria}
-                  className={cn(
-                    "h-[36px] px-3.5 rounded-full border-[1.5px] inline-flex items-center justify-center font-body font-bold text-[11.5px] tracking-[0.12em] uppercase",
-                    hasPhoto
-                      ? "border-cream-50 text-cream-50"
-                      : "border-cocoa-900 text-cocoa-900",
-                  )}
+                  className="rounded-[50%] border-[1.5px] border-cream-50 px-5 py-2 font-body font-bold text-[18px] leading-none uppercase tracking-[0.06em] text-cream-50"
                 >
-                  {FAMILY_STORY_COPY.nextLabel} →
+                  {FAMILY_STORY_COPY.nextLabel}
                 </button>
               </div>
             </div>
