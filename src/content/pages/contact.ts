@@ -207,6 +207,77 @@ export const contactPageContent = {
       },
     ],
   },
+
+  messageForm: {
+    id: "message",
+    eyebrow: "SEND US A MESSAGE",
+    heading: {
+      prefix: "Still need us? ",
+      italic: "Write it down.",
+    },
+    sub: "Tell us what you need and we'll take it from there.",
+    photo: {
+      src: "/images/contact/old-phone.avif",
+      alt: "A vintage telephone handset on its cord",
+      fallbackAlt: "Cocomishri mascot",
+    },
+    photoCredit: {
+      name: "",
+      url: "",
+    },
+    fields: {
+      name: {
+        label: "Your name",
+        placeholder: "e.g. Priya",
+      },
+      phone: {
+        label: "Phone",
+        prefix: "+91",
+        placeholder: "10-digit mobile number",
+      },
+      email: {
+        label: "Email",
+        optionalTag: "(optional)",
+        placeholder: "you@example.com",
+      },
+      order: {
+        label: "Order number",
+        optionalTag: "(optional)",
+        placeholder: "CM-",
+      },
+      topic: {
+        label: "What is it about?",
+        placeholder: "Pick a topic",
+      },
+      message: {
+        label: "Your message",
+        placeholder: "Tell us how we can help...",
+        maxLength: 1000,
+      },
+    },
+    topics: [
+      { key: "order", label: "Order & delivery" },
+      { key: "returns", label: "Returns & exchanges" },
+      { key: "sizes", label: "Sizes" },
+      { key: "personalise", label: "Personalise" },
+      { key: "gifts", label: "Gifts" },
+      { key: "bulk", label: "Corporate & bulk" },
+      { key: "other", label: "Something else" },
+    ],
+    errors: {
+      name: "Please add your name.",
+      phone: "Please add a 10-digit mobile number.",
+      email: "Please check this email.",
+      topic: "Please pick a topic.",
+      message: "Please write a short message.",
+    },
+    buttons: {
+      whatsapp: "Send on WhatsApp",
+      email: "Send by email",
+    },
+    note: "Your message opens in WhatsApp or your email app, ready to send.",
+    success: "All set! Just press send in WhatsApp or your email app.",
+  },
 } as const;
 
 export type ContactPageContent = typeof contactPageContent;
