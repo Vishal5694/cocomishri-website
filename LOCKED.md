@@ -1,3 +1,59 @@
+## WHOLE WEBSITE LOCKED by the owner (2026-12-22)
+
+Every file under `src/` and `public/` is locked, except `site-config.ts` (facts stay editable) and the test/trial pages listed below.
+Any change to a locked file needs Vishal's explicit approval in the prompt, then `npm run lock:approve`.
+
+### Locked pages (route → file)
+- `/` → `src/app/page.tsx`
+- `/account` → `src/app/account/page.tsx`
+- `/bag` → `src/app/bag/page.tsx`
+- `/checkout` → `src/app/checkout/page.tsx`
+- `/collections/[slug]` → `src/app/collections/[slug]/page.tsx`
+- `/contact` → `src/app/contact/page.tsx`
+- `/customisation` → `src/app/customisation/page.tsx`
+- `/fabric-care` → `src/app/fabric-care/page.tsx`
+- `/faq` → `src/app/faq/page.tsx`
+- `/gifting` → `src/app/gifting/page.tsx`
+- `/journal` → `src/app/journal/page.tsx`
+- `/our-story` → `src/app/our-story/page.tsx`
+- `/our-story/family` → `src/app/our-story/family/page.tsx`
+- `/our-story/lullabies` → `src/app/our-story/lullabies/page.tsx`
+- `/our-story/press` → `src/app/our-story/press/page.tsx`
+- `/our-story/work-with-us` → `src/app/our-story/work-with-us/page.tsx`
+- `/privacy` → `src/app/privacy/page.tsx`
+- `/products/[slug]` → `src/app/products/[slug]/page.tsx`
+- `/returns` → `src/app/returns/page.tsx`
+- `/returns/start` → `src/app/returns/start/page.tsx`
+- `/search` → `src/app/search/page.tsx`
+- `/shipping` → `src/app/shipping/page.tsx`
+- `/shop` → `src/app/shop/page.tsx`
+- `/size-finder` → `src/app/size-finder/page.tsx`
+- `/size-guide` → `src/app/size-guide/page.tsx`
+- `/terms` → `src/app/terms/page.tsx`
+- `/track-order` → `src/app/track-order/page.tsx`
+- `/wishlist` → `src/app/wishlist/page.tsx`
+
+### Not locked
+- `src/lib/site-config.ts` (shared facts: phone, emails, hours, holidays, shipping, returns, mapsUrl)
+- `src/app/v2/**`, `src/app/trial/**`, `src/app/styleguide/**`, `src/app/products-v2/**` (test/trial pages, to delete before launch)
+- `src/components/trial/**`, `src/components/product-v2/**`, `src/lib/catalog/image-crop-v2.ts` (note: `src/lib/trial-departments-config.ts` IS locked because `src/lib/customizer/registry.ts` imports it)
+- `supabase/**`, `scripts/**`, `package.json`, `package-lock.json`, `next.config.*`, `.env*`, root config files
+
+### Pages still using placeholders / "Coming soon" (need design work later)
+- `/collections/[slug]` (`src/app/collections/[slug]/page.tsx`)
+- `/fabric-care` (`src/app/fabric-care/page.tsx`)
+- `/faq` (`src/app/faq/page.tsx`)
+- `/gifting` (`src/app/gifting/page.tsx`)
+- `/privacy` (`src/app/privacy/page.tsx`)
+- `/returns` (`src/app/returns/page.tsx`)
+- `/returns/start` (`src/app/returns/start/page.tsx`)
+- `/shipping` (`src/app/shipping/page.tsx`)
+- `/shop` (`src/app/shop/page.tsx`)
+- `/terms` (`src/app/terms/page.tsx`)
+- `/track-order` (`src/app/track-order/page.tsx`)
+
+---
+
 # Locked Home-Page Sections (2026-12-02)
 
 The entire home page (header through footer), including home-page photos, pre-footer, footer, and the floating WhatsApp button, is LOCKED by the owner (2026-12-02). Do not edit the files listed in `locked-files.json`, reorder sections in `src/app/page.tsx`, or remove/reorder `<PreFooter`, `<FooterV2`, or `<WhatsAppFloat` in `src/components/layout/SiteChrome.tsx` unless the owner explicitly approves.
