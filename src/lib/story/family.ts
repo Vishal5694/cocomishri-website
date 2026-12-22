@@ -29,7 +29,7 @@ export const FAMILY: FamilyMember[] = [
     name: "Abhishek Singh Rana",
     role: "Co-founder",
     note: "",
-    photo: undefined,
+    photo: asset("/images/family/abhishek-singh-rana.avif"),
     tint: "sage-100",
     group: "founders",
   },
