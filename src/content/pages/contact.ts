@@ -17,24 +17,28 @@ export const contactPageContent = {
       night: "Good night.",
     } satisfies Record<DayPhaseId, string>,
     timePrefix: "It's",
-    neutralHeading: "We're here Mon – Sat, 9 AM – 6 PM (IST).",
+    neutralHeading: "We're here Mon – Sat, 9\u00A0AM – 6\u00A0PM (IST).",
     stateHeadings: {
       open: { prefix: "in Faridabad. ", italic: "We're open." },
-      "before-open": { prefix: "in Faridabad. We open at ", italic: "9 AM." },
+      "before-open": {
+        prefix: "in Faridabad. We open at ",
+        italic: "9\u00A0AM.",
+      },
       "just-closed": {
         prefix: "in Faridabad. We just closed, ",
-        italic: "see you at 9 AM.",
+        italic: "see you at 9\u00A0AM.",
       },
       "just-closed-saturday": {
         prefix: "in Faridabad. We just closed, ",
-        italic: "see you Monday at 9 AM.",
+        italic: "see you Monday at 9\u00A0AM.",
       },
       "after-hours": { prefix: "in Faridabad. ", italic: "We're resting." },
       "rest-day": { prefix: "in Faridabad. ", italic: "It's our rest day." },
     },
-    bodyOpen: "Talk to us, we're parents too. Mon – Sat, 9 AM – 6 PM (IST).",
+    bodyOpen:
+      "Talk to us, we're parents too. Mon – Sat, 9\u00A0AM – 6\u00A0PM (IST).",
     bodyClosedPrefix:
-      "Leave us a WhatsApp or an email now. We'll reply when we're back at 9 AM",
+      "Leave us a WhatsApp or an email now. We'll reply when we're back at 9\u00A0AM",
     actions: {
       whatsappOpen: "WhatsApp",
       whatsappClosed: "Leave a WhatsApp",
@@ -48,14 +52,13 @@ export const contactPageContent = {
       closesIn: "CLOSES IN",
       opensIn: "OPENS IN",
       neutralLabel: "SUPPORT HOURS",
-      neutralValue: "9 AM – 6 PM",
-      legendOpen: "Open 9 AM – 6 PM",
-      legendDaylight: "Daylight",
+      neutralValue: "9\u00A0AM – 6\u00A0PM",
+      legendOpen: "Open 9\u00A0AM – 6\u00A0PM",
+      openLabel: "9\u00A0AM",
+      closeLabel: "6\u00A0PM",
       tickLabels: {
-        midnight: "12 AM",
-        sunrise: "6 AM",
-        noon: "12 PM",
-        sunset: "6 PM",
+        midnight: "12\u00A0AM",
+        noon: "12\u00A0PM",
       },
       days: [
         { label: "Mon", hours: "9–6", dayOfWeek: 1 },

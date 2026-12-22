@@ -15,7 +15,7 @@ interface HoursDialProps {
 const SIZE = 300;
 const CX = SIZE / 2;
 const CY = SIZE / 2;
-const R = SIZE / 2 - 22; // 128
+const R = SIZE / 2 - 30; // 120
 
 function hourToPoint(hour: number, radius: number = R): { x: number; y: number } {
   const angle = (hour / 24) * 2 * Math.PI;
@@ -29,35 +29,42 @@ function arcPath(startHour: number, endHour: number, radius: number = R): string
   const start = hourToPoint(startHour, radius);
   const end = hourToPoint(endHour, radius);
   const span = ((endHour - startHour) % 24 + 24) % 24;
+  if (span === 0) return "";
   const largeArc = span > 12 ? 1 : 0;
   return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
 }
 
-const TICKS = Array.from({ length: 24 }, (_, h) => {
-  const isMajor = h % 6 === 0;
-  const inner = hourToPoint(h, isMajor ? R - 13 : R - 9);
-  const outer = hourToPoint(h, R - 5);
-  return { h, isMajor, inner, outer };
-});
+const OPEN_POINT = hourToPoint(9, R);
+const CLOSE_POINT = hourToPoint(18, R);
+const OPEN_LABEL_POINT = hourToPoint(9, R + 30);
+const CLOSE_LABEL_POINT = hourToPoint(18, R + 30);
 
 export function HoursDial({ nowIST, status, phase }: HoursDialProps) {
   const dialCopy = contactPageContent.hero.dial;
   const isNight = phase.isNight;
   const isHydrated = Boolean(nowIST && status);
 
-  const trackColor = isNight ? "rgba(252,248,242,0.18)" : "#F4EADD";
-  const nightBandColor = isNight
-    ? "rgba(252,248,242,0.10)"
-    : "rgba(69,33,4,0.12)";
-  const daylightBandColor = "rgba(233,180,76,0.22)";
-  const openBandColor = isNight ? "#B9C29A" : "#56633A";
-  const tickLabelColor = isNight ? "#E3CFB6" : "#8C6B55";
-  const tickColor = isNight
-    ? "rgba(227,207,182,0.45)"
-    : "rgba(140,107,85,0.4)";
+  const trackColor = isNight ? "rgba(252,248,242,0.35)" : "#E3CFB6";
+  const openDotColor = isNight ? "#B9C29A" : "#56633A";
+  const openHoursLabelColor = isNight ? "#E3CFB6" : "#6B4A35";
+  const cardinalLabelColor = isNight
+    ? "rgba(227,207,182,0.75)"
+    : "rgba(140,107,85,0.75)";
 
-  const markerPoint = nowIST ? hourToPoint(nowIST.fractionalHour, R) : null;
-  const showOpenBand = status ? status.isOpenDay : true;
+  const progressColor = status?.isOpen
+    ? "#E9B44C"
+    : isNight
+      ? "rgba(244,234,221,0.9)"
+      : "#D4917F";
+
+  let progressD = "";
+  if (nowIST && status) {
+    const startHour = status.isOpen ? 9 : status.isOpenDay ? 18 : 0;
+    progressD = arcPath(startHour, nowIST.fractionalHour, R);
+  }
+
+  const markerDeg = nowIST ? (nowIST.fractionalHour / 24) * 360 : 0;
+  const showOpenMarks = status ? status.isOpenDay : true;
 
   const countdownLabel = !isHydrated
     ? dialCopy.neutralLabel
@@ -95,161 +102,156 @@ export function HoursDial({ nowIST, status, phase }: HoursDialProps) {
           className="w-full h-full overflow-visible"
           aria-hidden="true"
         >
-          {/* 1. Full circle track */}
+          {/* 1. Dotted full-circle track */}
           <circle
             cx={CX}
             cy={CY}
             r={R}
             fill="none"
             stroke={trackColor}
-            strokeWidth={14}
-          />
-
-          {/* 2. Night band: 18:00 -> 06:00 */}
-          <path
-            d={arcPath(18, 6)}
-            fill="none"
-            stroke={nightBandColor}
-            strokeWidth={14}
+            strokeWidth={3}
             strokeLinecap="round"
+            strokeDasharray="0.1 9"
           />
 
-          {/* 3. Daylight band: 06:00 -> 18:00 */}
-          <path
-            d={arcPath(6, 18)}
-            fill="none"
-            stroke={daylightBandColor}
-            strokeWidth={14}
-            strokeLinecap="round"
-          />
-
-          {/* 4. Open-hours band: 09:00 -> 18:00 on open days */}
-          {showOpenBand ? (
+          {/* 2. Solid progress arc from last change to now */}
+          {progressD ? (
             <path
-              d={arcPath(9, 18)}
+              d={progressD}
               fill="none"
-              stroke={openBandColor}
-              strokeWidth={14}
+              stroke={progressColor}
+              strokeWidth={3.5}
               strokeLinecap="round"
             />
           ) : null}
 
-          {/* 5. 24 ticks */}
-          {TICKS.map((t) => (
-            <line
-              key={t.h}
-              x1={t.inner.x}
-              y1={t.inner.y}
-              x2={t.outer.x}
-              y2={t.outer.y}
-              stroke={t.isMajor ? tickLabelColor : tickColor}
-              strokeWidth={t.isMajor ? 2 : 1}
-              strokeLinecap="round"
-            />
-          ))}
+          {/* 3. Open-hours dots & labels (9 AM, 6 PM) on open days */}
+          {showOpenMarks ? (
+            <g>
+              <circle
+                cx={OPEN_POINT.x}
+                cy={OPEN_POINT.y}
+                r={5}
+                fill={openDotColor}
+              />
+              <text
+                x={OPEN_LABEL_POINT.x}
+                y={OPEN_LABEL_POINT.y + 4}
+                textAnchor="middle"
+                fontSize="12"
+                fontWeight="700"
+                fill={openHoursLabelColor}
+                className="font-body"
+              >
+                {dialCopy.openLabel}
+              </text>
 
-          {/* 6. Cardinal hour labels */}
+              <circle
+                cx={CLOSE_POINT.x}
+                cy={CLOSE_POINT.y}
+                r={5}
+                fill={openDotColor}
+              />
+              <text
+                x={CLOSE_LABEL_POINT.x}
+                y={CLOSE_LABEL_POINT.y + 4}
+                textAnchor="middle"
+                fontSize="12"
+                fontWeight="700"
+                fill={openHoursLabelColor}
+                className="font-body"
+              >
+                {dialCopy.closeLabel}
+              </text>
+            </g>
+          ) : null}
+
+          {/* 4. Light 12 PM (top) & 12 AM (bottom) labels, 18px outside ring */}
           <text
             x={CX}
-            y={CY + R + 19}
+            y={CY - R - 18}
             textAnchor="middle"
-            fontSize="11"
+            fontSize="10.5"
             fontWeight="700"
-            fill={tickLabelColor}
-            className="font-body"
-          >
-            {dialCopy.tickLabels.midnight}
-          </text>
-          <text
-            x={CX - R - 13}
-            y={CY + 4}
-            textAnchor="end"
-            fontSize="11"
-            fontWeight="700"
-            fill={tickLabelColor}
-            className="font-body"
-          >
-            {dialCopy.tickLabels.sunrise}
-          </text>
-          <text
-            x={CX}
-            y={CY - R - 12}
-            textAnchor="middle"
-            fontSize="11"
-            fontWeight="700"
-            fill={tickLabelColor}
+            fill={cardinalLabelColor}
             className="font-body"
           >
             {dialCopy.tickLabels.noon}
           </text>
           <text
-            x={CX + R + 13}
-            y={CY + 4}
-            textAnchor="start"
-            fontSize="11"
+            x={CX}
+            y={CY + R + 18}
+            textAnchor="middle"
+            dominantBaseline="hanging"
+            fontSize="10.5"
             fontWeight="700"
-            fill={tickLabelColor}
+            fill={cardinalLabelColor}
             className="font-body"
           >
-            {dialCopy.tickLabels.sunset}
+            {dialCopy.tickLabels.midnight}
           </text>
 
-          {/* 7. Current IST time marker */}
-          {markerPoint ? (
-            isNight ? (
-              <g>
-                <defs>
-                  <mask id="cm-dial-moon-crescent">
-                    <rect
-                      x={markerPoint.x - 12}
-                      y={markerPoint.y - 12}
-                      width={24}
-                      height={24}
-                      fill="white"
-                    />
-                    <circle
-                      cx={markerPoint.x + 4}
-                      cy={markerPoint.y - 2}
-                      r={7.5}
-                      fill="black"
-                    />
-                  </mask>
-                </defs>
-                <circle
-                  cx={markerPoint.x}
-                  cy={markerPoint.y}
-                  r={17}
-                  fill="#452104"
-                  stroke="#F4EADD"
-                  strokeWidth={2}
-                />
-                <circle
-                  cx={markerPoint.x}
-                  cy={markerPoint.y}
-                  r={9}
-                  fill="#F4EADD"
-                  mask="url(#cm-dial-moon-crescent)"
-                />
-              </g>
-            ) : (
-              <g>
-                <circle
-                  cx={markerPoint.x}
-                  cy={markerPoint.y}
-                  r={24}
-                  fill={phase.sunColor}
-                  fillOpacity={0.25}
-                />
-                <circle
-                  cx={markerPoint.x}
-                  cy={markerPoint.y}
-                  r={14}
-                  fill={phase.sunColor}
-                  stroke="#FFFFFF"
-                  strokeWidth={3}
-                />
-              </g>
-            )
+          {/* 5. Current IST time marker (glides along the ring via rotation) */}
+          {nowIST ? (
+            <g
+              className="motion-reduce:transition-none"
+              style={{
+                transform: `rotate(${markerDeg}deg)`,
+                transformOrigin: `${CX}px ${CY}px`,
+                transition: "transform 0.8s ease",
+              }}
+            >
+              {isNight ? (
+                <g>
+                  <defs>
+                    <mask id="cm-dial-moon-crescent">
+                      <rect
+                        x={CX - 18}
+                        y={CY + R - 18}
+                        width={36}
+                        height={36}
+                        fill="white"
+                      />
+                      <circle
+                        cx={CX + 6}
+                        cy={CY + R - 3}
+                        r={12}
+                        fill="black"
+                      />
+                    </mask>
+                  </defs>
+                  <circle
+                    cx={CX}
+                    cy={CY + R}
+                    r={24}
+                    fill="rgba(252,248,242,0.14)"
+                  />
+                  <circle
+                    cx={CX}
+                    cy={CY + R}
+                    r={15}
+                    fill="#F4EADD"
+                    mask="url(#cm-dial-moon-crescent)"
+                  />
+                </g>
+              ) : (
+                <g>
+                  <circle
+                    cx={CX}
+                    cy={CY + R}
+                    r={26}
+                    fill={phase.sunColor}
+                    fillOpacity={0.25}
+                  />
+                  <circle
+                    cx={CX}
+                    cy={CY + R}
+                    r={15}
+                    fill={phase.sunColor}
+                  />
+                </g>
+              )}
+            </g>
           ) : null}
         </svg>
 
@@ -284,28 +286,20 @@ export function HoursDial({ nowIST, status, phase }: HoursDialProps) {
         </div>
       </div>
 
-      {/* Legend */}
+      {/* Legend: only "● Open 9 AM – 6 PM" */}
       <div
         className={cn(
-          "mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[12px] font-body",
+          "mt-5 flex items-center justify-center text-[12px] font-body",
           isNight ? "text-sand-300" : "text-cocoa-700"
         )}
       >
-        <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex items-center gap-2">
           <span
             aria-hidden="true"
-            className="inline-block w-3 h-1.5 rounded-full"
-            style={{ backgroundColor: openBandColor }}
+            className="inline-block w-[9px] h-[9px] rounded-full"
+            style={{ backgroundColor: openDotColor }}
           />
           <span>{dialCopy.legendOpen}</span>
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            aria-hidden="true"
-            className="inline-block w-3 h-1.5 rounded-full"
-            style={{ backgroundColor: "#E9B44C" }}
-          />
-          <span>{dialCopy.legendDaylight}</span>
         </span>
       </div>
 
@@ -326,7 +320,7 @@ export function HoursDial({ nowIST, status, phase }: HoursDialProps) {
                 "rounded-[12px] py-[9px] px-0 flex flex-col items-center justify-center text-center leading-tight transition-colors",
                 isActive && !isSunday
                   ? isNight
-                    ? "bg-[#B9C29A] text-cocoa-900"
+                    ? "bg-blush-500 text-cocoa-900"
                     : "bg-sage-700 text-cream-50"
                   : isActive && isSunday
                     ? isNight
