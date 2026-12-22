@@ -45,7 +45,7 @@ export const FAMILY: FamilyMember[] = [
     name: "Akriti Singh Rana",
     role: "Co-founder",
     note: "",
-    photo: undefined,
+    photo: asset("/images/family/akriti-singh-rana.avif"),
     tint: "caramel-100",
     group: "founders",
   },
