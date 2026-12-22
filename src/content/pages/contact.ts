@@ -222,8 +222,8 @@ export const contactPageContent = {
       fallbackAlt: "Cocomishri mascot",
     },
     photoCredit: {
-      name: "",
-      url: "",
+      name: "Alexander Andrews",
+      url: "https://unsplash.com/photos/black-corded-telephone-JYGnB9gTCls",
     },
     fields: {
       name: {

@@ -223,7 +223,7 @@ export function MessageSection() {
       ref={sectionRef}
       id={copy.id}
       aria-labelledby="contact-message-heading"
-      className="relative bg-cream-50 py-14 md:py-[100px] overflow-hidden"
+      className="relative bg-sand-100 py-14 md:py-[100px] overflow-hidden"
     >
       <div className="relative max-w-[1200px] mx-auto px-6">
         {/* Phone diamond: centred above form, fully visible */}
