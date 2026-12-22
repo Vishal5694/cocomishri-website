@@ -74,6 +74,21 @@ function InstagramQr({ size }: { size: number }) {
   );
 }
 
+function renderStoryText(text: string): React.ReactNode {
+  if (!text.includes("\u2665")) return text;
+  const parts = text.split("\u2665");
+  return parts.map((part, i) => (
+    <React.Fragment key={i}>
+      {part}
+      {i < parts.length - 1 ? (
+        <span aria-hidden="true" className="text-blush-700">
+          {"\u2665"}
+        </span>
+      ) : null}
+    </React.Fragment>
+  ));
+}
+
 function FounderQuote({ quote }: { quote: string }) {
   return (
     <>
@@ -577,7 +592,7 @@ export function FounderStory({
                   className="w-full text-left font-body text-cocoa-900 space-y-[6px]"
                 >
                   {noteParagraphs.map((p, idx) => (
-                    <p key={idx}>{p}</p>
+                    <p key={idx}>{renderStoryText(p)}</p>
                   ))}
                 </div>
               ) : noteParagraphs.length > 0 ? (
@@ -729,7 +744,7 @@ export function FounderStory({
               {isLongNote ? (
                 <div className="w-full text-left font-body text-[13px] leading-[1.55] text-cocoa-900 space-y-[6px]">
                   {noteParagraphs.map((p, idx) => (
-                    <p key={idx}>{p}</p>
+                    <p key={idx}>{renderStoryText(p)}</p>
                   ))}
                 </div>
               ) : noteParagraphs.length > 0 ? (
