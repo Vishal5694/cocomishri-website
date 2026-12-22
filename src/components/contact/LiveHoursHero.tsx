@@ -59,11 +59,33 @@ export function LiveHoursHero() {
       setWeather(null);
       return;
     }
-    getWeather().then((data) => {
-      if (active) setWeather(data);
-    });
+
+    let lastFetchAt = 0;
+    const refresh = () => {
+      if (document.visibilityState !== "visible") return;
+      lastFetchAt = Date.now();
+      getWeather().then((data) => {
+        if (active) setWeather(data);
+      });
+    };
+
+    refresh();
+
+    const interval = window.setInterval(refresh, 30 * 60 * 1000);
+    const onVisibility = () => {
+      if (
+        document.visibilityState === "visible" &&
+        Date.now() - lastFetchAt >= 30 * 60 * 1000
+      ) {
+        refresh();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
     return () => {
       active = false;
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
 
@@ -387,7 +409,7 @@ export function LiveHoursHero() {
             )}
           </div>
 
-          {/* g. OTP note */}
+          {/* g. OTP note + OpenWeather attribution (only when live chip is shown) */}
           <p
             className={cn(
               "mt-4 font-body text-[13px]",
@@ -400,6 +422,28 @@ export function LiveHoursHero() {
           >
             {heroCopy.otpNote}
           </p>
+          {showWeatherChip && weather?.isLive ? (
+            <p
+              className={cn(
+                "mt-1 font-body text-[12px]",
+                isNight
+                  ? "text-sand-300"
+                  : isEvening || isMutedDayWeather
+                    ? "text-cocoa-900"
+                    : "text-cocoa-500"
+              )}
+            >
+              {heroCopy.weatherAttribution.prefix}
+              <a
+                href={heroCopy.weatherAttribution.href}
+                target="_blank"
+                rel="noopener"
+                className="underline underline-offset-2 hover:opacity-80"
+              >
+                {heroCopy.weatherAttribution.linkLabel}
+              </a>
+            </p>
+          ) : null}
         </div>
 
         {/* Right side: 24-hour dial card */}

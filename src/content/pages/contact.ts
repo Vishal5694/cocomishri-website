@@ -47,6 +47,11 @@ export const contactPageContent = {
       directions: "Directions",
     },
     otpNote: "We will never ask for OTPs or payments over calls.",
+    weatherAttribution: {
+      prefix: "Weather data provided by ",
+      linkLabel: "OpenWeather",
+      href: "https://openweathermap.org",
+    },
     weatherLabels: {
       clear: "Clear",
       cloudy: "Cloudy",

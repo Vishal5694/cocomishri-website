@@ -162,7 +162,7 @@ export const siteConfig: SiteConfig = {
     },
   },
   weather: {
-    enabled: false,
+    enabled: true,
     fallback: "clear",
   },
 };

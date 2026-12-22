@@ -4,6 +4,8 @@ export interface WeatherData {
   kind: WeatherKind;
   tempC?: number;
   label?: string;
+  updatedAt?: string;
+  isLive?: boolean;
 }
 
 const VALID_KINDS = new Set<WeatherKind>([
@@ -18,11 +20,53 @@ export function isWeatherKind(value: string | null | undefined): value is Weathe
   return Boolean(value && VALID_KINDS.has(value as WeatherKind));
 }
 
-// TODO: Later: call our own server route (Supabase Edge Function) that fetches
-// Faridabad weather every 30 min and caches it. API key stays server-side only,
-// never NEXT_PUBLIC_.
+const WEATHER_FETCH_TIMEOUT_MS = 5000;
+
 export async function getWeather(): Promise<WeatherData | null> {
-  return null;
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  if (!supabaseUrl) {
+    return null;
+  }
+
+  const endpoint = `${supabaseUrl.replace(/\/+$/, "")}/functions/v1/weather`;
+  const controller = new AbortController();
+  const timer = window.setTimeout(
+    () => controller.abort(),
+    WEATHER_FETCH_TIMEOUT_MS,
+  );
+
+  try {
+    const res = await fetch(endpoint, {
+      method: "GET",
+      signal: controller.signal,
+    });
+    window.clearTimeout(timer);
+
+    if (!res.ok || res.status === 204) {
+      return null;
+    }
+
+    const data = await res.json();
+    const kind = typeof data?.kind === "string" ? data.kind.toLowerCase() : "";
+    if (!isWeatherKind(kind)) {
+      return null;
+    }
+
+    const rawTemp = Number(data?.tempC);
+    const tempC = Number.isFinite(rawTemp) ? Math.round(rawTemp) : undefined;
+    const updatedAt =
+      typeof data?.updatedAt === "string" ? data.updatedAt : undefined;
+
+    return {
+      kind,
+      tempC,
+      updatedAt,
+      isLive: true,
+    };
+  } catch {
+    window.clearTimeout(timer);
+    return null;
+  }
 }
 
 export function parseWeatherPreview(
@@ -49,5 +93,6 @@ export function parseWeatherPreview(
   return {
     kind: rawKind,
     tempC,
+    isLive: false,
   };
 }
