@@ -41,12 +41,75 @@ export function FounderStory({
     [members],
   );
   const [activeIndex, setActiveIndex] = React.useState(0);
+  const [desktopSigSize, setDesktopSigSize] = React.useState(64);
+  const [phoneSigSize, setPhoneSigSize] = React.useState(38);
+  const [sigRevealed, setSigRevealed] = React.useState(false);
+
   const touchStartX = React.useRef<number | null>(null);
+  const frameRef = React.useRef<HTMLDivElement>(null);
+  const desktopCardRef = React.useRef<HTMLDivElement>(null);
+  const desktopSigRef = React.useRef<HTMLParagraphElement>(null);
+  const phoneSigRef = React.useRef<HTMLParagraphElement>(null);
 
   const total = founders.length;
-  if (total === 0) return null;
-
   const current = founders[activeIndex] ?? founders[0];
+
+  React.useEffect(() => {
+    setSigRevealed(false);
+  }, [activeIndex]);
+
+  React.useLayoutEffect(() => {
+    if (!current) return;
+
+    const fitSignatures = () => {
+      const frame = frameRef.current;
+      if (!frame) return;
+      const frameRect = frame.getBoundingClientRect();
+
+      // Fit desktop/tablet signature (68px down to 36px)
+      const dSig = desktopSigRef.current;
+      const dCard = desktopCardRef.current;
+      if (dSig && dCard && window.innerWidth >= 768) {
+        const cardRect = dCard.getBoundingClientRect();
+        const avail = Math.max(120, cardRect.left - frameRect.left - 24 - 28);
+        let chosen = 36;
+        for (let size = 68; size >= 36; size -= 2) {
+          dSig.style.fontSize = `${size}px`;
+          if (dSig.scrollWidth <= avail) {
+            chosen = size;
+            break;
+          }
+        }
+        dSig.style.fontSize = `${chosen}px`;
+        setDesktopSigSize(chosen);
+      }
+
+      // Fit phone signature (40px down to 28px)
+      const pSig = phoneSigRef.current;
+      if (pSig && window.innerWidth < 768) {
+        const avail = Math.max(160, frameRect.width - 32);
+        let chosen = 28;
+        for (let size = 40; size >= 28; size -= 1) {
+          pSig.style.fontSize = `${size}px`;
+          if (pSig.scrollWidth <= avail) {
+            chosen = size;
+            break;
+          }
+        }
+        pSig.style.fontSize = `${chosen}px`;
+        setPhoneSigSize(chosen);
+      }
+    };
+
+    fitSignatures();
+    window.addEventListener("resize", fitSignatures);
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready.then(fitSignatures);
+    }
+    return () => window.removeEventListener("resize", fitSignatures);
+  }, [activeIndex, current]);
+
+  if (total === 0) return null;
   const hasPhoto = Boolean(current.photo);
   const tintHex = TINT_HEX[current.tint ?? "blush-100"];
 
@@ -103,8 +166,8 @@ export function FounderStory({
     >
       <style>{`
         @keyframes cm-sig-reveal {
-          from { clip-path: inset(0 100% 0 0); }
-          to { clip-path: inset(0 0 0 0); }
+          from { clip-path: inset(-40% 100% -40% -20%); }
+          to   { clip-path: inset(-40% -20% -40% -20%); }
         }
         @keyframes cm-polaroid-drop {
           from { opacity: 0; transform: translateY(-8px) rotate(3deg); }
@@ -175,6 +238,7 @@ export function FounderStory({
       {/* Inset 32px desktop / 16px phone */}
       <div className="relative z-10 w-full h-full p-[16px] md:p-[32px]">
         <div
+          ref={frameRef}
           aria-label={slideLabel}
           className={cn(
             "relative w-full h-full rounded-[6px] border overflow-hidden",
@@ -245,12 +309,21 @@ export function FounderStory({
             {/* Left signature (vertically centred on card's middle, never overlapping card) */}
             <div
               aria-hidden="true"
-              className="absolute left-[36px] top-1/2 -translate-y-1/2 w-[calc(50%-212px)] lg:w-[calc(50%-258px)] pr-4 pointer-events-none select-none z-10"
+              className="absolute left-[24px] top-1/2 -translate-y-1/2 pointer-events-none select-none z-10"
             >
               <p
+                ref={desktopSigRef}
                 key={`sig-d-${activeIndex}`}
+                onAnimationEnd={() => setSigRevealed(true)}
+                style={{
+                  fontSize: `${desktopSigSize}px`,
+                  padding: "0.3em 0.4em",
+                  margin: "-0.3em -0.4em",
+                  clipPath: sigRevealed ? "none" : undefined,
+                }}
                 className={cn(
-                  "cm-sig-reveal text-[clamp(44px,4.4vw,68px)] leading-[1.05] -rotate-[8deg] origin-left break-words",
+                  !sigRevealed && "cm-sig-reveal",
+                  "whitespace-nowrap leading-[1.05] -rotate-[8deg] origin-left",
                   signatureFontClass,
                   hasPhoto ? "text-cream-50" : "text-cocoa-900",
                 )}
@@ -261,6 +334,7 @@ export function FounderStory({
 
             {/* Centre card */}
             <div
+              ref={desktopCardRef}
               key={`card-d-${activeIndex}`}
               className="cm-card-fade absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[min(520px,calc(100%-120px))] aspect-[73/100] max-w-[320px] lg:max-w-[380px] rounded-[4px] p-7 lg:p-9 flex flex-col justify-between items-center text-center shadow-[0_40px_80px_-50px_rgba(69,33,4,0.5)] z-20"
               style={{ backgroundColor: "rgba(252, 248, 242, 0.92)" }}
@@ -396,10 +470,19 @@ export function FounderStory({
 
             {/* Signature */}
             <p
+              ref={phoneSigRef}
               key={`sig-m-${activeIndex}`}
+              onAnimationEnd={() => setSigRevealed(true)}
               aria-hidden="true"
+              style={{
+                fontSize: `${phoneSigSize}px`,
+                padding: "0.3em 0.4em",
+                margin: "-0.3em auto",
+                clipPath: sigRevealed ? "none" : undefined,
+              }}
               className={cn(
-                "cm-sig-reveal text-center text-[40px] leading-[1.02] -rotate-[8deg] select-none",
+                !sigRevealed && "cm-sig-reveal",
+                "whitespace-nowrap text-center leading-[1.02] -rotate-[8deg] select-none",
                 signatureFontClass,
                 hasPhoto ? "text-cream-50" : "text-cocoa-900",
               )}
