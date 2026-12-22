@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import { asset } from "@/lib/asset";
 import { getBrandHex } from "@/lib/brand-colors";
+import { HEADER_CONFIG } from "@/lib/header-config";
 import {
   FAMILY_STORY_COPY,
   type FamilyMember,
@@ -22,6 +23,10 @@ const TINT_HEX: Record<FounderTint, string> = {
   "sand-100": getBrandHex("sand-100"),
   "caramel-100": getBrandHex("caramel-100"),
 };
+
+const DESKTOP_HEADER_OFFSET =
+  HEADER_CONFIG.headerHeightDesktop +
+  (HEADER_CONFIG.topBarOn ? HEADER_CONFIG.topBarHeight : 0);
 
 function pad2(n: number): string {
   return String(n).padStart(2, "0");
@@ -89,7 +94,12 @@ export function FounderStory({
       onKeyDown={handleKeyDown}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="relative w-full overflow-hidden lg:min-h-[720px] lg:max-h-[860px] flex items-stretch focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-[-4px]"
+      style={
+        {
+          "--fs-desktop-h": `calc(100svh - ${DESKTOP_HEADER_OFFSET}px)`,
+        } as React.CSSProperties
+      }
+      className="relative w-full overflow-hidden md:h-[clamp(640px,var(--fs-desktop-h),860px)] focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-[-4px]"
     >
       <style>{`
         @keyframes cm-sig-reveal {
@@ -153,49 +163,53 @@ export function FounderStory({
             />
           </>
         ) : (
-          <>
-            <div
-              className="absolute inset-0"
-              style={{
-                backgroundImage: `linear-gradient(160deg, ${tintHex}, ${getBrandHex("sand-100")} 60%, ${getBrandHex("sage-100")})`,
-              }}
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={asset("/brand/mascot.svg")}
-              alt=""
-              className="hidden md:block absolute -right-12 -bottom-12 w-[620px] h-auto opacity-10 select-none"
-            />
-          </>
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage: `linear-gradient(160deg, ${tintHex}, ${getBrandHex("sand-100")} 60%, ${getBrandHex("sage-100")})`,
+            }}
+          />
         )}
       </div>
 
-      {/* Outer inset frame */}
-      <div className="relative z-10 w-full p-[16px] md:p-[32px] lg:p-[40px] flex items-stretch justify-center">
+      {/* Inset 32px desktop / 16px phone */}
+      <div className="relative z-10 w-full h-full p-[16px] md:p-[32px]">
         <div
           aria-label={slideLabel}
           className={cn(
-            "relative w-full max-w-[1200px] mx-auto rounded-[6px] border p-5 md:p-8 lg:p-10 flex flex-col justify-between gap-6 md:gap-4",
+            "relative w-full h-full rounded-[6px] border overflow-hidden",
             hasPhoto
               ? "border-cream-50/35 text-cream-50"
               : "border-[rgba(69,33,4,0.25)] text-cocoa-900",
           )}
         >
-          {/* Top row: Counter + Desktop/Tablet Polaroid */}
-          <div className="flex items-start justify-between gap-4">
+          {/* Faint teddy clipped inside the frame */}
+          {!hasPhoto ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={asset("/brand/mascot.svg")}
+              alt=""
+              aria-hidden="true"
+              className="hidden md:block pointer-events-none select-none absolute -right-10 -bottom-10 w-[520px] lg:w-[620px] h-auto opacity-10 z-0"
+            />
+          ) : null}
+
+          {/* ================= DESKTOP & TABLET (md+) ================= */}
+          <div className="hidden md:block relative z-10 w-full h-full">
+            {/* Top-left counter */}
             <p
               className={cn(
-                "font-body font-bold text-[12px] tracking-[0.22em] uppercase",
+                "absolute top-[28px] left-[36px] font-body font-bold text-[12px] tracking-[0.22em] uppercase",
                 hasPhoto ? "text-cream-50" : "text-caramel-700",
               )}
             >
               {counterText}
             </p>
 
-            {/* Polaroid top-right (tablet/desktop) */}
+            {/* Top-right Polaroid */}
             <div
               key={`polaroid-d-${activeIndex}`}
-              className="hidden md:block cm-polaroid-drop w-[180px] lg:w-[210px] shrink-0 bg-[#FFFFFF] p-[10px_10px_14px] rounded-[2px] shadow-[0_24px_48px_-24px_rgba(69,33,4,0.45)]"
+              className="cm-polaroid-drop absolute top-[28px] right-[36px] w-[170px] lg:w-[200px] bg-[#FFFFFF] p-[10px_10px_14px] rounded-[2px] shadow-[0_24px_48px_-24px_rgba(69,33,4,0.45)] z-20"
             >
               <div
                 className="relative aspect-[4/5] w-full overflow-hidden flex items-center justify-center"
@@ -206,7 +220,7 @@ export function FounderStory({
                     src={current.photo}
                     alt={`Portrait of ${current.name}, ${current.role} at Cocomishri`}
                     fill
-                    sizes="210px"
+                    sizes="200px"
                     className="object-cover"
                   />
                 ) : (
@@ -218,77 +232,25 @@ export function FounderStory({
                   />
                 )}
               </div>
-              <div className="mt-2.5 flex items-baseline justify-between gap-2 text-cocoa-900">
-                <span className="font-body font-bold text-[11px] tracking-[0.1em] uppercase truncate">
+              <div className="mt-2.5 text-cocoa-900">
+                <p className="font-body font-bold text-[11px] tracking-[0.1em] uppercase leading-snug">
                   {current.name}
-                </span>
-                <span className="font-heading italic text-[12px] text-blush-700 shrink-0">
+                </p>
+                <p className="font-heading italic text-[12px] text-blush-700 mt-0.5">
                   {current.role}
-                </span>
+                </p>
               </div>
             </div>
-          </div>
 
-          {/* Phone Polaroid (centred, tilted) */}
-          <div
-            key={`polaroid-m-${activeIndex}`}
-            className="md:hidden cm-polaroid-drop mx-auto w-[180px] bg-[#FFFFFF] p-[10px_10px_14px] rounded-[2px] shadow-[0_24px_48px_-24px_rgba(69,33,4,0.45)]"
-          >
-            <div
-              className="relative aspect-[4/5] w-full overflow-hidden flex items-center justify-center"
-              style={{ backgroundColor: tintHex }}
-            >
-              {hasPhoto && current.photo ? (
-                <Image
-                  src={current.photo}
-                  alt={`Portrait of ${current.name}, ${current.role} at Cocomishri`}
-                  fill
-                  sizes="180px"
-                  className="object-cover"
-                />
-              ) : (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={asset("/brand/mascot.svg")}
-                  alt=""
-                  className="w-[38%] h-auto object-contain opacity-90"
-                />
-              )}
-            </div>
-            <div className="mt-2.5 flex items-baseline justify-between gap-2 text-cocoa-900">
-              <span className="font-body font-bold text-[11px] tracking-[0.1em] uppercase truncate">
-                {current.name}
-              </span>
-              <span className="font-heading italic text-[12px] text-blush-700 shrink-0">
-                {current.role}
-              </span>
-            </div>
-          </div>
-
-          {/* Phone Signature */}
-          <p
-            key={`sig-m-${activeIndex}`}
-            aria-hidden="true"
-            className={cn(
-              "md:hidden cm-sig-reveal text-center text-[44px] leading-[1.05] -rotate-[8deg] py-1 select-none",
-              signatureFontClass,
-              hasPhoto ? "text-cream-50" : "text-cocoa-900",
-            )}
-          >
-            {current.name}
-          </p>
-
-          {/* Middle Stage: Desktop/Tablet Signature on left + Centre Card */}
-          <div className="relative flex items-center justify-center md:min-h-[420px] lg:min-h-[520px] md:-mt-16 lg:-mt-24">
-            {/* Desktop/Tablet signature on the left, strictly clear of the centre card */}
+            {/* Left signature (vertically centred on card's middle, never overlapping card) */}
             <div
               aria-hidden="true"
-              className="hidden md:flex items-center justify-start absolute left-0 top-[40%] -translate-y-1/2 md:w-[calc(50%-180px)] lg:w-[calc(50%-214px)] pr-4 pointer-events-none select-none"
+              className="absolute left-[36px] top-1/2 -translate-y-1/2 w-[calc(50%-212px)] lg:w-[calc(50%-258px)] pr-4 pointer-events-none select-none z-10"
             >
               <p
                 key={`sig-d-${activeIndex}`}
                 className={cn(
-                  "cm-sig-reveal md:text-[48px] lg:text-[70px] leading-[1.05] -rotate-[8deg] origin-left",
+                  "cm-sig-reveal text-[clamp(44px,4.4vw,68px)] leading-[1.05] -rotate-[8deg] origin-left break-words",
                   signatureFontClass,
                   hasPhoto ? "text-cream-50" : "text-cocoa-900",
                 )}
@@ -297,29 +259,29 @@ export function FounderStory({
               </p>
             </div>
 
-            {/* Centre Card */}
+            {/* Centre card */}
             <div
-              key={`card-${activeIndex}`}
-              className="cm-card-fade w-full md:w-[320px] lg:w-[380px] min-h-[200px] md:min-h-[440px] lg:h-[520px] rounded-[4px] p-7 md:p-9 flex flex-col items-center justify-center text-center shadow-[0_40px_80px_-50px_rgba(69,33,4,0.5)]"
+              key={`card-d-${activeIndex}`}
+              className="cm-card-fade absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[min(520px,calc(100%-120px))] aspect-[73/100] max-w-[320px] lg:max-w-[380px] rounded-[4px] p-7 lg:p-9 flex flex-col justify-between items-center text-center shadow-[0_40px_80px_-50px_rgba(69,33,4,0.5)] z-20"
               style={{ backgroundColor: "rgba(252, 248, 242, 0.92)" }}
             >
-              <p className="font-heading italic text-[18px] text-blush-700">
+              <p className="font-heading italic text-[18px] text-blush-700 pt-2">
                 {current.role}
               </p>
-              <h2 className="mt-3 font-body font-bold text-[20px] tracking-[0.16em] uppercase text-cocoa-900">
+              <h2 className="font-body font-bold text-[19px] lg:text-[20px] tracking-[0.16em] uppercase text-cocoa-900 px-2">
                 {current.name}
               </h2>
               {current.note.trim() ? (
-                <p className="mt-5 font-body text-[13px] leading-[1.7] text-cocoa-700 max-w-[290px]">
+                <p className="font-body text-[13px] leading-[1.7] text-cocoa-700 max-w-[290px] pb-2">
                   {current.note}
                 </p>
-              ) : null}
+              ) : (
+                <div aria-hidden="true" className="h-6" />
+              )}
             </div>
-          </div>
 
-          {/* Bottom row: Location left + Dots & Prev/Next right */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-2">
-            <div>
+            {/* Bottom-left location */}
+            <div className="absolute bottom-[28px] left-[36px] z-20">
               <p className="font-body font-bold text-[14px]">
                 {FAMILY_STORY_COPY.footerTitle}
               </p>
@@ -328,8 +290,8 @@ export function FounderStory({
               </p>
             </div>
 
-            <div className="flex items-center justify-between sm:justify-end gap-3">
-              {/* Dots */}
+            {/* Bottom-right dots + prev + NEXT */}
+            <div className="absolute bottom-[28px] right-[36px] flex items-center gap-3 z-20">
               <div className="flex items-center gap-1.5">
                 {founders.map((f, idx) => {
                   const isCurrent = idx === activeIndex;
@@ -342,7 +304,9 @@ export function FounderStory({
                       aria-current={isCurrent ? "true" : undefined}
                       className={cn(
                         "h-[8px] rounded-full transition-all duration-300 motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2",
-                        isCurrent ? "w-[22px]" : "w-[8px] opacity-40 hover:opacity-70",
+                        isCurrent
+                          ? "w-[22px]"
+                          : "w-[8px] opacity-40 hover:opacity-70",
                         hasPhoto
                           ? "bg-cream-50 focus-visible:outline-cream-50"
                           : "bg-cocoa-900 focus-visible:outline-cocoa-900",
@@ -378,6 +342,148 @@ export function FounderStory({
                   )}
                 >
                   <span>{FAMILY_STORY_COPY.nextLabel} →</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* ================= PHONE (< 768px) ================= */}
+          <div className="md:hidden relative z-10 p-4 flex flex-col gap-3">
+            <p
+              className={cn(
+                "font-body font-bold text-[11px] tracking-[0.2em] uppercase",
+                hasPhoto ? "text-cream-50" : "text-caramel-700",
+              )}
+            >
+              {counterText}
+            </p>
+
+            {/* Polaroid (170px, centred, tilted, full name on its own line) */}
+            <div
+              key={`polaroid-m-${activeIndex}`}
+              className="cm-polaroid-drop mx-auto w-[170px] bg-[#FFFFFF] p-[8px_8px_12px] rounded-[2px] shadow-[0_20px_40px_-20px_rgba(69,33,4,0.45)]"
+            >
+              <div
+                className="relative aspect-[4/5] w-full overflow-hidden flex items-center justify-center"
+                style={{ backgroundColor: tintHex }}
+              >
+                {hasPhoto && current.photo ? (
+                  <Image
+                    src={current.photo}
+                    alt={`Portrait of ${current.name}, ${current.role} at Cocomishri`}
+                    fill
+                    sizes="170px"
+                    className="object-cover"
+                  />
+                ) : (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={asset("/brand/mascot.svg")}
+                    alt=""
+                    className="w-[38%] h-auto object-contain opacity-90"
+                  />
+                )}
+              </div>
+              <div className="mt-2 text-cocoa-900">
+                <p className="font-body font-bold text-[11px] tracking-[0.08em] uppercase leading-snug">
+                  {current.name}
+                </p>
+                <p className="font-heading italic text-[12px] text-blush-700 mt-0.5">
+                  {current.role}
+                </p>
+              </div>
+            </div>
+
+            {/* Signature */}
+            <p
+              key={`sig-m-${activeIndex}`}
+              aria-hidden="true"
+              className={cn(
+                "cm-sig-reveal text-center text-[40px] leading-[1.02] -rotate-[8deg] select-none",
+                signatureFontClass,
+                hasPhoto ? "text-cream-50" : "text-cocoa-900",
+              )}
+            >
+              {current.name}
+            </p>
+
+            {/* Card */}
+            <div
+              key={`card-m-${activeIndex}`}
+              className="cm-card-fade w-full min-h-[170px] rounded-[4px] p-5 flex flex-col justify-between items-center text-center shadow-[0_30px_60px_-40px_rgba(69,33,4,0.45)]"
+              style={{ backgroundColor: "rgba(252, 248, 242, 0.92)" }}
+            >
+              <p className="font-heading italic text-[17px] text-blush-700">
+                {current.role}
+              </p>
+              <h2 className="font-body font-bold text-[18px] tracking-[0.14em] uppercase text-cocoa-900">
+                {current.name}
+              </h2>
+              {current.note.trim() ? (
+                <p className="font-body text-[13px] leading-[1.65] text-cocoa-700 mt-2">
+                  {current.note}
+                </p>
+              ) : (
+                <div aria-hidden="true" className="h-3" />
+              )}
+            </div>
+
+            {/* Footer + Controls */}
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <div className="min-w-0">
+                <p className="font-body font-bold text-[12.5px] leading-tight">
+                  {FAMILY_STORY_COPY.footerTitle}
+                </p>
+                <p className="font-body text-[11.5px] opacity-85">
+                  {FAMILY_STORY_COPY.footerLocation}
+                </p>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-1">
+                  {founders.map((f, idx) => {
+                    const isCurrent = idx === activeIndex;
+                    return (
+                      <button
+                        key={f.name}
+                        type="button"
+                        onClick={() => setActiveIndex(idx)}
+                        aria-label={`Show ${f.name} (${idx + 1} of ${total})`}
+                        aria-current={isCurrent ? "true" : undefined}
+                        className={cn(
+                          "h-[7px] rounded-full transition-all duration-300 motion-reduce:transition-none",
+                          isCurrent ? "w-[18px]" : "w-[7px] opacity-40",
+                          hasPhoto ? "bg-cream-50" : "bg-cocoa-900",
+                        )}
+                      />
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  onClick={goPrev}
+                  aria-label={FAMILY_STORY_COPY.prevAria}
+                  className={cn(
+                    "h-[36px] w-[36px] rounded-full border-[1.5px] inline-flex items-center justify-center font-body font-bold text-[12px]",
+                    hasPhoto
+                      ? "border-cream-50 text-cream-50"
+                      : "border-cocoa-900 text-cocoa-900",
+                  )}
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  onClick={goNext}
+                  aria-label={FAMILY_STORY_COPY.nextAria}
+                  className={cn(
+                    "h-[36px] px-3.5 rounded-full border-[1.5px] inline-flex items-center justify-center font-body font-bold text-[11.5px] tracking-[0.12em] uppercase",
+                    hasPhoto
+                      ? "border-cream-50 text-cream-50"
+                      : "border-cocoa-900 text-cocoa-900",
+                  )}
+                >
+                  {FAMILY_STORY_COPY.nextLabel} →
                 </button>
               </div>
             </div>
