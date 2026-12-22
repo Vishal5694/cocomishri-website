@@ -47,6 +47,13 @@ export const contactPageContent = {
       directions: "Directions",
     },
     otpNote: "We will never ask for OTPs or payments over calls.",
+    weatherLabels: {
+      clear: "Clear",
+      cloudy: "Cloudy",
+      fog: "Foggy",
+      rain: "Rainy",
+      storm: "Stormy",
+    },
     dial: {
       mascotAlt: "Cocomishri mascot",
       closesIn: "CLOSES IN",

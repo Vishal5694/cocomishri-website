@@ -2,6 +2,7 @@
 
 import type * as React from "react";
 import type { ISTDateTime, SkyBlend } from "@/lib/hours";
+import type { WeatherKind } from "@/lib/weather";
 
 export interface SkyBoxBounds {
   sectionWidth: number;
@@ -15,6 +16,7 @@ interface DaySkyProps {
   nowIST: ISTDateTime | null;
   blend: SkyBlend;
   bounds?: SkyBoxBounds | null;
+  weather?: WeatherKind;
 }
 
 // Deterministic 40 star positions in the upper 65% of the sky
@@ -37,21 +39,56 @@ function buildGradient(stops: readonly string[]): string {
   return `linear-gradient(180deg, ${stops.join(", ")})`;
 }
 
-export function DaySky({ nowIST, blend, bounds }: DaySkyProps) {
+export function DaySky({
+  nowIST,
+  blend,
+  bounds,
+  weather = "clear",
+}: DaySkyProps) {
   const { from, to, t } = blend;
 
-  const starsOpacity = from.starsOpacity * (1 - t) + to.starsOpacity * t;
+  const isFog = weather === "fog";
+  const isRainOrStorm = weather === "rain" || weather === "storm";
+  const isCloudy = weather === "cloudy";
+
+  const starsOpacity =
+    isFog || isRainOrStorm ? 0 : from.starsOpacity * (1 - t) + to.starsOpacity * t;
   const visibleStars = Math.max(from.starCount, to.starCount);
 
   const fromHasClouds = from.cloudCount > 0 ? 1 : 0;
   const toHasClouds = to.cloudCount > 0 ? 1 : 0;
-  const cloudsOpacity = fromHasClouds * (1 - t) + toHasClouds * t;
+  const cloudsOpacity =
+    isFog ? 0 : fromHasClouds * (1 - t) + toHasClouds * t;
   const visibleClouds = Math.max(from.cloudCount, to.cloudCount);
 
   const hazeOpacity =
-    (from.warmHaze ? 1 : 0) * (1 - t) + (to.warmHaze ? 1 : 0) * t;
+    isFog || isRainOrStorm
+      ? 0
+      : (from.warmHaze ? 1 : 0) * (1 - t) + (to.warmHaze ? 1 : 0) * t;
 
   const isNight = from.isNight;
+
+  const weatherStops = isFog
+    ? isNight
+      ? ["#381C06", "#522907"]
+      : ["#ECE6E1", "#F4EFEA", "#F4EADD"]
+    : isRainOrStorm
+      ? isNight
+        ? ["#24140A", "#3A1F0B"]
+        : ["#D9D2CE", "#E8E1DC", "#EFE7E0"]
+      : null;
+
+  const celestialOpacity = isFog
+    ? isNight
+      ? 0.55
+      : 0.55
+    : isRainOrStorm
+      ? isNight
+        ? 0.45
+        : 0
+      : isCloudy
+        ? 0.6
+        : 1;
 
   // Celestial arc across the whole section (desktop):
   // Day: 06:00 -> 18:00 ; Night: 18:00 -> 06:00
@@ -114,6 +151,15 @@ export function DaySky({ nowIST, blend, bounds }: DaySkyProps) {
         />
       ) : null}
 
+      {/* Weather sky gradient override (cross-fades in 1s) */}
+      <div
+        className="absolute inset-0 transition-opacity duration-1000"
+        style={{
+          backgroundImage: weatherStops ? buildGradient(weatherStops) : undefined,
+          opacity: weatherStops ? 1 : 0,
+        }}
+      />
+
       {/* Evening warm bottom haze */}
       {hazeOpacity > 0 ? (
         <div
@@ -154,13 +200,14 @@ export function DaySky({ nowIST, blend, bounds }: DaySkyProps) {
           {CLOUDS.slice(0, visibleClouds).map((cloud, idx) => (
             <div
               key={idx}
-              className="cm-sky-cloud absolute rounded-full bg-white/70 blur-[2px]"
+              className="cm-sky-cloud absolute rounded-full blur-[2px]"
               style={
                 {
                   top: cloud.top,
                   left: cloud.left,
                   width: `${cloud.width}px`,
                   height: `${cloud.height}px`,
+                  backgroundColor: "rgba(255, 255, 255, 0.7)",
                   "--drift-dur": `${cloud.duration}s`,
                   "--drift-delay": `${cloud.delay}s`,
                 } as React.CSSProperties
@@ -174,8 +221,13 @@ export function DaySky({ nowIST, blend, bounds }: DaySkyProps) {
       {nowIST ? (
         <>
           <div
-            className="hidden md:block absolute -translate-x-1/2 -translate-y-1/2 transition-[left,top] duration-700 ease-out motion-reduce:transition-none"
-            style={{ left: `${xPct}%`, top: yStyle }}
+            className="hidden md:block absolute -translate-x-1/2 -translate-y-1/2 transition-[left,top,opacity,filter] duration-1000 ease-out motion-reduce:transition-none"
+            style={{
+              left: `${xPct}%`,
+              top: yStyle,
+              opacity: celestialOpacity,
+              filter: isFog && !isNight ? "blur(6px)" : undefined,
+            }}
           >
             {isNight ? (
               <svg
@@ -208,7 +260,13 @@ export function DaySky({ nowIST, blend, bounds }: DaySkyProps) {
           </div>
 
           {/* Phone: 40px in top-right corner, never covering time or text */}
-          <div className="md:hidden absolute top-4 right-4">
+          <div
+            className="md:hidden absolute top-4 right-4 transition-[opacity,filter] duration-1000"
+            style={{
+              opacity: celestialOpacity,
+              filter: isFog && !isNight ? "blur(4px)" : undefined,
+            }}
+          >
             {isNight ? (
               <svg viewBox="0 0 40 40" className="w-[40px] h-[40px]">
                 <defs>

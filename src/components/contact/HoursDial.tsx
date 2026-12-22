@@ -92,8 +92,17 @@ export function HoursDial({ nowIST, status, phase }: HoursDialProps) {
         "w-full md:w-[440px] rounded-[28px] pt-[24px] px-[26px] pb-[22px] border transition-colors duration-300",
         isNight
           ? "bg-cream-50/[0.07] border-cream-50/[0.14]"
-          : "bg-white/[0.82] border-white/90 backdrop-blur-[10px] shadow-[0_40px_70px_-44px_rgba(69,33,4,0.5)]"
+          : "backdrop-blur-[10px]"
       )}
+      style={
+        isNight
+          ? undefined
+          : {
+              backgroundColor: "rgba(255, 255, 255, 0.82)",
+              border: "1px solid rgba(255, 255, 255, 0.9)",
+              boxShadow: "0 40px 70px -44px rgba(69, 33, 4, 0.5)",
+            }
+      }
     >
       {/* Dial container */}
       <div className="relative mx-auto w-[230px] h-[230px] md:w-[300px] md:h-[300px]">

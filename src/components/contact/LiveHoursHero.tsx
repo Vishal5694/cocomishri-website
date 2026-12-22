@@ -4,6 +4,7 @@ import * as React from "react";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { DaySky, type SkyBoxBounds } from "@/components/contact/DaySky";
 import { HoursDial } from "@/components/contact/HoursDial";
+import WeatherLayer from "@/components/contact/WeatherLayer";
 import { contactPageContent } from "@/content/pages/contact";
 import {
   PHASES,
@@ -15,6 +16,11 @@ import {
 } from "@/lib/hours";
 import { siteConfig } from "@/lib/site-config";
 import { cn } from "@/lib/utils";
+import {
+  getWeather,
+  parseWeatherPreview,
+  type WeatherData,
+} from "@/lib/weather";
 
 const heroCopy = contactPageContent.hero;
 const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
@@ -24,6 +30,7 @@ const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURICom
 export function LiveHoursHero() {
   const [nowIST, setNowIST] = React.useState<ISTDateTime | null>(null);
   const [bounds, setBounds] = React.useState<SkyBoxBounds | null>(null);
+  const [weather, setWeather] = React.useState<WeatherData | null>(null);
 
   const sectionRef = React.useRef<HTMLElement>(null);
   const cardWrapRef = React.useRef<HTMLDivElement>(null);
@@ -38,6 +45,25 @@ export function LiveHoursHero() {
     readNow();
     const timer = window.setInterval(readNow, 30_000);
     return () => window.clearInterval(timer);
+  }, []);
+
+  React.useEffect(() => {
+    let active = true;
+    const preview = parseWeatherPreview(window.location.search);
+    if (preview) {
+      setWeather(preview);
+      return;
+    }
+    if (!siteConfig.weather.enabled) {
+      setWeather(null);
+      return;
+    }
+    getWeather().then((data) => {
+      if (active) setWeather(data);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   React.useEffect(() => {
@@ -78,7 +104,17 @@ export function LiveHoursHero() {
 
   const isNight = phase.isNight;
   const isEvening = phase.id === "evening";
+  const weatherKind = weather?.kind ?? siteConfig.weather.fallback;
+  const isMutedDayWeather =
+    !isNight &&
+    (weatherKind === "fog" ||
+      weatherKind === "rain" ||
+      weatherKind === "storm");
   const isOpen = Boolean(status?.isOpen);
+
+  const weatherLabel =
+    weather?.label ?? heroCopy.weatherLabels[weatherKind];
+  const showWeatherChip = weather !== null && weather.tempC !== undefined;
 
   const greetingText = nowIST ? heroCopy.greetings[phase.id] : heroCopy.eyebrow;
 
@@ -97,12 +133,12 @@ export function LiveHoursHero() {
       : status.state === "after-hours"
         ? isNight
           ? "text-blush-500"
-          : isEvening
+          : isEvening || isMutedDayWeather
             ? "text-[#6D2C24]"
             : "text-blush-500"
         : isNight
           ? "text-blush-500"
-          : isEvening
+          : isEvening || isMutedDayWeather
             ? "text-[#6D2C24]"
             : "text-blush-700";
 
@@ -121,24 +157,47 @@ export function LiveHoursHero() {
       aria-labelledby="contact-hero-heading"
       className="relative w-full overflow-hidden md:min-h-[760px] flex items-center"
     >
-      <DaySky nowIST={nowIST} blend={blend} bounds={bounds} />
+      <DaySky
+        nowIST={nowIST}
+        blend={blend}
+        bounds={bounds}
+        weather={weatherKind}
+      />
+      <WeatherLayer weather={weatherKind} isNight={isNight} />
 
       <div className="relative z-10 w-full max-w-[1200px] mx-auto px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] items-center gap-[30px]">
         {/* Left side */}
         <div className="min-w-0">
-          {/* a. Greeting */}
-          <p
-            className={cn(
-              "font-body font-bold text-[16px] leading-snug",
-              isNight
-                ? "text-blush-500"
-                : isEvening
-                  ? "text-[#6D2C24]"
-                  : "text-blush-700"
-            )}
-          >
-            {greetingText}
-          </p>
+          {/* a. Greeting + optional weather chip */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <p
+              className={cn(
+                "font-body font-bold text-[16px] leading-snug",
+                isNight
+                  ? "text-blush-500"
+                  : isEvening || isMutedDayWeather
+                    ? "text-[#6D2C24]"
+                    : "text-blush-700"
+              )}
+            >
+              {greetingText}
+            </p>
+            {showWeatherChip ? (
+              <span
+                className={cn(
+                  "inline-flex items-center rounded-full py-[4px] px-[10px] font-body font-bold text-[13px] leading-none",
+                  isNight ? "text-sand-100" : "text-cocoa-700"
+                )}
+                style={{
+                  backgroundColor: isNight
+                    ? "rgba(252, 248, 242, 0.12)"
+                    : "rgba(255, 255, 255, 0.7)",
+                }}
+              >
+                {weatherLabel} · {weather.tempC}°C
+              </span>
+            ) : null}
+          </div>
 
           {/* b & c. "It's" + BIG TIME (aria-hidden; sr-only full sentence) */}
           {nowIST && status ? (
@@ -153,7 +212,7 @@ export function LiveHoursHero() {
                   "mt-1 font-body text-[19px]",
                   isNight
                     ? "text-sand-300"
-                    : isEvening
+                    : isEvening || isMutedDayWeather
                       ? "text-cocoa-900"
                       : "text-cocoa-700"
                 )}
@@ -203,7 +262,7 @@ export function LiveHoursHero() {
               "mt-3 max-w-[480px] font-body text-[17px] leading-[1.6]",
               isNight
                 ? "text-sand-300"
-                : isEvening
+                : isEvening || isMutedDayWeather
                   ? "text-cocoa-900"
                   : "text-cocoa-700"
             )}
@@ -214,7 +273,7 @@ export function LiveHoursHero() {
           {/* f. Actions */}
           <div className="mt-6">
             {isOpen ? (
-              <div className="grid grid-cols-2 sm:inline-flex items-center gap-2 p-[8px] rounded-[24px] sm:rounded-full bg-white shadow-[0_20px_40px_-20px_rgba(69,33,4,0.45)] max-w-full">
+              <div className="grid grid-cols-2 sm:inline-flex items-center gap-2 p-[8px] rounded-[24px] sm:rounded-full bg-[#FFFFFF] shadow-[0_20px_40px_-20px_rgba(69,33,4,0.45)] max-w-full">
                 <a
                   href={whatsappHref}
                   target="_blank"
@@ -329,7 +388,7 @@ export function LiveHoursHero() {
               "mt-4 font-body text-[13px]",
               isNight
                 ? "text-sand-300"
-                : isEvening
+                : isEvening || isMutedDayWeather
                   ? "text-cocoa-900"
                   : "text-cocoa-700"
             )}

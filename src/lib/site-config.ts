@@ -67,6 +67,10 @@ export interface SiteConfig {
       note: string;
     };
   };
+  weather: {
+    enabled: boolean;
+    fallback: "clear" | "cloudy" | "fog" | "rain" | "storm";
+  };
 }
 
 const inrFormatter = new Intl.NumberFormat("en-IN", {
@@ -156,5 +160,9 @@ export const siteConfig: SiteConfig = {
       enabled: false,
       note: "International shipping is coming soon. Write to us at care@cocomishri.com.",
     },
+  },
+  weather: {
+    enabled: false,
+    fallback: "clear",
   },
 };
