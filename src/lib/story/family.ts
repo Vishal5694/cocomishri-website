@@ -24,7 +24,9 @@ export const FAMILY: FamilyMember[] = [
     role: "Co-founder",
     birthYear: "1994",
     eyeLine: 0.3,
-    note: "",
+    note: [
+      "My work in apps, AR, and VR took me to tech events across the globe. But I always dreamed of building something in fashion. I noticed kids’ clothes rarely got the same style as grown-ups’, so I set out to change that in my own country, from everyday little looks to “like father, like son” and “like mother, like daughter” moments.",
+    ],
     photo: asset("/images/family/vishal-dhiman.avif"),
     tint: "blush-100",
     group: "founders",
