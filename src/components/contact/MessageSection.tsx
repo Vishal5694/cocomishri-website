@@ -225,12 +225,36 @@ export function MessageSection() {
       aria-labelledby="contact-message-heading"
       className="relative bg-sand-100 py-14 md:py-[100px] overflow-hidden"
     >
-      <div className="relative max-w-[1200px] mx-auto px-6">
+      {/* Background photo + calm sand overlay */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+      >
+        <Image
+          src={copy.bgPhoto.src}
+          alt={copy.bgPhoto.alt}
+          fill
+          sizes="100vw"
+          className="object-cover object-[center_40%]"
+        />
+        <div
+          className="md:hidden absolute inset-0"
+          style={{ backgroundColor: "rgba(244, 234, 221, 0.75)" }}
+        />
+        <div
+          className="hidden md:block absolute inset-0"
+          style={{
+            backgroundImage:
+              "linear-gradient(90deg, rgba(244,234,221,0.85) 0%, rgba(244,234,221,0.55) 50%, rgba(244,234,221,0.35) 100%)",
+          }}
+        />
+      </div>
+      <div className="relative z-10 max-w-[1200px] mx-auto px-6">
         {/* Phone diamond: centred above form, fully visible */}
         <div
           aria-hidden="true"
           className={cn(
-            "md:hidden mx-auto my-[46px] w-[220px] h-[220px] rotate-45 rounded-[28px] overflow-hidden",
+            "md:hidden mx-auto my-[46px] w-[220px] h-[220px] rotate-45 rounded-[28px] overflow-hidden shadow-[0_30px_60px_-24px_rgba(69,33,4,0.35)]",
             revealClass,
           )}
         >
@@ -244,7 +268,7 @@ export function MessageSection() {
         <div
           aria-hidden="true"
           className={cn(
-            "hidden md:block absolute md:w-[420px] md:h-[420px] md:right-[-120px] md:top-[80px] lg:w-[620px] lg:h-[620px] lg:right-[-140px] lg:top-[60px] rotate-45 rounded-[44px] lg:rounded-[60px] overflow-hidden pointer-events-none",
+            "hidden md:block absolute md:w-[420px] md:h-[420px] md:right-[-120px] md:top-[80px] lg:w-[620px] lg:h-[620px] lg:right-[-140px] lg:top-[60px] rotate-45 rounded-[44px] lg:rounded-[60px] overflow-hidden pointer-events-none shadow-[0_30px_60px_-24px_rgba(69,33,4,0.35)]",
             revealClass,
           )}
         >
@@ -536,21 +560,26 @@ export function MessageSection() {
 
             <p className="font-body text-[13px] text-cocoa-700">{copy.note}</p>
 
-            {copy.photoCredit.name ? (
+            {copy.photoCredits.length > 0 ? (
               <p className="font-body text-[12px] text-cocoa-500">
-                Photo:{" "}
-                {copy.photoCredit.url ? (
-                  <a
-                    href={copy.photoCredit.url}
-                    target="_blank"
-                    rel="noopener"
-                    className="underline underline-offset-2 hover:text-cocoa-700"
-                  >
-                    {copy.photoCredit.name}
-                  </a>
-                ) : (
-                  copy.photoCredit.name
-                )}{" "}
+                Photos:{" "}
+                <a
+                  href={copy.photoCredits[0].url}
+                  target="_blank"
+                  rel="noopener"
+                  className="underline underline-offset-2 hover:text-cocoa-700"
+                >
+                  {copy.photoCredits[0].name}
+                </a>{" "}
+                and{" "}
+                <a
+                  href={copy.photoCredits[1].url}
+                  target="_blank"
+                  rel="noopener"
+                  className="underline underline-offset-2 hover:text-cocoa-700"
+                >
+                  {copy.photoCredits[1].name}
+                </a>{" "}
                 on Unsplash
               </p>
             ) : null}

@@ -221,10 +221,20 @@ export const contactPageContent = {
       alt: "A vintage telephone handset on its cord",
       fallbackAlt: "Cocomishri mascot",
     },
-    photoCredit: {
-      name: "Alexander Andrews",
-      url: "https://unsplash.com/photos/black-corded-telephone-JYGnB9gTCls",
+    bgPhoto: {
+      src: "/images/contact/message-bg.avif",
+      alt: "",
     },
+    photoCredits: [
+      {
+        name: "Alexander Andrews",
+        url: "https://unsplash.com/photos/black-corded-telephone-JYGnB9gTCls",
+      },
+      {
+        name: "Kate Macate",
+        url: "https://unsplash.com/photos/white-paper-and-brown-envelope-xmddEHyCisc",
+      },
+    ],
     fields: {
       name: {
         label: "Your name",
@@ -277,6 +287,21 @@ export const contactPageContent = {
     },
     note: "Your message opens in WhatsApp or your email app, ready to send.",
     success: "All set! Just press send in WhatsApp or your email app.",
+  },
+
+  findUs: {
+    eyebrow: "FIND US",
+    heading: {
+      prefix: "Find us in ",
+      italic: "Faridabad.",
+    },
+    sub: "Our registered address, with directions.",
+    mapAriaLabel: "Map of India showing Faridabad, Haryana",
+    pinLabel: "Faridabad",
+    addressLabel: "REGISTERED ADDRESS",
+    directionsButton: "Get directions",
+    copyButton: "Copy address",
+    copiedStatus: "Address copied",
   },
 } as const;
 

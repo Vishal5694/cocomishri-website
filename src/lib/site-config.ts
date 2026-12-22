@@ -40,6 +40,7 @@ export interface SiteConfig {
   phone: string;
   phoneHref: string;
   whatsapp: string;
+  mapsUrl: string;
   supportHours: string;
   legal: {
     entityName: string;
@@ -146,6 +147,7 @@ export const siteConfig: SiteConfig = {
   phone: "+91 98715 55951",
   phoneHref: "tel:+919871555951",
   whatsapp: "919871555951",
+  mapsUrl: "https://maps.app.goo.gl/PTfWL4gkYKNWzJ6w8",
   supportHours: "Mon–Sat 9:00 AM to 6:00 PM (IST)",
   legal: {
     entityName: "Swarnagaurav Ventures Private Limited",

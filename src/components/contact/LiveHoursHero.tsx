@@ -23,9 +23,7 @@ import {
 } from "@/lib/weather";
 
 const heroCopy = contactPageContent.hero;
-const MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  siteConfig.legal.address
-)}`;
+const MAPS_URL = siteConfig.mapsUrl;
 
 export function LiveHoursHero() {
   const [nowIST, setNowIST] = React.useState<ISTDateTime | null>(null);
