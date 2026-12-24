@@ -2,7 +2,12 @@
 
 import Image from "next/image";
 import { asset } from "@/lib/asset";
-import type { ISTDateTime, PhaseConfig, SupportStatus } from "@/lib/hours";
+import type {
+  ISTDateTime,
+  PhaseConfig,
+  SkyTone,
+  SupportStatus,
+} from "@/lib/hours";
 import { contactPageContent } from "@/content/pages/contact";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +15,7 @@ interface HoursDialProps {
   nowIST: ISTDateTime | null;
   status: SupportStatus | null;
   phase: PhaseConfig;
+  skyTone: SkyTone;
 }
 
 const SIZE = 300;
@@ -39,9 +45,9 @@ const CLOSE_POINT = hourToPoint(18, R);
 const OPEN_LABEL_POINT = hourToPoint(9, R + 30);
 const CLOSE_LABEL_POINT = hourToPoint(18, R + 30);
 
-export function HoursDial({ nowIST, status, phase }: HoursDialProps) {
+export function HoursDial({ nowIST, status, phase, skyTone }: HoursDialProps) {
   const dialCopy = contactPageContent.hero.dial;
-  const isNight = phase.isNight;
+  const isNight = skyTone === "dark";
   const isHydrated = Boolean(nowIST && status);
 
   const trackColor = isNight ? "rgba(252,248,242,0.35)" : "#E3CFB6";
@@ -89,7 +95,7 @@ export function HoursDial({ nowIST, status, phase }: HoursDialProps) {
   return (
     <div
       className={cn(
-        "w-full md:w-[440px] rounded-[28px] pt-[24px] px-[26px] pb-[22px] border transition-colors duration-300",
+        "w-full md:w-[440px] rounded-[28px] pt-[24px] px-[26px] pb-[22px] border transition-colors duration-[600ms] motion-reduce:transition-none",
         isNight
           ? "bg-cream-50/[0.07] border-cream-50/[0.14]"
           : "backdrop-blur-[10px]"
@@ -278,7 +284,7 @@ export function HoursDial({ nowIST, status, phase }: HoursDialProps) {
           />
           <p
             className={cn(
-              "font-body font-bold text-[12px] tracking-[0.12em] uppercase leading-tight",
+              "font-body font-bold text-[12px] tracking-[0.12em] uppercase leading-tight transition-colors duration-[600ms] motion-reduce:transition-none",
               labelColorClass
             )}
           >
@@ -286,7 +292,7 @@ export function HoursDial({ nowIST, status, phase }: HoursDialProps) {
           </p>
           <p
             className={cn(
-              "font-heading font-normal text-[22px] md:text-[28px] leading-[1.15] mt-0.5 tabular-nums",
+              "font-heading font-normal text-[22px] md:text-[28px] leading-[1.15] mt-0.5 tabular-nums transition-colors duration-[600ms] motion-reduce:transition-none",
               isNight ? "text-cream-50" : "text-cocoa-900"
             )}
           >
@@ -298,7 +304,7 @@ export function HoursDial({ nowIST, status, phase }: HoursDialProps) {
       {/* Legend: only "● Open 9 AM – 6 PM" */}
       <div
         className={cn(
-          "mt-5 flex items-center justify-center text-[12px] font-body",
+          "mt-5 flex items-center justify-center text-[12px] font-body transition-colors duration-[600ms] motion-reduce:transition-none",
           isNight ? "text-sand-300" : "text-cocoa-700"
         )}
       >
@@ -361,7 +367,7 @@ export function HoursDial({ nowIST, status, phase }: HoursDialProps) {
               aria-current={isToday ? "date" : undefined}
               aria-label={todayAriaLabel}
               className={cn(
-                "rounded-[12px] py-[9px] px-0 flex flex-col items-center justify-center text-center leading-tight transition-colors",
+                "rounded-[12px] py-[9px] px-0 flex flex-col items-center justify-center text-center leading-tight transition-colors duration-[600ms] motion-reduce:transition-none",
                 pillClass,
               )}
             >

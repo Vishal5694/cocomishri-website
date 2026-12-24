@@ -124,11 +124,16 @@ export function LiveHoursHero() {
   const phase = nowIST ? getDayPhase(nowIST) : PHASES.morning;
   const blend = nowIST
     ? getSkyBlend(nowIST)
-    : { from: PHASES.morning, to: PHASES.morning, t: 0 };
+    : {
+        from: PHASES.morning,
+        to: PHASES.morning,
+        t: 0,
+        skyTone: "light" as const,
+      };
   const status = nowIST ? getSupportStatus(nowIST) : null;
 
-  const isNight = phase.isNight;
-  const isEvening = phase.id === "evening";
+  const isNight = blend.skyTone === "dark";
+  const isEvening = !isNight && phase.id === "evening";
   const weatherKind = weather?.kind ?? siteConfig.weather.fallback;
   const isMutedDayWeather =
     !isNight &&
@@ -221,7 +226,7 @@ export function LiveHoursHero() {
           <div ref={greetingRef} className="flex flex-wrap items-center gap-2.5">
             <p
               className={cn(
-                "font-body font-bold text-[16px] leading-snug",
+                "font-body font-bold text-[16px] leading-snug transition-colors duration-[600ms] motion-reduce:transition-none",
                 isNight
                   ? "text-blush-500"
                   : isEvening || isMutedDayWeather
@@ -234,7 +239,7 @@ export function LiveHoursHero() {
             {showWeatherChip ? (
               <span
                 className={cn(
-                  "inline-flex items-center rounded-full py-[4px] px-[10px] font-body font-bold text-[13px] leading-none",
+                  "inline-flex items-center rounded-full py-[4px] px-[10px] font-body font-bold text-[13px] leading-none transition-colors duration-[600ms] motion-reduce:transition-none",
                   isNight ? "text-sand-100" : "text-cocoa-700"
                 )}
                 style={{
@@ -258,7 +263,7 @@ export function LiveHoursHero() {
               <p
                 aria-hidden="true"
                 className={cn(
-                  "mt-1 font-body text-[19px]",
+                  "mt-1 font-body text-[19px] transition-colors duration-[600ms] motion-reduce:transition-none",
                   isNight
                     ? "text-sand-300"
                     : isEvening || isMutedDayWeather
@@ -271,7 +276,7 @@ export function LiveHoursHero() {
               <div
                 aria-hidden="true"
                 className={cn(
-                  "mt-1 flex items-baseline gap-[10px] font-heading font-normal leading-[0.9] tabular-nums",
+                  "mt-1 flex items-baseline gap-[10px] font-heading font-normal leading-[0.9] tabular-nums transition-colors duration-[600ms] motion-reduce:transition-none",
                   isNight ? "text-cream-50" : "text-cocoa-900"
                 )}
               >
@@ -289,14 +294,19 @@ export function LiveHoursHero() {
           <h1
             id="contact-hero-heading"
             className={cn(
-              "mt-3 font-heading font-normal text-[24px] md:text-[40px] leading-[1.15]",
+              "mt-3 font-heading font-normal text-[24px] md:text-[40px] leading-[1.15] transition-colors duration-[600ms] motion-reduce:transition-none",
               isNight ? "!text-cream-50" : "text-cocoa-900"
             )}
           >
             {stateHeading ? (
               <>
                 {stateHeading.prefix}
-                <em className={cn("italic", stateItalicColor)}>
+                <em
+                  className={cn(
+                    "italic transition-colors duration-[600ms] motion-reduce:transition-none",
+                    stateItalicColor
+                  )}
+                >
                   {stateHeading.italic}
                 </em>
               </>
@@ -308,7 +318,7 @@ export function LiveHoursHero() {
           {/* e. Body copy */}
           <p
             className={cn(
-              "mt-3 max-w-[480px] font-body text-[17px] leading-[1.6]",
+              "mt-3 max-w-[480px] font-body text-[17px] leading-[1.6] transition-colors duration-[600ms] motion-reduce:transition-none",
               isNight
                 ? "text-sand-300"
                 : isEvening || isMutedDayWeather
@@ -386,7 +396,7 @@ export function LiveHoursHero() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
-                    "col-span-2 sm:col-span-1 h-[48px] px-6 rounded-full inline-flex items-center justify-center gap-2 font-body font-semibold text-[13.5px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+                    "col-span-2 sm:col-span-1 h-[48px] px-6 rounded-full inline-flex items-center justify-center gap-2 font-body font-semibold text-[13.5px] whitespace-nowrap transition-colors duration-[600ms] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2",
                     isNight
                       ? "bg-cream-50 text-cocoa-900 hover:bg-sand-100 focus-visible:outline-cream-50"
                       : "bg-cocoa-900 text-cream-50 hover:bg-cocoa-700 focus-visible:outline-cocoa-900"
@@ -403,7 +413,7 @@ export function LiveHoursHero() {
                 <a
                   href={mailHref}
                   className={cn(
-                    "h-[48px] px-5 rounded-full border inline-flex items-center justify-center gap-2 font-body font-semibold text-[13.5px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+                    "h-[48px] px-5 rounded-full border inline-flex items-center justify-center gap-2 font-body font-semibold text-[13.5px] whitespace-nowrap transition-colors duration-[600ms] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2",
                     isNight
                       ? "border-cream-50/40 text-cream-50 hover:bg-cream-50/10 focus-visible:outline-cream-50"
                       : "border-cocoa-900/30 text-cocoa-900 hover:bg-cocoa-900/5 focus-visible:outline-cocoa-900"
@@ -418,7 +428,7 @@ export function LiveHoursHero() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
-                    "h-[48px] px-5 rounded-full border inline-flex items-center justify-center gap-2 font-body font-semibold text-[13.5px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+                    "h-[48px] px-5 rounded-full border inline-flex items-center justify-center gap-2 font-body font-semibold text-[13.5px] whitespace-nowrap transition-colors duration-[600ms] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2",
                     isNight
                       ? "border-cream-50/40 text-cream-50 hover:bg-cream-50/10 focus-visible:outline-cream-50"
                       : "border-cocoa-900/30 text-cocoa-900 hover:bg-cocoa-900/5 focus-visible:outline-cocoa-900"
@@ -434,7 +444,7 @@ export function LiveHoursHero() {
           {/* g. OTP note + OpenWeather attribution (only when live chip is shown) */}
           <p
             className={cn(
-              "mt-4 font-body text-[13px]",
+              "mt-4 font-body text-[13px] transition-colors duration-[600ms] motion-reduce:transition-none",
               isNight
                 ? "text-sand-300"
                 : isEvening || isMutedDayWeather
@@ -447,7 +457,7 @@ export function LiveHoursHero() {
           {showWeatherChip && weather?.isLive ? (
             <p
               className={cn(
-                "mt-1 font-body text-[12px]",
+                "mt-1 font-body text-[12px] transition-colors duration-[600ms] motion-reduce:transition-none",
                 isNight
                   ? "text-sand-300"
                   : isEvening || isMutedDayWeather
@@ -473,7 +483,12 @@ export function LiveHoursHero() {
           ref={cardWrapRef}
           className="flex justify-center lg:justify-self-end"
         >
-          <HoursDial nowIST={nowIST} status={status} phase={phase} />
+          <HoursDial
+            nowIST={nowIST}
+            status={status}
+            phase={phase}
+            skyTone={blend.skyTone}
+          />
         </div>
       </div>
     </section>

@@ -157,7 +157,7 @@ export function DaySky({
     };
   }, [nowIST?.totalMinutes, nowIST?.dayOfWeek]);
 
-  const { from, to, t } = blend;
+  const { from, to, t, skyTone } = blend;
 
   const isFog = weather === "fog";
   const isRainOrStorm = weather === "rain" || weather === "storm";
@@ -178,7 +178,18 @@ export function DaySky({
       ? 0
       : (from.warmHaze ? 1 : 0) * (1 - t) + (to.warmHaze ? 1 : 0) * t;
 
-  const isNight = from.isNight;
+  const isNight = skyTone === "dark";
+
+  let blendOpacity = t;
+  if (t > 0 && from.isNight !== to.isNight) {
+    if (!from.isNight && to.isNight) {
+      blendOpacity =
+        t < 0.5 ? (t / 0.5) * 0.12 : 0.8 + ((t - 0.5) / 0.5) * 0.2;
+    } else {
+      blendOpacity =
+        t < 0.5 ? (t / 0.5) * 0.2 : 0.9 + ((t - 0.5) / 0.5) * 0.1;
+    }
+  }
 
   const weatherStops = isFog
     ? isNight
@@ -311,10 +322,10 @@ export function DaySky({
       {/* Next phase cross-fade layer (last 30 min of phase) */}
       {t > 0 ? (
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 transition-opacity duration-[600ms] motion-reduce:transition-none"
           style={{
             backgroundImage: buildGradient(to.bgStops),
-            opacity: t,
+            opacity: blendOpacity,
           }}
         />
       ) : null}

@@ -242,10 +242,13 @@ export function getDayPhase(nowIST: ISTDateTime): PhaseConfig {
   return PHASES.night;
 }
 
+export type SkyTone = "dark" | "light";
+
 export interface SkyBlend {
   from: PhaseConfig;
   to: PhaseConfig;
   t: number; // 0..1 during the last 30 minutes of `from`
+  skyTone: SkyTone;
 }
 
 export function getSkyBlend(nowIST: ISTDateTime): SkyBlend {
@@ -261,14 +264,25 @@ export function getSkyBlend(nowIST: ISTDateTime): SkyBlend {
   }
 
   if (minutesLeft <= 30 && minutesLeft > 0) {
-    return {
-      from,
-      to: PHASES[from.nextPhase],
-      t: Math.min(1, Math.max(0, (30 - minutesLeft) / 30)),
-    };
+    const to = PHASES[from.nextPhase];
+    const t = Math.min(1, Math.max(0, (30 - minutesLeft) / 30));
+    const skyTone: SkyTone =
+      from.isNight !== to.isNight && t >= 0.5
+        ? to.isNight
+          ? "dark"
+          : "light"
+        : from.isNight
+          ? "dark"
+          : "light";
+    return { from, to, t, skyTone };
   }
 
-  return { from, to: from, t: 0 };
+  return {
+    from,
+    to: from,
+    t: 0,
+    skyTone: from.isNight ? "dark" : "light",
+  };
 }
 
 export type SupportAvailabilityState =
