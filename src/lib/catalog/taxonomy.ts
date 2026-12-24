@@ -1,5 +1,3 @@
-import { allCollectionSlugs } from "@/lib/navigation";
-
 export type CategorySlug = "baby" | "toddler" | "girls" | "boys";
 export type AgeGroupId = "preemie" | "0-3m" | "3-6m" | "6-12m" | "1-5y" | "5-12y";
 export type GenderFilter = "girl" | "boy";
@@ -481,7 +479,6 @@ export function getAllTaxonomySlugs(): string[] {
     ...GIFT_GUIDES.map((g) => g.slug),
     "occasions",
     ...Object.keys(OLD_SLUG_MAP),
-    ...allCollectionSlugs,
   ]);
   return [...slugs];
 }

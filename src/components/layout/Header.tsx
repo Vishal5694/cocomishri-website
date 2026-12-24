@@ -281,7 +281,13 @@ export function Header() {
                 {activeNavItem.groups?.map((group) => (
                   <div key={group.title} className="flex flex-col min-w-[160px]">
                     <span className="eyebrow block mb-3">{group.title}</span>
-                    <ul className="flex flex-col">
+                    <ul
+                      className={cn(
+                        group.links.length > 8
+                          ? "grid grid-cols-2 gap-x-8"
+                          : "flex flex-col",
+                      )}
+                    >
                       {group.links.map((link) => (
                         <li key={link.href}>
                           <Link

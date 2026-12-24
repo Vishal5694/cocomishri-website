@@ -1,3 +1,14 @@
+import {
+  CATEGORIES,
+  GIFT_GUIDES,
+  GIFT_GUIDE_BY_SLUG,
+  OCCASIONS,
+  OCCASION_BY_SLUG,
+  getCategoryTypes,
+  slugifyType,
+  type CategorySlug,
+} from "@/lib/catalog/taxonomy";
+
 export interface NavLink {
   label: string;
   href: string;
@@ -18,57 +29,100 @@ export function col(label: string, slug: string): NavLink {
   return { label, href: `/collections/${slug}` };
 }
 
+function typeLink(cat: CategorySlug, label: string): NavLink {
+  return {
+    label,
+    href: `/collections/${cat}?type=${slugifyType(label)}`,
+  };
+}
+
+function occasionLink(slug: string): NavLink {
+  const occ = OCCASION_BY_SLUG[slug];
+  return col(occ?.title ?? slug, slug);
+}
+
+function guideLink(slug: string, labelOverride?: string): NavLink {
+  const guide = GIFT_GUIDE_BY_SLUG[slug];
+  return col(labelOverride ?? guide?.title ?? slug, slug);
+}
+
+const BABY_TYPE_ORDER = [
+  "Side-snap bodysuits",
+  "Bodysuits",
+  "Rompers",
+  "Sleepsuits",
+  "Jhablas & vests",
+  "Swaddles",
+  "Caps & mittens",
+  "Homecoming sets",
+  "Co-ord sets",
+  "Dresses",
+  "T-shirts",
+  "Shorts",
+] as const;
+
+const babyTypesAvailable = new Set(getCategoryTypes("baby"));
+const babyTypeLinks = BABY_TYPE_ORDER.filter((t) =>
+  babyTypesAvailable.has(t),
+).map((t) => typeLink("baby", t));
+
 export const mainNav: NavItem[] = [
   {
-    label: "Baby + Toddler",
-    href: "/collections/baby-toddler",
+    label: "Baby",
+    href: "/collections/baby",
     groups: [
       {
         title: "Shop by age",
         links: [
-          col("0–6 months", "age-0-6m"),
-          col("6–12 months", "age-6-12m"),
-          col("1–2 years", "age-1-2y"),
-          col("Shop all baby", "baby-toddler"),
+          { label: "Preemie", href: "/collections/baby?age=preemie" },
+          { label: "0–3M Newborn", href: "/collections/baby?age=0-3m" },
+          { label: "3–6M Infant", href: "/collections/baby?age=3-6m" },
+          {
+            label: "6–12M Baby girl",
+            href: "/collections/baby?age=6-12m&gender=girl",
+          },
+          {
+            label: "6–12M Baby boy",
+            href: "/collections/baby?age=6-12m&gender=boy",
+          },
+          col("Shop all baby", "baby"),
         ],
       },
       {
         title: "New + featured",
         links: [
-          col("New in", "baby-new-in"),
-          col("Best sellers – Baby girl", "baby-girl-best-sellers"),
-          col("Best sellers – Baby boy", "baby-boy-best-sellers"),
-          col("Naming ceremony", "naming-ceremony"),
-          col("First birthday", "first-birthday"),
-          col("Sibling matching", "sibling-matching"),
+          { label: "New in", href: "/collections/baby?sort=newest" },
+          { label: "Best sellers", href: "/collections/baby?sort=featured" },
         ],
       },
       {
-        title: "Baby girls",
+        title: "By type",
+        links: babyTypeLinks,
+      },
+    ],
+  },
+  {
+    label: "Toddler",
+    href: "/collections/toddler",
+    groups: [
+      {
+        title: "1–5 years",
         links: [
-          col("All", "baby-girls"),
-          col("Tops", "baby-girls-tops"),
-          col("Bottoms", "baby-girls-bottoms"),
-          col("One-pieces", "baby-girls-one-pieces"),
-          col("Sets", "baby-girls-sets"),
-          col("Dresses", "baby-girls-dresses"),
-          col("Outerwear", "baby-girls-outerwear"),
-          col("Nightwear", "baby-girls-nightwear"),
-          col("Accessories", "baby-girls-accessories"),
+          { label: "Toddler girl", href: "/collections/toddler?gender=girl" },
+          { label: "Toddler boy", href: "/collections/toddler?gender=boy" },
+          col("Shop all toddler", "toddler"),
         ],
       },
       {
-        title: "Baby boys",
+        title: "New + featured",
         links: [
-          col("All", "baby-boys"),
-          col("Tops", "baby-boys-tops"),
-          col("Bottoms", "baby-boys-bottoms"),
-          col("One-pieces", "baby-boys-one-pieces"),
-          col("Sets", "baby-boys-sets"),
-          col("Outerwear", "baby-boys-outerwear"),
-          col("Nightwear", "baby-boys-nightwear"),
-          col("Accessories", "baby-boys-accessories"),
+          { label: "New in", href: "/collections/toddler?sort=newest" },
+          { label: "Best sellers", href: "/collections/toddler?sort=featured" },
         ],
+      },
+      {
+        title: "By type",
+        links: getCategoryTypes("toddler").map((t) => typeLink("toddler", t)),
       },
     ],
   },
@@ -77,36 +131,19 @@ export const mainNav: NavItem[] = [
     href: "/collections/girls",
     groups: [
       {
-        title: "Shop by age",
-        links: [
-          col("2–4 years", "girls-2-4y"),
-          col("4–6 years", "girls-4-6y"),
-          col("6–8 years", "girls-6-8y"),
-          col("8–12 years", "girls-8-12y"),
-        ],
+        title: "5–12 years",
+        links: [col("Shop all girls", "girls")],
       },
       {
         title: "New + featured",
         links: [
-          col("New in", "girls-new-in"),
-          col("Best sellers – Girls", "girls-best-sellers"),
-          col("Festive", "festive"),
-          col("Sibling matching", "sibling-matching"),
+          { label: "New in", href: "/collections/girls?sort=newest" },
+          { label: "Best sellers", href: "/collections/girls?sort=featured" },
         ],
       },
       {
-        title: "Girls",
-        links: [
-          col("All", "girls"),
-          col("Tops", "girls-tops"),
-          col("Bottoms", "girls-bottoms"),
-          col("Dresses", "girls-dresses"),
-          col("Sets", "girls-sets"),
-          col("Ethnic wear", "girls-ethnic-wear"),
-          col("Outerwear", "girls-outerwear"),
-          col("Nightwear", "girls-nightwear"),
-          col("Accessories", "girls-accessories"),
-        ],
+        title: "By type",
+        links: getCategoryTypes("girls").map((t) => typeLink("girls", t)),
       },
     ],
   },
@@ -115,35 +152,19 @@ export const mainNav: NavItem[] = [
     href: "/collections/boys",
     groups: [
       {
-        title: "Shop by age",
-        links: [
-          col("2–4 years", "boys-2-4y"),
-          col("4–6 years", "boys-4-6y"),
-          col("6–8 years", "boys-6-8y"),
-          col("8–12 years", "boys-8-12y"),
-        ],
+        title: "5–12 years",
+        links: [col("Shop all boys", "boys")],
       },
       {
         title: "New + featured",
         links: [
-          col("New in", "boys-new-in"),
-          col("Best sellers – Boys", "boys-best-sellers"),
-          col("Festive", "festive"),
-          col("Sibling matching", "sibling-matching"),
+          { label: "New in", href: "/collections/boys?sort=newest" },
+          { label: "Best sellers", href: "/collections/boys?sort=featured" },
         ],
       },
       {
-        title: "Boys",
-        links: [
-          col("All", "boys"),
-          col("Tops", "boys-tops"),
-          col("Bottoms", "boys-bottoms"),
-          col("Sets", "boys-sets"),
-          col("Ethnic wear", "boys-ethnic-wear"),
-          col("Outerwear", "boys-outerwear"),
-          col("Nightwear", "boys-nightwear"),
-          col("Accessories", "boys-accessories"),
-        ],
+        title: "By type",
+        links: getCategoryTypes("boys").map((t) => typeLink("boys", t)),
       },
     ],
   },
@@ -154,17 +175,28 @@ export const mainNav: NavItem[] = [
       {
         title: "Celebrate",
         links: [
-          col("Naming ceremony", "naming-ceremony"),
-          col("First birthday", "first-birthday"),
-          col("Festive", "festive"),
-          col("Family functions", "family-functions"),
+          occasionLink("naming-ceremony"),
+          occasionLink("first-birthday"),
+          occasionLink("baby-rituals"),
+          occasionLink("weddings"),
+          occasionLink("family-matching"),
+        ],
+      },
+      {
+        title: "Festivals",
+        links: [
+          occasionLink("diwali"),
+          occasionLink("raksha-bandhan"),
+          occasionLink("eid"),
+          occasionLink("janmashtami"),
+          occasionLink("navratri-durga-puja"),
         ],
       },
       {
         title: "Every day",
         links: [
-          col("Everyday comfort", "everyday-comfort"),
-          col("Nightwear", "nightwear"),
+          occasionLink("everyday-comfort"),
+          col("All occasions", "occasions"),
         ],
       },
     ],
@@ -174,17 +206,21 @@ export const mainNav: NavItem[] = [
     href: "/gifting",
     groups: [
       {
-        title: "Gift guide",
+        title: "Gift guides",
         links: [
-          col("Naming ceremony gifts", "gifts-naming-ceremony"),
-          col("Baby shower gifts", "gifts-baby-shower"),
-          col("Gifts for girls", "gifts-girls"),
-          col("Gifts for boys", "gifts-boys"),
+          guideLink("gifts-newborn-visit"),
+          guideLink("gifts-first-birthday"),
+          guideLink("gifts-grandparents-festive"),
+          guideLink("gifts-sibling-matching"),
+          guideLink("gifts-unsure-size", "Don't know the size?"),
         ],
       },
       {
         title: "Gifting",
-        links: [{ label: "Gift wrap & notes", href: "/gifting" }],
+        links: [
+          { label: "Gift card", href: "/gifting#gift-card" },
+          { label: "Gift wrap & notes", href: "/gifting" },
+        ],
       },
     ],
   },
@@ -235,44 +271,35 @@ export const footerColumns: FooterColumn[] = [
   },
 ];
 
-// Helper to extract every unique collection slug
+// Helper to extract every unique collection slug (new + old)
 function extractCollectionSlugs(): string[] {
   const slugs = new Set<string>();
 
-  // Add top-level collection hrefs
-  mainNav.forEach((item) => {
-    if (item.href.startsWith("/collections/")) {
-      slugs.add(item.href.replace("/collections/", ""));
+  const addFromHref = (href: string) => {
+    if (href.startsWith("/collections/")) {
+      slugs.add(href.replace("/collections/", "").split("?")[0]);
     }
+  };
+
+  mainNav.forEach((item) => {
+    addFromHref(item.href);
     item.groups?.forEach((group) => {
-      group.links.forEach((link) => {
-        if (link.href.startsWith("/collections/")) {
-          slugs.add(link.href.replace("/collections/", ""));
-        }
-      });
+      group.links.forEach((link) => addFromHref(link.href));
     });
   });
 
-  footerColumns.forEach((col) => {
-    col.links.forEach((link) => {
-      if (link.href.startsWith("/collections/")) {
-        slugs.add(link.href.replace("/collections/", ""));
-      }
-    });
+  footerColumns.forEach((c) => {
+    c.links.forEach((link) => addFromHref(link.href));
   });
 
+  CATEGORIES.forEach((c) => slugs.add(c.slug));
+  OCCASIONS.forEach((o) => slugs.add(o.slug));
+  GIFT_GUIDES.forEach((g) => slugs.add(g.slug));
+  Object.keys(slugTitleMap).forEach((s) => slugs.add(s));
   slugs.add("occasions");
-  slugs.add("age-2-4y");
-  slugs.add("age-4-6y");
-  slugs.add("age-6-8y");
-  slugs.add("age-8-12y");
-  slugs.add("gifts-naming-ceremony");
-  slugs.add("gifts-baby-shower");
-  slugs.add("baby-best-sellers");
+
   return Array.from(slugs);
 }
-
-export const allCollectionSlugs: string[] = extractCollectionSlugs();
 
 const slugTitleMap: Record<string, { title: string; eyebrow: string }> = {
   "baby-toddler": { title: "Baby + Toddler", eyebrow: "Collection" },
@@ -346,6 +373,8 @@ const slugTitleMap: Record<string, { title: string; eyebrow: string }> = {
   "gifts-girls": { title: "Gifts for girls", eyebrow: "Gift guide" },
   "gifts-boys": { title: "Gifts for boys", eyebrow: "Gift guide" },
 };
+
+export const allCollectionSlugs: string[] = extractCollectionSlugs();
 
 export function collectionTitle(slug: string): { title: string; eyebrow: string } {
   if (slugTitleMap[slug]) {

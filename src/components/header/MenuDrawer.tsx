@@ -21,13 +21,22 @@ import {
 } from "lucide-react";
 import { type DepartmentId } from "@/lib/navigation";
 import {
-  DRAWER_TABS,
+  MENU_DRAWER_TABS,
   DRAWER_HIGHLIGHT,
-  DRAWER_TAB_CONTENT,
-  DRAWER_OCCASIONS,
+  MENU_DRAWER_TAB_CONTENT,
+  MENU_DRAWER_OCCASIONS,
   DRAWER_HIGHLIGHT_CARDS,
   DRAWER_QUICK_BUTTONS,
+  type MenuDrawerTabId,
 } from "@/lib/drawer-config";
+
+function toMenuTabId(dept: DepartmentId): MenuDrawerTabId {
+  return dept === "baby-toddler" ? "baby" : dept;
+}
+
+function toDepartmentId(tab: MenuDrawerTabId): DepartmentId {
+  return tab === "baby" || tab === "toddler" ? "baby-toddler" : tab;
+}
 import { drawerImages } from "@/lib/drawer-images";
 import { images, type ImageEntry } from "@/lib/images";
 import imageLoader from "@/lib/image-loader";
@@ -84,7 +93,9 @@ export function MenuDrawer({
   const { recentlyViewed } = useRecentlyViewed();
   const { user } = useAuth();
 
-  const [activeTab, setActiveTab] = React.useState<DepartmentId>(department);
+  const [activeTab, setActiveTab] = React.useState<MenuDrawerTabId>(
+    toMenuTabId(department),
+  );
   const [tabFading, setTabFading] = React.useState(false);
   const [entered, setEntered] = React.useState(false);
   const [showGlobalNote, setShowGlobalNote] = React.useState(false);
@@ -119,7 +130,7 @@ export function MenuDrawer({
       setShowStorySubPanel(false);
       return;
     }
-    setActiveTab(department);
+    setActiveTab(toMenuTabId(department));
     setShowRecentList(false);
     setShowStorySubPanel(false);
     const id = window.requestAnimationFrame(() => setEntered(true));
@@ -198,11 +209,11 @@ export function MenuDrawer({
     };
   }, [isOpen, onClose, triggerRef, closeStorySubPanel]);
 
-  const handleTabSelect = (id: DepartmentId) => {
+  const handleTabSelect = (id: MenuDrawerTabId) => {
     if (id === activeTab) return;
     setTabFading(true);
     setActiveTab(id);
-    setDepartment(id);
+    setDepartment(toDepartmentId(id));
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => setTabFading(false));
     });
@@ -213,15 +224,15 @@ export function MenuDrawer({
     idx: number
   ) => {
     let nextIdx = idx;
-    if (e.key === "ArrowRight") nextIdx = (idx + 1) % DRAWER_TABS.length;
+    if (e.key === "ArrowRight") nextIdx = (idx + 1) % MENU_DRAWER_TABS.length;
     else if (e.key === "ArrowLeft")
-      nextIdx = (idx - 1 + DRAWER_TABS.length) % DRAWER_TABS.length;
+      nextIdx = (idx - 1 + MENU_DRAWER_TABS.length) % MENU_DRAWER_TABS.length;
     else if (e.key === "Home") nextIdx = 0;
-    else if (e.key === "End") nextIdx = DRAWER_TABS.length - 1;
+    else if (e.key === "End") nextIdx = MENU_DRAWER_TABS.length - 1;
     else return;
 
     e.preventDefault();
-    const target = DRAWER_TABS[nextIdx];
+    const target = MENU_DRAWER_TABS[nextIdx];
     handleTabSelect(target.id);
     tabRefs.current[target.id]?.focus();
   };
@@ -230,7 +241,7 @@ export function MenuDrawer({
 
   const cfg = HEADER_CONFIG;
   const drawerBgHex = getBrandHex(cfg.drawerBg);
-  const tabContent = DRAWER_TAB_CONTENT[activeTab];
+  const tabContent = MENU_DRAWER_TAB_CONTENT[activeTab];
   const isGiftsTab = activeTab === "gifting";
 
   const handleNewsletterSubmit = (e: React.FormEvent) => {
@@ -553,7 +564,7 @@ export function MenuDrawer({
             aria-label="Departments"
             className="px-[20px] pt-[16px] pb-[4px] flex items-center gap-[8px] overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
           >
-            {DRAWER_TABS.map((tab, idx) => {
+            {MENU_DRAWER_TABS.map((tab, idx) => {
               const isSelected = activeTab === tab.id;
               return (
                 <button
@@ -703,7 +714,7 @@ export function MenuDrawer({
               Occasions
             </p>
             <div className="px-[20px] grid grid-cols-4 gap-2">
-              {DRAWER_OCCASIONS.map((occ) => {
+              {MENU_DRAWER_OCCASIONS.map((occ) => {
                 const entry: ImageEntry = images[occ.imageKey];
                 const src = resolvePreviewSrc(entry);
                 return (
