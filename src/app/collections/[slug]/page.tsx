@@ -161,6 +161,7 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
       }
     >
       <CollectionClient
+        mode="collection"
         collection={resolved}
         intro={intro}
         allProducts={SAMPLE_PRODUCTS}

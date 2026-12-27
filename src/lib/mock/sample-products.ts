@@ -11,6 +11,7 @@ export interface SampleProduct {
   id: string;
   slug: string;
   name: string;
+  shortLine?: string;
   price: number;
   priceSample?: number;
   image: string;
@@ -76,6 +77,11 @@ function item(
   return {
     ...rest,
     id: id ?? rest.slug,
+    shortLine:
+      rest.shortLine ??
+      (rest.type === "Gift card"
+        ? undefined
+        : `${rest.type} · ${rest.ageGroups[0]?.toUpperCase() ?? ""}`),
     price: priceSample ?? 0,
     priceSample,
     image: imgSrc,

@@ -19,12 +19,12 @@ import {
   Globe,
   Mail,
 } from "lucide-react";
+import { BrandImage } from "@/components/ui/BrandImage";
 import { type DepartmentId } from "@/lib/navigation";
 import {
   MENU_DRAWER_TABS,
   DRAWER_HIGHLIGHT,
   MENU_DRAWER_TAB_CONTENT,
-  MENU_DRAWER_OCCASIONS,
   DRAWER_HIGHLIGHT_CARDS,
   DRAWER_QUICK_BUTTONS,
   type MenuDrawerTabId,
@@ -35,10 +35,11 @@ function toMenuTabId(dept: DepartmentId): MenuDrawerTabId {
 }
 
 function toDepartmentId(tab: MenuDrawerTabId): DepartmentId {
-  return tab === "baby" || tab === "toddler" ? "baby-toddler" : tab;
+  return tab === "baby" || tab === "toddler" || tab === "occasions"
+    ? "baby-toddler"
+    : tab;
 }
 import { drawerImages } from "@/lib/drawer-images";
-import { images, type ImageEntry } from "@/lib/images";
 import imageLoader from "@/lib/image-loader";
 import { asset } from "@/lib/asset";
 import { useDepartment } from "@/lib/department/DepartmentContext";
@@ -618,7 +619,9 @@ export function MenuDrawer({
             {/* 5. PHOTO TILES (2 × 2 grid) */}
             <div className="grid grid-cols-2 gap-[10px] px-[20px] pt-[14px]">
               {tabContent.tiles.map((tile) => {
-                const entry = drawerImages[tile.imageKey];
+                const entry = tile.imageKey
+                  ? drawerImages[tile.imageKey]
+                  : undefined;
                 const src = resolvePreviewSrc(entry);
                 return (
                   <Link
@@ -628,13 +631,19 @@ export function MenuDrawer({
                     aria-label={tile.label}
                     className="group relative aspect-square rounded-[18px] overflow-hidden bg-sand-100 block focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
                   >
-                    {src && (
+                    {src && entry ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={imageLoader({ src, width: 480, quality: 75 })}
                         alt={entry.alt}
                         loading="lazy"
                         className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04] group-active:scale-[1.04] motion-reduce:transition-none"
+                      />
+                    ) : (
+                      <BrandImage
+                        ratioOverride="1/1"
+                        altOverride={tile.label}
+                        className="w-full h-full bg-sand-100"
                       />
                     )}
                     <div
@@ -653,7 +662,7 @@ export function MenuDrawer({
               })}
             </div>
 
-            {/* 6. SHOP BY AGE (not on Gifts) */}
+            {/* 6. SHOP BY AGE (not on Gifts / Occasions) */}
             {!isGiftsTab && tabContent.ages.length > 0 && (
               <div>
                 <p className="mx-[20px] mt-[22px] mb-[10px] font-body font-bold text-[11px] tracking-[0.18em] uppercase text-cocoa-900">
@@ -674,81 +683,61 @@ export function MenuDrawer({
               </div>
             )}
 
-            {/* 7. CATEGORIES (wrap on desktop >= 1024px; swipe with right fade on phone/tablet) */}
-            <div>
-              <p className="mx-[20px] mt-[22px] mb-[10px] font-body font-bold text-[11px] tracking-[0.18em] uppercase text-cocoa-900">
-                {isGiftsTab ? "Gifting" : "Categories"}
-              </p>
-              <div className="relative">
-                <div className="px-[20px] pr-[36px] lg:pr-[20px] flex items-center gap-[8px] overflow-x-auto snap-x snap-mandatory lg:flex-wrap lg:overflow-visible [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                  {tabContent.categories.map((cat) => {
-                    const isShopAll = !isGiftsTab && cat.label === "Shop all";
-                    return (
-                      <Link
-                        key={cat.href}
-                        href={cat.href}
-                        onClick={onClose}
-                        className={cn(
-                          "snap-start min-h-[44px] px-[14px] py-[9px] rounded-pill font-body text-[13px] whitespace-nowrap shrink-0 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2",
-                          isShopAll
-                            ? "bg-cocoa-900 text-cream-50 font-bold hover:bg-cocoa-700"
-                            : "bg-cream-50 border border-sand-300 font-semibold text-cocoa-900 hover:bg-sand-100"
-                        )}
-                      >
-                        {cat.label}
-                      </Link>
-                    );
-                  })}
+            {/* 6b. CHIP GROUPS (Occasions tab: Celebrate / Festivals / Every day) */}
+            {tabContent.chipGroups?.map((grp) => (
+              <div key={grp.title}>
+                <p className="mx-[20px] mt-[22px] mb-[10px] font-body font-bold text-[11px] tracking-[0.18em] uppercase text-cocoa-900">
+                  {grp.title}
+                </p>
+                <div className="px-[20px] flex flex-wrap gap-[8px]">
+                  {grp.links.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={onClose}
+                      className="min-h-[44px] px-[14px] py-[9px] rounded-pill bg-cream-50 border border-sand-300 font-body font-semibold text-[13px] text-cocoa-900 inline-flex items-center hover:bg-sand-100 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
                 </div>
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 right-0 w-[32px] bg-gradient-to-l from-cream-50 to-transparent lg:hidden"
-                />
               </div>
-            </div>
-          </div>
+            ))}
 
-          {/* 8. OCCASIONS (all tabs) */}
-          <div>
-            <p className="mx-[20px] mt-[22px] mb-[10px] font-body font-bold text-[11px] tracking-[0.18em] uppercase text-cocoa-900">
-              Occasions
-            </p>
-            <div className="px-[20px] grid grid-cols-4 gap-2">
-              {MENU_DRAWER_OCCASIONS.map((occ) => {
-                const entry: ImageEntry = images[occ.imageKey];
-                const src = resolvePreviewSrc(entry);
-                return (
-                  <Link
-                    key={occ.href}
-                    href={occ.href}
-                    onClick={onClose}
-                    className="group flex flex-col items-center text-center focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2 rounded-[14px]"
-                  >
-                    <span className="p-[3px] rounded-full border-2 border-blush-500 inline-block">
-                      <span className="size-[72px] rounded-full overflow-hidden bg-sand-100 block">
-                        {src && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={imageLoader({ src, width: 200, quality: 75 })}
-                            alt={entry.alt || occ.label}
-                            loading="lazy"
-                            style={
-                              entry.position
-                                ? { objectPosition: entry.position }
-                                : undefined
-                            }
-                            className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04] motion-reduce:transition-none"
-                          />
-                        )}
-                      </span>
-                    </span>
-                    <span className="mt-1.5 font-body font-semibold text-[12px] leading-tight text-cocoa-900">
-                      {occ.label}
-                    </span>
-                  </Link>
-                );
-              })}
-            </div>
+            {/* 7. CATEGORIES (wrap on desktop >= 1024px; swipe with right fade on phone/tablet) */}
+            {tabContent.categories.length > 0 && (
+              <div>
+                <p className="mx-[20px] mt-[22px] mb-[10px] font-body font-bold text-[11px] tracking-[0.18em] uppercase text-cocoa-900">
+                  {isGiftsTab ? "Gifting" : "Categories"}
+                </p>
+                <div className="relative">
+                  <div className="px-[20px] pr-[36px] lg:pr-[20px] flex items-center gap-[8px] overflow-x-auto snap-x snap-mandatory lg:flex-wrap lg:overflow-visible [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                    {tabContent.categories.map((cat) => {
+                      const isShopAll = !isGiftsTab && cat.label === "Shop all";
+                      return (
+                        <Link
+                          key={cat.href}
+                          href={cat.href}
+                          onClick={onClose}
+                          className={cn(
+                            "snap-start min-h-[44px] px-[14px] py-[9px] rounded-pill font-body text-[13px] whitespace-nowrap shrink-0 inline-flex items-center transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2",
+                            isShopAll
+                              ? "bg-cocoa-900 text-cream-50 font-bold hover:bg-cocoa-700"
+                              : "bg-cream-50 border border-sand-300 font-semibold text-cocoa-900 hover:bg-sand-100"
+                          )}
+                        >
+                          {cat.label}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 right-0 w-[32px] bg-gradient-to-l from-cream-50 to-transparent lg:hidden"
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
           {/* 9. HIGHLIGHT CARDS (Customisation + Size finder) */}

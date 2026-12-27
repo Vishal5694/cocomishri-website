@@ -1,63 +1,107 @@
 // TODO: register in src/content/index.ts when unlocked
 import { asset } from "@/lib/asset";
 import type { CategorySlug } from "@/lib/catalog/taxonomy";
+import { formatINR, siteConfig } from "@/lib/site-config";
 
 export const shopPageContent = {
   metaTitle: "Shop",
   metaDescription:
-    "Soft clothes for every little age. From their very first days to twelve years.",
-  eyebrow: "Shop",
-  titlePrefix: "Soft clothes for ",
-  titleItalic: "every little age.",
-  lead: "From their very first days to twelve years.",
-  ageHeadingPrefix: "Shop by ",
-  ageHeadingItalic: "age",
+    "Soft clothes for every little age, from their first days to twelve years.",
+  breadcrumbHome: "Home",
+  breadcrumbShop: "Shop",
+  titlePrefix: "Shop ",
+  titleItalic: "all",
+  lead: "Soft clothes for every little age, from their first days to twelve years.",
+
+  marqueeItems: [
+    "Free shipping on all prepaid orders",
+    `Easy ${siteConfig.returns.windowDays}-day returns and exchanges`,
+    `Cash on delivery up to ${formatINR(siteConfig.shipping.codMaxOrderValue)}`,
+    "Free gift wrap",
+  ],
+
+  categoryPanels: [
+    {
+      slug: "baby" as CategorySlug,
+      title: "Baby",
+      line: "Preemie–12M",
+      href: "/collections/baby",
+      photo: asset("/images/home/hero/hero-sweet.webp"),
+      alt: "Baby in soft cream cotton clothing",
+      bgClass: "",
+    },
+    {
+      slug: "toddler" as CategorySlug,
+      title: "Toddler",
+      line: "1–5Y",
+      href: "/collections/toddler",
+      photo: asset("/images/home/hero/hero-thread.webp"),
+      alt: "Toddler in soft woven cotton outfit",
+      bgClass: "",
+    },
+    {
+      slug: "girls" as CategorySlug,
+      title: "Girls",
+      line: "5–12Y",
+      href: "/collections/girls",
+      photo: "",
+      alt: "Girls collection 5 to 12 years",
+      bgClass: "bg-blush-700",
+    },
+    {
+      slug: "boys" as CategorySlug,
+      title: "Boys",
+      line: "5–12Y",
+      href: "/collections/boys",
+      photo: "",
+      alt: "Boys collection 5 to 12 years",
+      bgClass: "bg-sage-700",
+    },
+  ] as const,
+
+  lifestyleTile: {
+    photo: asset("/images/home/hero/hero-sweet.webp"),
+    alt: "Baby in soft cream cotton clothing",
+    quote: "“Would we put this on our Mishri?”",
+  },
+
+  helpBanner: {
+    photo: asset("/images/home/hero/hero-dreams.webp"),
+    alt: "Child sleeping peacefully in soft cotton",
+    eyebrow: "Little help",
+    headingPrefix: "Not sure where ",
+    headingItalic: "to start?",
+    body: "Tell us their age and we'll suggest a size. Buying a gift? Our gift guides make it easy.",
+    primaryCta: { label: "Find their size", href: "/size-finder" },
+    secondaryCta: { label: "Gift guides", href: "#gift-guides" },
+  },
+
+  trustRow: [
+    { title: "Free shipping", line: "On all prepaid orders" },
+    {
+      title: `Easy ${siteConfig.returns.windowDays}-day returns`,
+      line: "Returns and exchanges",
+    },
+    {
+      title: "Cash on delivery",
+      line: `On orders up to ${formatINR(siteConfig.shipping.codMaxOrderValue)}`,
+    },
+  ] as const,
+
   giftsEyebrow: "Gift guides",
-  giftsHeadingPrefix: "Not sure what to gift? ",
-  giftsHeadingItalic: "Start here.",
-  occasionsEyebrow: "Occasions",
-  occasionsHeadingPrefix: "Dressed for ",
-  occasionsHeadingItalic: "the little moments.",
-  allOccasionsLabel: "All occasions",
-  allOccasionsHref: "/collections/occasions",
+  giftsHeadingPrefix: "Gifting, ",
+  giftsHeadingItalic: "made easy.",
+  giftTabs: [
+    { slug: "gifts-newborn-visit", label: "Newborn visit" },
+    { slug: "gifts-first-birthday", label: "First birthday" },
+    { slug: "gifts-grandparents-festive", label: "Grandparents' festive picks" },
+    { slug: "gifts-sibling-matching", label: "Matching siblings" },
+    { slug: "gifts-unsure-size", label: "Don't know the size?" },
+  ] as const,
   viewAllLabel: "View all",
   prevRailAria: "Previous products",
   nextRailAria: "Next products",
-  emptySectionFallback: "Sample outfits appear here when sample products are enabled.",
-  categoryImages: {
-    baby: {
-      src: asset("/images/home/hero/hero-sweet.webp"),
-      alt: "Baby in soft cream cotton clothing",
-      placeholderTone: "sand" as const,
-      isPhoto: true,
-    },
-    toddler: {
-      src: asset("/images/home/hero/hero-thread.webp"),
-      alt: "Toddler in soft woven cotton outfit",
-      placeholderTone: "sand" as const,
-      isPhoto: true,
-    },
-    girls: {
-      src: "",
-      alt: "Girls collection 5 to 12 years",
-      placeholderTone: "blush" as const,
-      isPhoto: false,
-    },
-    boys: {
-      src: "",
-      alt: "Boys collection 5 to 12 years",
-      placeholderTone: "sage" as const,
-      isPhoto: false,
-    },
-  } satisfies Record<
-    CategorySlug,
-    {
-      src: string;
-      alt: string;
-      placeholderTone: "sand" | "blush" | "sage";
-      isPhoto: boolean;
-    }
-  >,
+
   unsureSizeHelpers: [
     {
       title: "Gift card",
@@ -71,8 +115,28 @@ export const shopPageContent = {
     },
     {
       title: "Easy size exchange",
-      line: "Within 7 days of delivery",
+      line: `Within ${siteConfig.returns.windowDays} days of delivery`,
       href: "/returns",
     },
   ],
+
+  occasionsEyebrow: "Occasions",
+  occasionsHeadingPrefix: "Dressed for ",
+  occasionsHeadingItalic: "the little moments.",
+  allOccasionsCard: {
+    slug: "occasions",
+    title: "All occasions",
+    line: "Every celebration & everyday",
+    href: "/collections/occasions",
+  },
+  occasionPhotos: {
+    "naming-ceremony": {
+      src: asset("/images/home/hero/hero-sweet.webp"),
+      alt: "Baby in naming ceremony cotton outfit",
+    },
+    "family-matching": {
+      src: asset("/images/story/founders-family.webp"),
+      alt: "Family matching outfits",
+    },
+  } as Record<string, { src: string; alt: string }>,
 } as const;

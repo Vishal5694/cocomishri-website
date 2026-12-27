@@ -1,6 +1,7 @@
 import { getContent } from "@/content";
 import {
   GIFT_GUIDE_BY_SLUG,
+  OCCASION_BY_SLUG,
   getCategoryTypes,
   slugifyType,
   type CategorySlug,
@@ -14,6 +15,7 @@ export type MenuDrawerTabId =
   | "toddler"
   | "girls"
   | "boys"
+  | "occasions"
   | "gifting";
 
 export interface DrawerTabItem {
@@ -30,6 +32,20 @@ export interface DrawerPhotoTile {
   label: string;
   href: string;
   imageKey: DrawerImageKey;
+}
+
+export interface MenuDrawerPhotoTile {
+  label: string;
+  href: string;
+  imageKey?: DrawerImageKey;
+}
+
+export interface MenuDrawerTabConfig {
+  showHighlight: boolean;
+  tiles: readonly MenuDrawerPhotoTile[];
+  ages: readonly NavLink[];
+  categories: readonly NavLink[];
+  chipGroups?: readonly { title: string; links: readonly NavLink[] }[];
 }
 
 export interface DrawerTabConfig {
@@ -97,183 +113,242 @@ const babyTypePills = BABY_TYPE_ORDER.filter((t) =>
   babyTypesAvailable.has(t),
 ).map((t) => typePill("baby", t));
 
+function occasionLink(slug: string): NavLink {
+  const occ = OCCASION_BY_SLUG[slug];
+  return { label: occ?.title ?? slug, href: `/collections/${slug}` };
+}
+
 export const MENU_DRAWER_TABS: readonly MenuDrawerTabItem[] = [
   { id: "baby", label: "Baby" },
   { id: "toddler", label: "Toddler" },
   { id: "girls", label: "Girls" },
   { id: "boys", label: "Boys" },
+  { id: "occasions", label: "Occasions" },
   { id: "gifting", label: "Gift Shop" },
 ];
 
-export const MENU_DRAWER_TAB_CONTENT: Record<MenuDrawerTabId, DrawerTabConfig> =
-  {
-    baby: {
-      showHighlight: true,
-      tiles: [
-        {
-          label: "6–12M Baby girl",
-          href: "/collections/baby?age=6-12m&gender=girl",
-          imageKey: "drawer-baby-girls",
-        },
-        {
-          label: "6–12M Baby boy",
-          href: "/collections/baby?age=6-12m&gender=boy",
-          imageKey: "drawer-baby-boys",
-        },
-        {
-          label: "New in",
-          href: "/collections/baby?sort=newest",
-          imageKey: "drawer-baby-new",
-        },
-        {
-          label: "Best sellers",
-          href: "/collections/baby?sort=featured",
-          imageKey: "drawer-baby-best",
-        },
-      ],
-      ages: [
-        { label: "Preemie", href: "/collections/baby?age=preemie" },
-        { label: "0–3M Newborn", href: "/collections/baby?age=0-3m" },
-        { label: "3–6M Infant", href: "/collections/baby?age=3-6m" },
-        {
-          label: "6–12M Baby girl",
-          href: "/collections/baby?age=6-12m&gender=girl",
-        },
-        {
-          label: "6–12M Baby boy",
-          href: "/collections/baby?age=6-12m&gender=boy",
-        },
-      ],
-      categories: [
-        { label: "Shop all", href: "/collections/baby" },
-        ...babyTypePills,
-      ],
-    },
-    toddler: {
-      showHighlight: true,
-      tiles: [
-        {
-          label: "Toddler girl",
-          href: "/collections/toddler?gender=girl",
-          imageKey: "drawer-girls-sets",
-        },
-        {
-          label: "Toddler boy",
-          href: "/collections/toddler?gender=boy",
-          imageKey: "drawer-boys-sets",
-        },
-        {
-          label: "New in",
-          href: "/collections/toddler?sort=newest",
-          imageKey: "drawer-girls-dresses",
-        },
-        {
-          label: "Best sellers",
-          href: "/collections/toddler?sort=featured",
-          imageKey: "drawer-boys-tops",
-        },
-      ],
-      ages: [
-        { label: "Toddler girl", href: "/collections/toddler?gender=girl" },
-        { label: "Toddler boy", href: "/collections/toddler?gender=boy" },
-      ],
-      categories: [
-        { label: "Shop all", href: "/collections/toddler" },
-        ...getCategoryTypes("toddler").map((t) => typePill("toddler", t)),
-      ],
-    },
-    girls: {
-      showHighlight: false,
-      tiles: [
-        {
-          label: "Shop all girls",
-          href: "/collections/girls",
-          imageKey: "drawer-girls-all",
-        },
-        {
-          label: "Dresses",
-          href: "/collections/girls?type=dresses",
-          imageKey: "drawer-girls-dresses",
-        },
-        {
-          label: "Ethnic wear",
-          href: "/collections/girls?type=ethnic-wear",
-          imageKey: "drawer-girls-ethnic",
-        },
-        {
-          label: "Co-ord sets",
-          href: "/collections/girls?type=co-ord-sets",
-          imageKey: "drawer-girls-sets",
-        },
-      ],
-      ages: [{ label: "5–12 years", href: "/collections/girls" }],
-      categories: [
-        { label: "Shop all", href: "/collections/girls" },
-        ...getCategoryTypes("girls").map((t) => typePill("girls", t)),
-      ],
-    },
-    boys: {
-      showHighlight: false,
-      tiles: [
-        {
-          label: "Shop all boys",
-          href: "/collections/boys",
-          imageKey: "drawer-boys-all",
-        },
-        {
-          label: "Ethnic wear",
-          href: "/collections/boys?type=ethnic-wear",
-          imageKey: "drawer-boys-ethnic",
-        },
-        {
-          label: "Co-ord sets",
-          href: "/collections/boys?type=co-ord-sets",
-          imageKey: "drawer-boys-sets",
-        },
-        {
-          label: "T-shirts",
-          href: "/collections/boys?type=t-shirts",
-          imageKey: "drawer-boys-tops",
-        },
-      ],
-      ages: [{ label: "5–12 years", href: "/collections/boys" }],
-      categories: [
-        { label: "Shop all", href: "/collections/boys" },
-        ...getCategoryTypes("boys").map((t) => typePill("boys", t)),
-      ],
-    },
-    gifting: {
-      showHighlight: true,
-      tiles: [
-        {
-          label: GIFT_GUIDE_BY_SLUG["gifts-newborn-visit"].title,
-          href: "/collections/gifts-newborn-visit",
-          imageKey: "drawer-gift-naming",
-        },
-        {
-          label: GIFT_GUIDE_BY_SLUG["gifts-first-birthday"].title,
-          href: "/collections/gifts-first-birthday",
-          imageKey: "drawer-gift-shower",
-        },
-        {
-          label: GIFT_GUIDE_BY_SLUG["gifts-grandparents-festive"].title,
-          href: "/collections/gifts-grandparents-festive",
-          imageKey: "drawer-gift-girls",
-        },
-        {
-          label: GIFT_GUIDE_BY_SLUG["gifts-sibling-matching"].title,
-          href: "/collections/gifts-sibling-matching",
-          imageKey: "drawer-gift-boys",
-        },
-      ],
-      ages: [],
-      categories: [
-        { label: "Don't know the size?", href: "/collections/gifts-unsure-size" },
-        { label: "Gift card", href: "/gifting#gift-card" },
-        { label: "Gift wrap & notes", href: "/gifting" },
-      ],
-    },
-  };
+export const MENU_DRAWER_TAB_CONTENT: Record<
+  MenuDrawerTabId,
+  MenuDrawerTabConfig
+> = {
+  baby: {
+    showHighlight: true,
+    tiles: [
+      {
+        label: "6–12M Baby girl",
+        href: "/collections/baby?age=6-12m&gender=girl",
+        imageKey: "drawer-baby-girls",
+      },
+      {
+        label: "6–12M Baby boy",
+        href: "/collections/baby?age=6-12m&gender=boy",
+        imageKey: "drawer-baby-boys",
+      },
+      {
+        label: "New in",
+        href: "/collections/baby?sort=newest",
+        imageKey: "drawer-baby-new",
+      },
+      {
+        label: "Best sellers",
+        href: "/collections/baby?sort=featured",
+        imageKey: "drawer-baby-best",
+      },
+    ],
+    ages: [
+      { label: "Preemie", href: "/collections/baby?age=preemie" },
+      { label: "0–3M Newborn", href: "/collections/baby?age=0-3m" },
+      { label: "3–6M Infant", href: "/collections/baby?age=3-6m" },
+      {
+        label: "6–12M Baby girl",
+        href: "/collections/baby?age=6-12m&gender=girl",
+      },
+      {
+        label: "6–12M Baby boy",
+        href: "/collections/baby?age=6-12m&gender=boy",
+      },
+    ],
+    categories: [
+      { label: "Shop all", href: "/collections/baby" },
+      ...babyTypePills,
+    ],
+  },
+  toddler: {
+    showHighlight: true,
+    tiles: [
+      {
+        label: "Toddler girl",
+        href: "/collections/toddler?gender=girl",
+        imageKey: "drawer-girls-all",
+      },
+      {
+        label: "Toddler boy",
+        href: "/collections/toddler?gender=boy",
+        imageKey: "drawer-boys-all",
+      },
+      {
+        label: "New in",
+        href: "/collections/toddler?sort=newest",
+        imageKey: "drawer-girls-sets",
+      },
+      {
+        label: "Best sellers",
+        href: "/collections/toddler?sort=featured",
+        imageKey: "drawer-baby-new",
+      },
+    ],
+    ages: [
+      { label: "Toddler girl", href: "/collections/toddler?gender=girl" },
+      { label: "Toddler boy", href: "/collections/toddler?gender=boy" },
+    ],
+    categories: [
+      { label: "Shop all", href: "/collections/toddler" },
+      ...getCategoryTypes("toddler").map((t) => typePill("toddler", t)),
+    ],
+  },
+  girls: {
+    showHighlight: false,
+    tiles: [
+      {
+        label: "Shop all girls",
+        href: "/collections/girls",
+      },
+      {
+        label: "Dresses",
+        href: "/collections/girls?type=dresses",
+        imageKey: "drawer-girls-dresses",
+      },
+      {
+        label: "Ethnic wear",
+        href: "/collections/girls?type=ethnic-wear",
+        imageKey: "drawer-girls-ethnic",
+      },
+      {
+        label: "Co-ord sets",
+        href: "/collections/girls?type=co-ord-sets",
+      },
+    ],
+    ages: [{ label: "5–12 years", href: "/collections/girls" }],
+    categories: [
+      { label: "Shop all", href: "/collections/girls" },
+      ...getCategoryTypes("girls").map((t) => typePill("girls", t)),
+    ],
+  },
+  boys: {
+    showHighlight: false,
+    tiles: [
+      {
+        label: "Shop all boys",
+        href: "/collections/boys",
+      },
+      {
+        label: "Ethnic wear",
+        href: "/collections/boys?type=ethnic-wear",
+        imageKey: "drawer-boys-ethnic",
+      },
+      {
+        label: "Co-ord sets",
+        href: "/collections/boys?type=co-ord-sets",
+      },
+      {
+        label: "T-shirts",
+        href: "/collections/boys?type=t-shirts",
+      },
+    ],
+    ages: [{ label: "5–12 years", href: "/collections/boys" }],
+    categories: [
+      { label: "Shop all", href: "/collections/boys" },
+      ...getCategoryTypes("boys").map((t) => typePill("boys", t)),
+    ],
+  },
+  occasions: {
+    showHighlight: false,
+    tiles: [
+      {
+        label: OCCASION_BY_SLUG["naming-ceremony"].title,
+        href: "/collections/naming-ceremony",
+        imageKey: "drawer-gift-naming",
+      },
+      {
+        label: OCCASION_BY_SLUG["first-birthday"].title,
+        href: "/collections/first-birthday",
+        imageKey: "drawer-girls-dresses",
+      },
+      {
+        label: OCCASION_BY_SLUG["diwali"].title,
+        href: "/collections/diwali",
+        imageKey: "drawer-boys-ethnic",
+      },
+      {
+        label: OCCASION_BY_SLUG["family-matching"].title,
+        href: "/collections/family-matching",
+        imageKey: "drawer-baby-best",
+      },
+    ],
+    ages: [],
+    categories: [],
+    chipGroups: [
+      {
+        title: "Celebrate",
+        links: [
+          occasionLink("naming-ceremony"),
+          occasionLink("first-birthday"),
+          occasionLink("baby-rituals"),
+          occasionLink("weddings"),
+          occasionLink("family-matching"),
+        ],
+      },
+      {
+        title: "Festivals",
+        links: [
+          occasionLink("diwali"),
+          occasionLink("raksha-bandhan"),
+          occasionLink("eid"),
+          occasionLink("janmashtami"),
+          occasionLink("navratri-durga-puja"),
+        ],
+      },
+      {
+        title: "Every day",
+        links: [
+          occasionLink("everyday-comfort"),
+          { label: "All occasions", href: "/collections/occasions" },
+        ],
+      },
+    ],
+  },
+  gifting: {
+    showHighlight: true,
+    tiles: [
+      {
+        label: GIFT_GUIDE_BY_SLUG["gifts-newborn-visit"].title,
+        href: "/collections/gifts-newborn-visit",
+        imageKey: "drawer-gift-naming",
+      },
+      {
+        label: GIFT_GUIDE_BY_SLUG["gifts-first-birthday"].title,
+        href: "/collections/gifts-first-birthday",
+        imageKey: "drawer-gift-shower",
+      },
+      {
+        label: GIFT_GUIDE_BY_SLUG["gifts-grandparents-festive"].title,
+        href: "/collections/gifts-grandparents-festive",
+        imageKey: "drawer-gift-girls",
+      },
+      {
+        label: GIFT_GUIDE_BY_SLUG["gifts-sibling-matching"].title,
+        href: "/collections/gifts-sibling-matching",
+        imageKey: "drawer-gift-boys",
+      },
+    ],
+    ages: [],
+    categories: [
+      { label: "Don't know the size?", href: "/collections/gifts-unsure-size" },
+      { label: "Gift card", href: "/gifting#gift-card" },
+      { label: "Gift wrap & notes", href: "/gifting" },
+    ],
+  },
+};
 
 export const MENU_DRAWER_OCCASIONS: readonly DrawerOccasionCircle[] = [
   {

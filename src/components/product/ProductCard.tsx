@@ -3,21 +3,15 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, Heart } from "lucide-react";
+import { Check, Heart, Plus, X } from "lucide-react";
 import { collectionsPageContent } from "@/content/pages/collections";
 import { cropStyle } from "@/lib/catalog/image-crop";
 import type { ProductDetail } from "@/lib/catalog/product-detail";
-import { COLOUR_SWATCHES } from "@/lib/catalog/taxonomy";
 import { cartActions } from "@/lib/cart/cart-store";
 import type { SampleProduct } from "@/lib/mock/sample-products";
 import { formatINR, siteConfig } from "@/lib/site-config";
 import { useFavourites } from "@/lib/storage/useFavourites";
 import { cn } from "@/lib/utils";
-
-const COLOUR_HEX: Record<string, string> = {
-  ...Object.fromEntries(COLOUR_SWATCHES.map((c) => [c.name.toLowerCase(), c.hex])),
-  blush: "#F8E6DF",
-};
 
 const SHOW_SAMPLE_PRICE = process.env.NEXT_PUBLIC_SHOW_SAMPLE_PRODUCTS === "true";
 
@@ -31,7 +25,8 @@ function isSampleItem(p: ProductDetail | SampleProduct): p is SampleProduct {
 }
 
 export function ProductCard({ product, className }: ProductCardProps) {
-  const [showSizes, setShowSizes] = React.useState(false);
+  const [pickerOpen, setPickerOpen] = React.useState(false);
+  const [justAdded, setJustAdded] = React.useState(false);
   const { isFavourite, toggleFavourite } = useFavourites();
   const saved = isFavourite(product.slug);
 
@@ -44,24 +39,24 @@ export function ProductCard({ product, className }: ProductCardProps) {
     ? (product.hoverImage ?? product.imageObj)
     : (product.images[1] ?? product.images[0]);
 
+  const isGiftPick = sample && product.guides.length > 0 && !product.isNew;
   const badgeText = sample
     ? product.isNew
       ? collectionsPageContent.newBadgeLabel
-      : undefined
+      : isGiftPick
+        ? collectionsPageContent.giftPickBadgeLabel
+        : undefined
     : product.badge;
 
-  const colourDots: readonly { name: string; hex: string }[] = sample
-    ? product.colours.slice(0, 3).map((name) => ({
-        name,
-        hex: COLOUR_HEX[name.toLowerCase()] ?? "#E3CFB6",
-      }))
-    : [product.colour];
+  const badgeTone = isGiftPick ? "bg-caramel-700" : "bg-sage-700";
 
+  const shortLine = sample ? product.shortLine : undefined;
+  const defaultColour = sample ? (product.colours[0] ?? "Cream") : product.colour.name;
   const isGiftCard = sample && product.type === "Gift card";
   const displayPrice = sample ? product.priceSample : product.price;
 
   const sizes = sample
-    ? product.sizes.slice(0, 4).map((label) => ({ label, soldOut: false }))
+    ? product.sizes.map((label) => ({ label, soldOut: false }))
     : product.sizes && product.sizes.length > 0
       ? product.sizes
       : siteConfig.ageGroups.slice(0, 4).map((label) => ({
@@ -69,34 +64,36 @@ export function ProductCard({ product, className }: ProductCardProps) {
           soldOut: false,
         }));
 
-  const handleChooseSize = (sizeLabel: string) => {
+  const handleAddSize = (sizeLabel: string) => {
     cartActions.addItem(
       {
         productId: product.slug,
         slug: product.slug,
         name: product.name,
         image: primaryImage?.src ?? "",
-        colour: colourDots[0]?.name ?? "Cream",
+        colour: defaultColour,
         size: sizeLabel,
         unitPrice: displayPrice ?? 0,
       },
       1,
     );
-    setShowSizes(false);
+    setPickerOpen(false);
+    setJustAdded(true);
+    window.setTimeout(() => setJustAdded(false), 1200);
+  };
+
+  const handleQuickAddClick = () => {
+    const available = sizes.filter((s) => !s.soldOut);
+    if (available.length === 1) {
+      handleAddSize(available[0].label);
+      return;
+    }
+    setPickerOpen(true);
   };
 
   return (
-    <article
-      className={cn("group relative min-w-0", className)}
-      onMouseLeave={() => setShowSizes(false)}
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && showSizes) {
-          e.stopPropagation();
-          setShowSizes(false);
-        }
-      }}
-    >
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[18px] bg-sand-100">
+    <article className={cn("group relative min-w-0", className)}>
+      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] bg-sand-100">
         <Link
           href={href}
           className="block w-full h-full focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-[-2px]"
@@ -136,12 +133,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
           ) : null}
         </Link>
 
-        {badgeText ? (
-          <span className="absolute top-2.5 left-2.5 z-10 pointer-events-none rounded-full bg-cream-50 text-blush-700 text-[10.5px] font-bold tracking-[0.08em] uppercase px-[8px] py-[4px] leading-none">
-            {badgeText}
-          </span>
-        ) : null}
-
+        {/* Heart top-LEFT */}
         <button
           type="button"
           aria-label={
@@ -151,83 +143,125 @@ export function ProductCard({ product, className }: ProductCardProps) {
           }
           aria-pressed={saved}
           onClick={() => toggleFavourite(product.slug)}
-          className="absolute top-2.5 right-2.5 z-10 w-[32px] h-[32px] rounded-full bg-cream-50/80 flex items-center justify-center text-cocoa-900 hover:bg-cream-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700"
+          className="absolute top-2.5 left-2.5 z-10 w-[28px] h-[28px] rounded-full bg-cream-50/80 flex items-center justify-center text-blush-700 hover:bg-cream-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700"
         >
           <Heart
-            size={15}
+            size={14}
             className={cn(
-              saved ? "fill-blush-700 text-blush-700" : "text-cocoa-900",
+              saved ? "fill-blush-700 text-blush-700" : "text-blush-700",
             )}
             aria-hidden="true"
           />
         </button>
 
-        {/* Desktop hover Add to bag bar / inline size picker (skip for gift card) */}
-        {!isGiftCard ? (
-          <div className="hidden lg:block absolute inset-x-0 bottom-0 z-10">
-            {showSizes ? (
-              <div className="bg-cream-50/95 border-t border-sand-300 p-2">
-                <div className="grid grid-cols-2 gap-1">
-                  {sizes.map((s) => (
-                    <button
-                      key={s.label}
-                      type="button"
-                      disabled={Boolean(s.soldOut)}
-                      aria-disabled={s.soldOut ? "true" : undefined}
-                      onClick={() => handleChooseSize(s.label)}
-                      className={cn(
-                        "py-1 px-1 text-[11px] font-medium border text-center transition-colors",
-                        s.soldOut
-                          ? "line-through text-cocoa-500/50 border-sand-300/70 bg-paper cursor-not-allowed"
-                          : "bg-paper border-sand-300 text-cocoa-900 hover:bg-cocoa-900 hover:text-cream-50 cursor-pointer",
-                      )}
-                    >
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setShowSizes(true)}
-                className="w-full py-2.5 px-3 bg-cocoa-900/88 text-cream-50 text-[12.5px] font-medium inline-flex items-center justify-center gap-1.5 opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 group-focus-within:opacity-100 group-focus-within:translate-y-0 transition-all duration-200 motion-reduce:transition-none cursor-pointer"
-              >
-                <span>Add to bag</span>
-                <ChevronDown size={14} aria-hidden="true" />
-              </button>
+        {/* Badge top-RIGHT */}
+        {badgeText ? (
+          <span
+            className={cn(
+              "absolute top-2.5 right-2.5 z-10 pointer-events-none rounded-full text-cream-50 text-[9.5px] font-bold tracking-[0.08em] uppercase px-[8px] py-[4px] leading-none",
+              badgeTone,
             )}
-          </div>
+          >
+            {badgeText}
+          </span>
         ) : null}
       </div>
 
-      <Link
-        href={href}
-        className="block mt-2.5 hover:no-underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2 rounded-[4px]"
-      >
-        <h3 className="font-body font-normal text-[14px] text-cocoa-900 truncate group-hover:underline">
-          {product.name}
-        </h3>
-        <p className="mt-0.5 font-body font-bold text-[14px] text-cocoa-900 tabular-nums">
-          {isGiftCard || displayPrice === undefined
-            ? collectionsPageContent.chooseAmountLabel
-            : !sample || SHOW_SAMPLE_PRICE
-              ? formatINR(displayPrice)
-              : null}
-        </p>
-        {colourDots.length > 0 ? (
-          <div className="mt-1.5 flex items-center gap-1.5" aria-hidden="true">
-            {colourDots.map((c) => (
-              <span
-                key={c.name}
-                title={c.name}
-                className="inline-block w-[11px] h-[11px] rounded-full border border-cocoa-900/20"
-                style={{ backgroundColor: c.hex }}
-              />
-            ))}
-          </div>
+      {/* Info + Quick-add "+" */}
+      <div className="mt-2.5 flex items-start justify-between gap-2">
+        <Link
+          href={href}
+          className="min-w-0 flex-1 block hover:no-underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2 rounded-[4px]"
+        >
+          <h3 className="font-body font-bold text-[11px] tracking-[0.1em] uppercase text-cocoa-900 truncate group-hover:underline">
+            {product.name}
+          </h3>
+          {shortLine ? (
+            <p className="mt-0.5 font-body text-[12px] text-cocoa-500 truncate">
+              {shortLine}
+            </p>
+          ) : null}
+          <p className="mt-1 font-body font-bold text-[13.5px] text-cocoa-900 tabular-nums">
+            {isGiftCard || displayPrice === undefined
+              ? collectionsPageContent.chooseAmountLabel
+              : !sample || SHOW_SAMPLE_PRICE
+                ? formatINR(displayPrice)
+                : null}
+          </p>
+        </Link>
+
+        {!isGiftCard ? (
+          <button
+            type="button"
+            onClick={handleQuickAddClick}
+            aria-label={`${collectionsPageContent.quickAddLabel} ${product.name}`}
+            className={cn(
+              "shrink-0 w-[28px] h-[28px] rounded-full border flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700",
+              justAdded
+                ? "bg-sage-700 border-sage-700 text-cream-50"
+                : "border-sand-300 bg-cream-50 text-cocoa-900 hover:bg-cocoa-900 hover:text-cream-50 hover:border-cocoa-900",
+            )}
+          >
+            {justAdded ? (
+              <Check size={14} aria-hidden="true" />
+            ) : (
+              <Plus size={14} aria-hidden="true" />
+            )}
+          </button>
         ) : null}
-      </Link>
+      </div>
+
+      {/* Quick-add size picker sheet */}
+      {pickerOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={collectionsPageContent.chooseSizeLabel}
+          className="fixed inset-0 z-50 bg-cocoa-900/45 flex items-end sm:items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPickerOpen(false);
+          }}
+        >
+          <div className="w-full max-w-[360px] rounded-[20px] bg-cream-50 p-5 shadow-xl">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-sand-300">
+              <div className="min-w-0">
+                <p className="font-body font-bold text-[11px] tracking-[0.1em] uppercase text-cocoa-500 truncate">
+                  {product.name}
+                </p>
+                <p className="font-heading font-normal text-[20px] text-cocoa-900">
+                  {collectionsPageContent.chooseSizeLabel}
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close"
+                onClick={() => setPickerOpen(false)}
+                className="w-11 h-11 rounded-full inline-flex items-center justify-center text-cocoa-900 hover:bg-sand-100"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              {sizes.map((s) => (
+                <button
+                  key={s.label}
+                  type="button"
+                  disabled={Boolean(s.soldOut)}
+                  onClick={() => handleAddSize(s.label)}
+                  className={cn(
+                    "min-h-[44px] px-3 rounded-full border-[1.5px] font-body font-semibold text-[13px] transition-colors",
+                    s.soldOut
+                      ? "line-through text-cocoa-500/50 border-sand-300/70 cursor-not-allowed"
+                      : "border-sand-300 bg-cream-50 text-cocoa-900 hover:bg-cocoa-900 hover:text-cream-50 hover:border-cocoa-900 cursor-pointer",
+                  )}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </article>
   );
 }
