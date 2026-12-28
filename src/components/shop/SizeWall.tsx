@@ -426,6 +426,9 @@ export function SizeWall() {
                 }
                 const cm = getApproxHeightCm(chip.label);
                 const markBottom = Math.round(cm * pxPerCm);
+                if (Math.abs(markBottom - lineBottomPx) <= 14) {
+                  return null;
+                }
                 const side = idx % 2 === 0 ? "left" : "right";
                 const activePillSide =
                   activeMode === "age" ? pillSide : "right";
@@ -550,7 +553,12 @@ export function SizeWall() {
                   {showHint ? (
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 top-full mt-4 -translate-x-1/2 font-body font-bold text-[12px] text-cocoa-500 whitespace-nowrap"
+                      className={cn(
+                        "pointer-events-none absolute font-body font-bold text-[12px] text-cocoa-500 whitespace-nowrap",
+                        doorInnerHeight - (lineBottomPx + 22 + 16) >= 8
+                          ? "left-1/2 -translate-x-1/2 bottom-[22px]"
+                          : "right-[calc(50%+32px)] top-1/2 -translate-y-1/2",
+                      )}
                     >
                       {copy.dragHint}
                     </span>
