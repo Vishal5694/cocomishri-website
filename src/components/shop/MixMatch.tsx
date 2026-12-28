@@ -26,21 +26,32 @@ interface MixMatchProps {
 function PiecePreview({
   piece,
   colour,
-  className,
 }: {
   piece: MixPiece;
   colour: string;
-  className?: string;
 }) {
+  if (piece.cutout) {
+    return (
+      <div className="relative w-full h-full">
+        <Image
+          src={piece.cutout.src}
+          alt={piece.cutout.alt}
+          fill
+          sizes="(min-width: 1024px) 260px, 55vw"
+          className="object-contain"
+        />
+      </div>
+    );
+  }
   const cutout = piece.cutoutByColour?.[colour];
   if (cutout) {
     return (
-      <div className={cn("relative aspect-square", className)}>
+      <div className="relative w-full h-full">
         <Image
           src={cutout}
           alt=""
           fill
-          sizes="(min-width: 1024px) 240px, 50vw"
+          sizes="(min-width: 1024px) 260px, 55vw"
           className="object-contain"
         />
       </div>
@@ -50,9 +61,25 @@ function PiecePreview({
     <GarmentArt
       shape={piece.shape}
       color={getColourHex(colour)}
-      className={cn("w-full h-auto", className)}
+      className="h-full w-auto max-w-full mx-auto"
     />
   );
+}
+
+function preferCutouts(
+  tops: readonly MixPiece[],
+  bottoms: readonly MixPiece[],
+): { tops: MixPiece[]; bottoms: MixPiece[] } {
+  const hasAnyCutout =
+    tops.some((t) => Boolean(t.cutout)) ||
+    bottoms.some((b) => Boolean(b.cutout));
+  if (!hasAnyCutout) {
+    return { tops: [...tops], bottoms: [...bottoms] };
+  }
+  return {
+    tops: tops.filter((t) => Boolean(t.cutout)),
+    bottoms: bottoms.filter((b) => Boolean(b.cutout)),
+  };
 }
 
 export function MixMatch({ products }: MixMatchProps) {
@@ -62,12 +89,13 @@ export function MixMatch({ products }: MixMatchProps) {
   const qualifyingAges = React.useMemo(
     () =>
       copy.ageChips.filter((chip) => {
-        const tops = allPieces.filter(
+        const rawTops = allPieces.filter(
           (p) => p.role === "top" && p.ageGroups.includes(chip.id),
         );
-        const bottoms = allPieces.filter(
+        const rawBottoms = allPieces.filter(
           (p) => p.role === "bottom" && p.ageGroups.includes(chip.id),
         );
+        const { tops, bottoms } = preferCutouts(rawTops, rawBottoms);
         return tops.length >= 2 && bottoms.length >= 2;
       }),
     [allPieces, copy.ageChips],
@@ -101,25 +129,21 @@ export function MixMatch({ products }: MixMatchProps) {
   );
 
   const genderCounts = React.useMemo(() => {
-    const forGirlTops = ageTops.filter(
-      (p) => p.gender === "girl" || p.gender === "unisex",
+    const girlSplit = preferCutouts(
+      ageTops.filter((p) => p.gender === "girl" || p.gender === "unisex"),
+      ageBottoms.filter((p) => p.gender === "girl" || p.gender === "unisex"),
     );
-    const forGirlBottoms = ageBottoms.filter(
-      (p) => p.gender === "girl" || p.gender === "unisex",
-    );
-    const forBoyTops = ageTops.filter(
-      (p) => p.gender === "boy" || p.gender === "unisex",
-    );
-    const forBoyBottoms = ageBottoms.filter(
-      (p) => p.gender === "boy" || p.gender === "unisex",
+    const boySplit = preferCutouts(
+      ageTops.filter((p) => p.gender === "boy" || p.gender === "unisex"),
+      ageBottoms.filter((p) => p.gender === "boy" || p.gender === "unisex"),
     );
     return {
-      girlOk: forGirlTops.length >= 2 && forGirlBottoms.length >= 2,
-      boyOk: forBoyTops.length >= 2 && forBoyBottoms.length >= 2,
-      forGirlTops,
-      forGirlBottoms,
-      forBoyTops,
-      forBoyBottoms,
+      girlOk: girlSplit.tops.length >= 2 && girlSplit.bottoms.length >= 2,
+      boyOk: boySplit.tops.length >= 2 && boySplit.bottoms.length >= 2,
+      forGirlTops: girlSplit.tops,
+      forGirlBottoms: girlSplit.bottoms,
+      forBoyTops: boySplit.tops,
+      forBoyBottoms: boySplit.bottoms,
     };
   }, [ageTops, ageBottoms]);
 
@@ -127,16 +151,21 @@ export function MixMatch({ products }: MixMatchProps) {
     gender === "girl" ? genderCounts.girlOk : genderCounts.boyOk;
   const showGenderSwitch = chosenGenderOk;
 
+  const fallbackAll = React.useMemo(
+    () => preferCutouts(ageTops, ageBottoms),
+    [ageTops, ageBottoms],
+  );
+
   const tops = showGenderSwitch
     ? gender === "girl"
       ? genderCounts.forGirlTops
       : genderCounts.forBoyTops
-    : ageTops;
+    : fallbackAll.tops;
   const bottoms = showGenderSwitch
     ? gender === "girl"
       ? genderCounts.forGirlBottoms
       : genderCounts.forBoyBottoms
-    : ageBottoms;
+    : fallbackAll.bottoms;
 
   const [topId, setTopId] = React.useState<string>(() => tops[0]?.productId ?? "");
   const [bottomId, setBottomId] = React.useState<string>(
@@ -450,10 +479,10 @@ export function MixMatch({ products }: MixMatchProps) {
                   <ChevronRight size={18} aria-hidden="true" />
                 </button>
 
-                {/* Stacked garments (overlapping 6%) */}
+                {/* Stacked garments (46% top height, 50% bottom height, 6% overlap) */}
                 <div
                   key={fadeTick}
-                  className="w-full h-full flex flex-col items-center justify-center py-4 transition-opacity duration-250 motion-reduce:transition-none animate-[fadeIn_250ms_ease-out] motion-reduce:animate-none"
+                  className="w-full h-full flex flex-col items-center justify-center py-3 transition-opacity duration-250 motion-reduce:transition-none animate-[fadeIn_250ms_ease-out] motion-reduce:animate-none"
                 >
                   <div
                     onTouchStart={(e) => {
@@ -467,7 +496,8 @@ export function MixMatch({ products }: MixMatchProps) {
                       topTouchStartX.current = null;
                       if (Math.abs(dx) > 30) cycleTop(dx < 0 ? 1 : -1);
                     }}
-                    className="relative z-10 w-[58%] max-w-[140px] lg:max-w-[190px] drop-shadow-[0_8px_18px_rgba(46,22,3,0.10)]"
+                    className="relative z-10 h-[46%] w-[72%] max-w-[260px]"
+                    style={{ filter: "drop-shadow(0 8px 14px rgba(46,22,3,0.12))" }}
                   >
                     <PiecePreview piece={activeTop} colour={resolvedTopColour} />
                   </div>
@@ -483,7 +513,8 @@ export function MixMatch({ products }: MixMatchProps) {
                       bottomTouchStartX.current = null;
                       if (Math.abs(dx) > 30) cycleBottom(dx < 0 ? 1 : -1);
                     }}
-                    className="relative z-0 -mt-[6%] w-[48%] max-w-[116px] lg:max-w-[158px] drop-shadow-[0_8px_18px_rgba(46,22,3,0.10)]"
+                    className="relative z-0 -mt-[6%] h-[50%] w-[72%] max-w-[240px]"
+                    style={{ filter: "drop-shadow(0 8px 14px rgba(46,22,3,0.12))" }}
                   >
                     <PiecePreview
                       piece={activeBottom}
@@ -515,29 +546,35 @@ export function MixMatch({ products }: MixMatchProps) {
                       <span className="font-heading font-normal text-[18px] text-cocoa-900 truncate">
                         {piece.name}
                       </span>
-                      <div className="flex items-center gap-2">
-                        {piece.colours.map((c) => {
-                          const isSelected = c === colour;
-                          return (
-                            <button
-                              key={c}
-                              type="button"
-                              aria-label={`${piece.name}: ${c}`}
-                              aria-pressed={isSelected}
-                              onClick={() => {
-                                onColour(c);
-                                setFadeTick((t) => t + 1);
-                              }}
-                              className={cn(
-                                "w-5 h-5 rounded-full border-[1.5px] border-sand-300 cursor-pointer transition-transform focus-visible:outline-2 focus-visible:outline-blush-700",
-                                isSelected &&
-                                  "ring-2 ring-cocoa-900 ring-offset-2 ring-offset-sand-100",
-                              )}
-                              style={{ backgroundColor: getColourHex(c) }}
-                            />
-                          );
-                        })}
-                      </div>
+                      {piece.cutout ? (
+                        <span className="font-body text-[12px] text-cocoa-700">
+                          {copy.colourPrefix} {piece.cutout.colourLabel}
+                        </span>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          {piece.colours.map((c) => {
+                            const isSelected = c === colour;
+                            return (
+                              <button
+                                key={c}
+                                type="button"
+                                aria-label={`${piece.name}: ${c}`}
+                                aria-pressed={isSelected}
+                                onClick={() => {
+                                  onColour(c);
+                                  setFadeTick((t) => t + 1);
+                                }}
+                                className={cn(
+                                  "w-5 h-5 rounded-full border-[1.5px] border-sand-300 cursor-pointer transition-transform focus-visible:outline-2 focus-visible:outline-blush-700",
+                                  isSelected &&
+                                    "ring-2 ring-cocoa-900 ring-offset-2 ring-offset-sand-100",
+                                )}
+                                style={{ backgroundColor: getColourHex(c) }}
+                              />
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                     {piece.price !== null ? (
                       <span className="shrink-0 font-body font-bold text-[14px] text-cocoa-900 tabular-nums">
@@ -669,17 +706,30 @@ export function MixMatch({ products }: MixMatchProps) {
                       >
                         <div
                           className={cn(
-                            "w-[96px] h-[112px] rounded-2xl bg-sand-100 p-3 flex items-center justify-center transition-shadow",
+                            "w-[96px] h-[112px] rounded-2xl bg-sand-100 flex items-center justify-center transition-shadow",
+                            piece.cutout ? "p-2" : "p-3",
                             isSelected
                               ? "outline-[2.5px] outline-cocoa-900 outline-offset-2"
                               : "group-hover:bg-sand-200/70",
                           )}
                         >
-                          <GarmentArt
-                            shape={piece.shape}
-                            color={getColourHex(piece.colours[0] ?? "Cream")}
-                            className="w-full h-full object-contain"
-                          />
+                          {piece.cutout ? (
+                            <div className="relative w-full h-full">
+                              <Image
+                                src={piece.cutout.src}
+                                alt={piece.cutout.alt}
+                                fill
+                                sizes="96px"
+                                className="object-contain"
+                              />
+                            </div>
+                          ) : (
+                            <GarmentArt
+                              shape={piece.shape}
+                              color={getColourHex(piece.colours[0] ?? "Cream")}
+                              className="w-full h-full object-contain"
+                            />
+                          )}
                         </div>
                         <p className="mt-2 font-body font-bold text-[12px] leading-snug text-cocoa-900 line-clamp-2">
                           {piece.name}

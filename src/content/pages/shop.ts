@@ -263,6 +263,7 @@ export const shopPageContent = {
     topsLabel: "Tops",
     bottomsLabel: "Bottoms",
     shuffleLabel: "Shuffle",
+    colourPrefix: "Colour:",
     sizeLabel: "Size",
     noSharedSize: "These two don't share a size. Try another bottom.",
     totalLabel: "Outfit total",

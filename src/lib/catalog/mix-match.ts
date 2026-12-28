@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import {
   COLOUR_SWATCHES,
   type AgeGroupId,
@@ -29,6 +30,53 @@ export const BOTTOM_TYPES: Record<string, GarmentShape> = {
   "Skirts": "skirt",
 };
 
+// SAMPLE cut-outs from Unsplash (see public/images/mix-match/CREDITS.md). Replace with own flat-lay shoot.
+export const SAMPLE_CUTOUTS: Record<
+  string,
+  { src: string; colourLabel: string; alt: string }
+> = {
+  "sample-girls-tee": {
+    src: asset("/images/mix-match/top-white-tee.webp"),
+    colourLabel: "White",
+    alt: "White crew-neck t-shirt",
+  },
+  "sample-girls-shirt": {
+    src: asset("/images/mix-match/top-blue-heart-shirt.webp"),
+    colourLabel: "Blue hearts",
+    alt: "Blue shirt with small white hearts",
+  },
+  "sample-boys-tee": {
+    src: asset("/images/mix-match/top-grey-longsleeve.webp"),
+    colourLabel: "Grey",
+    alt: "Grey long-sleeve t-shirt",
+  },
+  "sample-boys-shirt": {
+    src: asset("/images/mix-match/top-blue-heart-shirt.webp"),
+    colourLabel: "Blue hearts",
+    alt: "Blue shirt with small white hearts",
+  },
+  "sample-girls-shorts": {
+    src: asset("/images/mix-match/bottom-denim-bloomers.webp"),
+    colourLabel: "Light denim",
+    alt: "Light denim bloomer shorts",
+  },
+  "sample-boys-shorts": {
+    src: asset("/images/mix-match/bottom-denim-bloomers.webp"),
+    colourLabel: "Light denim",
+    alt: "Light denim bloomer shorts",
+  },
+  "sample-girls-jeans": {
+    src: asset("/images/mix-match/bottom-blue-jeans.webp"),
+    colourLabel: "Blue denim",
+    alt: "Blue cuffed jeans",
+  },
+  "sample-boys-jeans": {
+    src: asset("/images/mix-match/bottom-blue-jeans.webp"),
+    colourLabel: "Blue denim",
+    alt: "Blue cuffed jeans",
+  },
+};
+
 export interface MixPiece {
   productId: string;
   slug: string;
@@ -41,6 +89,7 @@ export interface MixPiece {
   ageGroups: readonly AgeGroupId[];
   gender: "girl" | "boy" | "unisex";
   image: string;
+  cutout?: { src: string; colourLabel: string; alt: string };
   cutoutByColour?: Record<string, string>;
 }
 
@@ -74,18 +123,25 @@ export function buildMixPieces(products: readonly SampleProduct[]): MixPiece[] {
       showSample && typeof p.priceSample === "number" ? p.priceSample : null;
     const price = realPrice ?? samplePrice;
 
+    const cutout = showSample ? SAMPLE_CUTOUTS[p.slug] : undefined;
+
     pieces.push({
       productId: p.id,
       slug: p.slug,
       name: p.name,
       role,
       shape,
-      colours: p.colours.length > 0 ? p.colours : ["Cream"],
+      colours: cutout
+        ? [cutout.colourLabel]
+        : p.colours.length > 0
+          ? p.colours
+          : ["Cream"],
       sizes: p.sizes,
       price,
       ageGroups: p.ageGroups,
       gender: p.gender,
       image: p.imageObj?.src ?? p.image ?? "",
+      cutout,
     });
   }
 

@@ -43,3 +43,6 @@ next-env.d.ts
 
 # generated content snapshots (baseline content.base.json stays tracked)
 snapshots/content.json
+
+# local rembg python venv (dev tool only)
+.venv-rembg/
