@@ -13,11 +13,11 @@ const SPARKLE_COLORS = ["#D4917F", "#8A4F1E", "#FCF8F2"] as const;
 const MAX_SPARKLES = 10;
 
 export function FollowMascot({ heroRef, className }: FollowMascotProps) {
-  const imgRef = React.useRef<HTMLImageElement>(null);
+  const wrapRef = React.useRef<HTMLSpanElement>(null);
 
   React.useEffect(() => {
     const hero = heroRef.current;
-    const el = imgRef.current;
+    const el = wrapRef.current;
     if (!hero || !el) return;
 
     if (
@@ -28,7 +28,6 @@ export function FollowMascot({ heroRef, className }: FollowMascotProps) {
     }
 
     let rafId: number | null = null;
-    let touchReturnTimer: number | null = null;
     let isFollowing = false;
     let curX = 0;
     let curY = 0;
@@ -91,18 +90,42 @@ export function FollowMascot({ heroRef, className }: FollowMascotProps) {
       };
     };
 
-    const stopLoop = () => {
+    const applyRestingTransform = () => {
+      if (Math.abs(curX) < 0.25 && Math.abs(curY) < 0.25) {
+        curX = 0;
+        curY = 0;
+        el.style.transform = "";
+      } else {
+        el.style.transform = `translate3d(${curX.toFixed(2)}px, ${curY.toFixed(2)}px, 0)`;
+      }
+      rot = 0;
+      scale = 1;
+      el.style.willChange = "";
+    };
+
+    const stopLoopPreserveSpot = () => {
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
         rafId = null;
       }
+      applyRestingTransform();
+    };
+
+    const resetHome = () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      isFollowing = false;
       curX = 0;
       curY = 0;
+      targetX = 0;
+      targetY = 0;
       rot = 0;
       scale = 1;
       el.style.transform = "";
       el.style.willChange = "";
-      el.style.animation = "";
+      clearSparkles();
     };
 
     const tick = () => {
@@ -139,13 +162,15 @@ export function FollowMascot({ heroRef, className }: FollowMascotProps) {
 
       const settled =
         !isFollowing &&
-        Math.abs(curX) < 0.25 &&
-        Math.abs(curY) < 0.25 &&
+        Math.abs(targetX - curX) < 0.25 &&
+        Math.abs(targetY - curY) < 0.25 &&
         Math.abs(rot) < 0.15 &&
         Math.abs(scale - 1) < 0.002;
 
       if (settled) {
-        stopLoop();
+        curX = targetX;
+        curY = targetY;
+        stopLoopPreserveSpot();
         return;
       }
 
@@ -154,13 +179,15 @@ export function FollowMascot({ heroRef, className }: FollowMascotProps) {
 
     const startLoop = () => {
       el.style.willChange = "transform";
-      el.style.animation = "none";
       if (rafId === null) {
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
-    const setTargetFromViewport = (desiredCenterX: number, desiredCenterY: number) => {
+    const setTargetFromViewport = (
+      desiredCenterX: number,
+      desiredCenterY: number,
+    ) => {
       if (el.offsetWidth === 0 || el.offsetHeight === 0) return;
 
       const heroRect = hero.getBoundingClientRect();
@@ -190,13 +217,10 @@ export function FollowMascot({ heroRef, className }: FollowMascotProps) {
       startLoop();
     };
 
-    const returnHome = () => {
+    const stopFollowingHere = () => {
+      if (!isFollowing) return;
       isFollowing = false;
-      targetX = 0;
-      targetY = 0;
-      if (rafId !== null || Math.abs(curX) > 0.25 || Math.abs(curY) > 0.25) {
-        startLoop();
-      }
+      startLoop();
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -211,36 +235,27 @@ export function FollowMascot({ heroRef, className }: FollowMascotProps) {
 
     const onPointerLeave = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
-      returnHome();
+      stopFollowingHere();
     };
 
     const onTouch = (e: TouchEvent) => {
       if (el.offsetWidth === 0) return;
       const touch = e.touches[0];
       if (!touch) return;
-      if (touchReturnTimer !== null) {
-        window.clearTimeout(touchReturnTimer);
-        touchReturnTimer = null;
-      }
       setTargetFromViewport(touch.clientX, touch.clientY - 70);
     };
 
     const onTouchEnd = () => {
-      if (!isFollowing) return;
-      if (touchReturnTimer !== null) window.clearTimeout(touchReturnTimer);
-      touchReturnTimer = window.setTimeout(() => {
-        touchReturnTimer = null;
-        returnHome();
-      }, 600);
+      stopFollowingHere();
     };
 
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0] && !entries[0].isIntersecting) {
           isFollowing = false;
-          targetX = 0;
-          targetY = 0;
-          stopLoop();
+          targetX = curX;
+          targetY = curY;
+          stopLoopPreserveSpot();
           clearSparkles();
         }
       },
@@ -254,30 +269,36 @@ export function FollowMascot({ heroRef, className }: FollowMascotProps) {
     hero.addEventListener("touchmove", onTouch, { passive: true });
     hero.addEventListener("touchend", onTouchEnd, { passive: true });
     hero.addEventListener("touchcancel", onTouchEnd, { passive: true });
+    window.addEventListener("resize", resetHome, { passive: true });
+    window.addEventListener("orientationchange", resetHome, { passive: true });
 
     return () => {
       io.disconnect();
-      if (touchReturnTimer !== null) window.clearTimeout(touchReturnTimer);
       hero.removeEventListener("pointermove", onPointerMove);
       hero.removeEventListener("pointerleave", onPointerLeave);
       hero.removeEventListener("touchstart", onTouch);
       hero.removeEventListener("touchmove", onTouch);
       hero.removeEventListener("touchend", onTouchEnd);
       hero.removeEventListener("touchcancel", onTouchEnd);
-      stopLoop();
-      clearSparkles();
+      window.removeEventListener("resize", resetHome);
+      window.removeEventListener("orientationchange", resetHome);
+      resetHome();
     };
   }, [heroRef]);
 
   return (
-    /* eslint-disable-next-line @next/next/no-img-element */
-    <img
-      ref={imgRef}
-      src={asset("/brand/mascot.svg")}
-      alt=""
-      aria-hidden="true"
-      draggable={false}
-      className={cn("cm-mascot-float pointer-events-none select-none", className)}
-    />
+    <span
+      ref={wrapRef}
+      className={cn("inline-block pointer-events-none select-none", className)}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={asset("/brand/mascot.svg")}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="cm-mascot-float pointer-events-none select-none w-full h-auto"
+      />
+    </span>
   );
 }
