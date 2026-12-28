@@ -28,6 +28,37 @@ export function ShopCategories({ counts }: ShopCategoriesProps) {
   } = shopPageContent.categories;
 
   const [activeSlug, setActiveSlug] = React.useState<CategorySlug>("baby");
+  const activeSlugRef = React.useRef<CategorySlug>(activeSlug);
+  activeSlugRef.current = activeSlug;
+  const openedThisGestureRef = React.useRef<CategorySlug | null>(null);
+  const clearGestureTimerRef = React.useRef<number | null>(null);
+
+  const openPanelFromTouch = (clientX: number, clientY: number) => {
+    const el = document
+      .elementFromPoint(clientX, clientY)
+      ?.closest<HTMLElement>("[data-panel-slug]");
+    const slug = el?.dataset.panelSlug as CategorySlug | undefined;
+    if (slug && slug !== activeSlugRef.current) {
+      openedThisGestureRef.current = slug;
+      activeSlugRef.current = slug;
+      setActiveSlug(slug);
+      try {
+        navigator.vibrate?.(8);
+      } catch {
+        // Ignore if vibrate is unavailable
+      }
+    }
+  };
+
+  const scheduleClearGesture = () => {
+    if (clearGestureTimerRef.current !== null) {
+      window.clearTimeout(clearGestureTimerRef.current);
+    }
+    clearGestureTimerRef.current = window.setTimeout(() => {
+      openedThisGestureRef.current = null;
+      clearGestureTimerRef.current = null;
+    }, 50);
+  };
 
   return (
     <section
@@ -97,7 +128,30 @@ export function ShopCategories({ counts }: ShopCategoriesProps) {
           </div>
 
           {/* PANELS + DASHED GUIDE LINES */}
-          <div className="relative h-full flex items-end gap-[6px] lg:gap-[10px]">
+          <div
+            className="relative h-full flex items-end gap-[6px] lg:gap-[10px] touch-pan-y"
+            onPointerDown={(e) => {
+              if (e.pointerType !== "touch") return;
+              if (clearGestureTimerRef.current !== null) {
+                window.clearTimeout(clearGestureTimerRef.current);
+                clearGestureTimerRef.current = null;
+              }
+              openedThisGestureRef.current = null;
+              openPanelFromTouch(e.clientX, e.clientY);
+            }}
+            onPointerMove={(e) => {
+              if (e.pointerType !== "touch") return;
+              openPanelFromTouch(e.clientX, e.clientY);
+            }}
+            onPointerUp={(e) => {
+              if (e.pointerType !== "touch") return;
+              scheduleClearGesture();
+            }}
+            onPointerCancel={(e) => {
+              if (e.pointerType !== "touch") return;
+              scheduleClearGesture();
+            }}
+          >
             {/* Dashed guide lines across the panel area (except Birth) */}
             {rulerMarks
               .filter((m) => m.cm > 50)
@@ -118,6 +172,7 @@ export function ShopCategories({ counts }: ShopCategoriesProps) {
               return (
                 <div
                   key={panel.slug}
+                  data-panel-slug={panel.slug}
                   onMouseEnter={() => setActiveSlug(panel.slug)}
                   onFocus={() => setActiveSlug(panel.slug)}
                   className={cn(
@@ -150,17 +205,13 @@ export function ShopCategories({ counts }: ShopCategoriesProps) {
                     }}
                   />
 
-                  {/* Full-card link (on phone, first tap opens closed panel; second tap follows href) */}
+                  {/* Full-card link (on touch, opening a closed panel does not navigate) */}
                   <Link
                     href={`/collections/${panel.slug}`}
                     onClick={(e) => {
-                      if (
-                        typeof window !== "undefined" &&
-                        window.innerWidth < 1024 &&
-                        !isOpen
-                      ) {
+                      if (openedThisGestureRef.current === panel.slug) {
                         e.preventDefault();
-                        setActiveSlug(panel.slug);
+                        openedThisGestureRef.current = null;
                       }
                     }}
                     aria-label={`${panel.name}, ${panel.ageLine}`}
