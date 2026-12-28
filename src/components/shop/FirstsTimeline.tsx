@@ -28,10 +28,26 @@ export function FirstsTimeline({ products }: FirstsTimelineProps) {
   const allHref = allOccasionsCard.href || firsts.allHref;
 
   const [selectedId, setSelectedId] = React.useState<string>(firsts.defaultId);
+  const rowRef = React.useRef<HTMLDivElement>(null);
   const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
 
   const activeItem =
     firsts.items.find((item) => item.id === selectedId) ?? firsts.items[0];
+
+  const centerTabInRow = React.useCallback((tabEl: HTMLButtonElement | null) => {
+    const row = rowRef.current;
+    if (!row || !tabEl) return;
+    if (row.scrollWidth <= row.clientWidth) return;
+    const left = tabEl.offsetLeft - (row.clientWidth - tabEl.offsetWidth) / 2;
+    row.scrollTo({ left: Math.max(0, left), behavior: "instant" });
+  }, []);
+
+  React.useEffect(() => {
+    const idx = firsts.items.findIndex((item) => item.id === firsts.defaultId);
+    if (idx >= 0) {
+      centerTabInRow(tabRefs.current[idx]);
+    }
+  }, [firsts.defaultId, firsts.items, centerTabInRow]);
 
   const matchingProducts = React.useMemo(() => {
     const match = activeItem.match as {
@@ -56,11 +72,15 @@ export function FirstsTimeline({ products }: FirstsTimelineProps) {
     if (e.key === "ArrowRight" || e.key === "ArrowDown") {
       e.preventDefault();
       const next = (idx + 1) % firsts.items.length;
-      tabRefs.current[next]?.focus();
+      const nextTab = tabRefs.current[next];
+      nextTab?.focus();
+      centerTabInRow(nextTab);
     } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
       e.preventDefault();
       const prev = (idx - 1 + firsts.items.length) % firsts.items.length;
-      tabRefs.current[prev]?.focus();
+      const prevTab = tabRefs.current[prev];
+      prevTab?.focus();
+      centerTabInRow(prevTab);
     }
   };
 
@@ -101,11 +121,14 @@ export function FirstsTimeline({ products }: FirstsTimelineProps) {
 
         {/* Timeline row */}
         <div className="relative mt-8">
-          <div className="-mx-4 px-4 lg:mx-0 lg:px-0 overflow-x-auto lg:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory">
+          <div
+            ref={rowRef}
+            className="-mx-4 px-4 lg:mx-0 lg:px-0 overflow-x-auto lg:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory"
+          >
             <div
               role="tablist"
               aria-label="Their firsts"
-              className="relative inline-flex lg:grid lg:grid-cols-6 lg:w-full gap-3 lg:gap-4 px-1.5 py-2"
+              className="relative inline-flex lg:grid lg:grid-cols-6 lg:w-full gap-3 lg:gap-4 px-4 lg:px-1.5 py-2"
             >
               {/* Dashed line running behind circles through their centres */}
               <div

@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
+import { FollowMascot } from "@/components/shop/FollowMascot";
 import { collectionsPageContent } from "@/content/pages/collections";
 import { shopPageContent } from "@/content/pages/shop";
 import { asset } from "@/lib/asset";
@@ -115,6 +116,7 @@ export function ShopHero({
   showGiftGuides,
 }: ShopHeroProps) {
   const router = useRouter();
+  const heroRef = React.useRef<HTMLElement>(null);
   const [query, setQuery] = React.useState("");
   const [photoA, setPhotoA] = React.useState(0);
   const [photoB, setPhotoB] = React.useState(photos.length > 1 ? 1 : 0);
@@ -185,6 +187,7 @@ export function ShopHero({
 
   return (
     <section
+      ref={heroRef}
       data-transparent-header={true}
       className="relative bg-cream-50 -mt-16 lg:-mt-[72px] pt-[calc(64px+20px)] px-4 pb-6 lg:pt-[calc(72px+36px)] lg:px-12 lg:pb-10 overflow-hidden"
     >
@@ -302,12 +305,9 @@ export function ShopHero({
                   <span className="inline-flex items-end justify-center gap-2 sm:inline">
                     <span>all</span>
                     {/* Phone mascot sits to the right of "all", not covering any letter */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={asset("/brand/mascot.svg")}
-                      alt=""
-                      aria-hidden="true"
-                      className="cm-mascot-float sm:hidden pointer-events-none select-none w-[64px] h-auto shrink-0 mb-1"
+                    <FollowMascot
+                      heroRef={heroRef}
+                      className="sm:hidden w-[64px] h-auto shrink-0 mb-1"
                     />
                   </span>
                 </>
@@ -345,13 +345,10 @@ export function ShopHero({
             ) : null}
 
             {/* 2) Desktop/tablet mascot peeking bottom-right (plus phone on collections) */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={asset("/brand/mascot.svg")}
-              alt=""
-              aria-hidden="true"
+            <FollowMascot
+              heroRef={heroRef}
               className={cn(
-                "cm-mascot-float pointer-events-none select-none w-[64px] sm:w-[clamp(80px,10vw,150px)] h-auto",
+                "w-[64px] sm:w-[clamp(80px,10vw,150px)] h-auto",
                 isShopPage
                   ? "hidden sm:block sm:absolute sm:-right-5 sm:-bottom-3"
                   : "mx-auto mt-2 sm:mt-0 sm:absolute sm:-right-5 sm:-bottom-3",
