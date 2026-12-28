@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SizeWall } from "@/components/shop/SizeWall";
 import { SizeFinderClient } from "@/components/size-finder/SizeFinderClient";
 import { sizeGuidePageContent } from "@/content/pages/size-guide";
 
@@ -8,5 +9,10 @@ export const metadata: Metadata = {
 };
 
 export default function SizeGuidePage() {
-  return <SizeFinderClient />;
+  return (
+    <>
+      <SizeWall variant="size-guide" />
+      <SizeFinderClient />
+    </>
+  );
 }

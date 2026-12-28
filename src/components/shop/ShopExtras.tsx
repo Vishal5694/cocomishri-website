@@ -4,7 +4,6 @@ import { Container } from "@/components/layout/Container";
 import { GiftGuidesTabs } from "@/components/shop/GiftGuidesTabs";
 import { MixMatch } from "@/components/shop/MixMatch";
 import { OccasionIcon } from "@/components/shop/OccasionIcon";
-import { SizeWall } from "@/components/shop/SizeWall";
 import { shopPageContent } from "@/content/pages/shop";
 import { OCCASIONS } from "@/lib/catalog/taxonomy";
 import type { SampleProduct } from "@/lib/mock/sample-products";
@@ -33,9 +32,6 @@ export function ShopLowerSections({
 
   return (
     <>
-      {/* 7) SIZE WALL */}
-      <SizeWall />
-
       {/* 9) MIX & MATCH (/shop) OR GIFT GUIDES AS TABS (guide pages) */}
       {isShopPage ? (
         <MixMatch products={products} />

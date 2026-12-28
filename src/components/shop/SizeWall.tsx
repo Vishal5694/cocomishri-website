@@ -72,8 +72,19 @@ function GripIcon() {
   );
 }
 
-export function SizeWall() {
+export interface SizeWallProps {
+  variant?: "shop" | "size-guide";
+}
+
+export function SizeWall({ variant = "shop" }: SizeWallProps) {
   const copy = shopPageContent.sizeWall;
+  const isSizeGuide = variant === "size-guide";
+  const secondaryCta = isSizeGuide
+    ? copy.sizeGuideVariant.secondaryCta
+    : copy.secondaryCta;
+  const footnoteText = isSizeGuide
+    ? copy.sizeGuideVariant.footnote
+    : copy.footnote;
   const chartReady = SIZE_CHART.ready === true && SIZE_CHART.sizes.length > 0;
 
   const [mode, setMode] = React.useState<"age" | "height">(
@@ -263,10 +274,11 @@ export function SizeWall() {
     }
   };
 
-  const footnoteParts = copy.footnote.split("size guide");
+  const footnoteParts = isSizeGuide ? [] : footnoteText.split("size guide");
 
   return (
     <section
+      id={isSizeGuide ? "height-wall" : undefined}
       aria-labelledby="shop-size-wall-heading"
       className="bg-sand-100 py-12 lg:py-16"
     >
@@ -620,12 +632,21 @@ export function SizeWall() {
                   {copy.primaryCtaLabel.replace("{size}", displaySize)}
                 </Link>
               ) : null}
-              <a
-                href={copy.secondaryCta.href}
-                className="min-h-[44px] px-6 rounded-full border-[1.5px] border-cocoa-900 text-cocoa-900 font-body font-bold text-[11px] tracking-[0.12em] uppercase inline-flex items-center justify-center hover:bg-cocoa-900 hover:text-cream-50 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700"
-              >
-                {copy.secondaryCta.label}
-              </a>
+              {isSizeGuide ? (
+                <Link
+                  href={secondaryCta.href}
+                  className="min-h-[44px] px-6 rounded-full border-[1.5px] border-cocoa-900 text-cocoa-900 font-body font-bold text-[11px] tracking-[0.12em] uppercase inline-flex items-center justify-center hover:bg-cocoa-900 hover:text-cream-50 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700"
+                >
+                  {secondaryCta.label}
+                </Link>
+              ) : (
+                <a
+                  href={secondaryCta.href}
+                  className="min-h-[44px] px-6 rounded-full border-[1.5px] border-cocoa-900 text-cocoa-900 font-body font-bold text-[11px] tracking-[0.12em] uppercase inline-flex items-center justify-center hover:bg-cocoa-900 hover:text-cream-50 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700"
+                >
+                  {secondaryCta.label}
+                </a>
+              )}
             </div>
 
             {/* Footnote */}
@@ -642,7 +663,7 @@ export function SizeWall() {
                   {footnoteParts[1]}
                 </>
               ) : (
-                copy.footnote
+                footnoteText
               )}
             </p>
           </div>

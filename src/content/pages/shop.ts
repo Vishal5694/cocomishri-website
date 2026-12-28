@@ -245,6 +245,11 @@ export const shopPageContent = {
     sizeGuideHref: "/size-guide",
     sliderAriaLabel: "Child's height in centimetres",
     sliderAgeAriaLabel: "Child's age on the height wall",
+    sizeGuideVariant: {
+      secondaryCta: { label: "Shop all", href: "/shop" },
+      footnote:
+        "The child drawing shows an average height. Each product page shows its own size chart.",
+    },
   },
 
   mixMatch: {
