@@ -1,8 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChevronDown, LayoutGrid, X } from "lucide-react";
+import { ArrowUpDown, ChevronDown, LayoutGrid, X } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ShopCategories } from "@/components/shop/ShopCategories";
@@ -62,7 +63,15 @@ export function CollectionClient({
   const [gridCols, setGridCols] = React.useState<3 | 4>(4);
   const [openFilter, setOpenFilter] = React.useState<FilterKey | null>(null);
   const [stickyTop, setStickyTop] = React.useState(0);
+  const [dropdownPos, setDropdownPos] = React.useState<{
+    top: number;
+    left: number;
+    width: number;
+  } | null>(null);
   const barRef = React.useRef<HTMLDivElement>(null);
+  const gridSectionRef = React.useRef<HTMLDivElement>(null);
+  const dropdownRef = React.useRef<HTMLDivElement>(null);
+  const triggerRefs = React.useRef<Partial<Record<FilterKey, HTMLButtonElement | null>>>({});
 
   React.useEffect(() => {
     const updateStickyTop = () => {
@@ -83,27 +92,70 @@ export function CollectionClient({
     };
   }, []);
 
+  const updateDropdownPosition = React.useCallback((key: FilterKey | null) => {
+    if (!key || typeof window === "undefined" || window.innerWidth < 1024) {
+      setDropdownPos(null);
+      return;
+    }
+    const trigger = triggerRefs.current[key];
+    if (!trigger) {
+      setDropdownPos(null);
+      return;
+    }
+    const barRect = barRef.current?.getBoundingClientRect();
+    const gridRect = gridSectionRef.current?.getBoundingClientRect();
+    if (
+      barRect &&
+      (barRect.bottom < 0 || barRect.top > window.innerHeight)
+    ) {
+      setOpenFilter(null);
+      return;
+    }
+    if (gridRect && barRect && gridRect.bottom < barRect.bottom) {
+      setOpenFilter(null);
+      return;
+    }
+    const rect = trigger.getBoundingClientRect();
+    const width = key === "sort" ? 240 : 300;
+    const left =
+      key === "sort"
+        ? Math.max(16, rect.right - width)
+        : Math.min(rect.left, window.innerWidth - width - 16);
+    setDropdownPos({
+      top: rect.bottom + 8,
+      left,
+      width,
+    });
+  }, []);
+
   React.useEffect(() => {
+    updateDropdownPosition(openFilter);
     if (!openFilter) return;
+    const onScrollOrResize = () => updateDropdownPosition(openFilter);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpenFilter(null);
     };
     const onPointerDown = (e: MouseEvent) => {
+      const target = e.target as Node;
       if (
         window.innerWidth >= 1024 &&
-        barRef.current &&
-        !barRef.current.contains(e.target as Node)
+        !barRef.current?.contains(target) &&
+        !dropdownRef.current?.contains(target)
       ) {
         setOpenFilter(null);
       }
     };
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("mousedown", onPointerDown);
     return () => {
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("mousedown", onPointerDown);
     };
-  }, [openFilter]);
+  }, [openFilter, updateDropdownPosition]);
 
   const selectedAges = React.useMemo<AgeGroupId[]>(() => {
     const raw = searchParams.get("age");
@@ -680,7 +732,7 @@ export function CollectionClient({
       {isShopPage ? <ShopCategories counts={categoryCounts} /> : null}
 
       {/* 4) STICKY FILTER BAR + 4-COL GRID */}
-      <div id="collection-grid" className="relative">
+      <div id="collection-grid" ref={gridSectionRef} className="relative">
         {/* Sticky filter bar */}
         <div
           ref={barRef}
@@ -688,100 +740,104 @@ export function CollectionClient({
           style={{ top: stickyTop }}
         >
           <Container>
-            <div className="flex items-center justify-between gap-3">
-              {/* Left: Filter pills */}
-              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 py-0.5">
-                {filterPills.map((pill) => {
-                  const isOpen = openFilter === pill.key;
-                  const hasActive = pill.count > 0;
-                  return (
-                    <div key={pill.key} className="relative shrink-0">
-                      <button
-                        type="button"
-                        aria-expanded={isOpen}
-                        onClick={() =>
-                          setOpenFilter((cur) =>
-                            cur === pill.key ? null : pill.key,
-                          )
-                        }
-                        className={cn(
-                          "min-h-[36px] px-3.5 rounded-full border inline-flex items-center gap-1.5 font-body font-bold text-[12px] transition-colors cursor-pointer whitespace-nowrap",
-                          hasActive || isOpen
-                            ? "bg-cocoa-900 text-cream-50 border-cocoa-900"
-                            : "bg-cream-50 text-cocoa-900 border-sand-300 hover:border-cocoa-900",
-                        )}
-                      >
-                        <span>{pill.label}</span>
-                        {pill.count > 0 ? (
-                          <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-blush-500 text-cream-50 font-body font-bold text-[10px] inline-flex items-center justify-center tabular-nums">
-                            {pill.count}
-                          </span>
-                        ) : (
-                          <ChevronDown size={13} aria-hidden="true" />
-                        )}
-                      </button>
-
-                      {/* Desktop dropdown */}
-                      {isOpen ? (
-                        <div className="hidden lg:block absolute left-0 top-full mt-2 w-[300px] rounded-[18px] bg-cream-50 border border-sand-300 p-4 shadow-xl z-40">
-                          <div className="flex items-center justify-between mb-3">
-                            <span className="font-body font-bold text-[11px] tracking-[0.12em] uppercase text-cocoa-500">
-                              {pill.label}
+            <div className="flex items-center justify-between gap-2 lg:gap-3">
+              {/* Left: Filter pills (horizontal scroll + right fade on phone, overflow-visible on desktop) */}
+              <div className="relative flex-1 min-w-0 lg:flex-initial">
+                <div className="flex items-center gap-2 overflow-x-auto lg:overflow-visible no-scrollbar py-[2px] px-[2px] pr-8 lg:pr-[2px]">
+                  {filterPills.map((pill) => {
+                    const isOpen = openFilter === pill.key;
+                    const hasActive = pill.count > 0;
+                    return (
+                      <div key={pill.key} className="relative shrink-0">
+                        <button
+                          ref={(el) => {
+                            triggerRefs.current[pill.key] = el;
+                          }}
+                          type="button"
+                          aria-expanded={isOpen}
+                          onClick={() =>
+                            setOpenFilter((cur) =>
+                              cur === pill.key ? null : pill.key,
+                            )
+                          }
+                          className={cn(
+                            "min-h-[36px] px-3.5 rounded-full border inline-flex items-center gap-1.5 font-body font-bold text-[12px] transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-blush-700",
+                            hasActive || isOpen
+                              ? "bg-cocoa-900 text-cream-50 border-cocoa-900"
+                              : "bg-cream-50 text-cocoa-900 border-sand-300 hover:border-cocoa-900",
+                          )}
+                        >
+                          <span>{pill.label}</span>
+                          {pill.count > 0 ? (
+                            <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-blush-500 text-cream-50 font-body font-bold text-[10px] inline-flex items-center justify-center tabular-nums">
+                              {pill.count}
                             </span>
-                            {pill.count > 0 ? (
-                              <button
-                                type="button"
-                                onClick={() => clearGroup(pill.key)}
-                                className="font-body font-bold text-[11px] uppercase tracking-[0.08em] text-blush-700 hover:underline cursor-pointer"
-                              >
-                                {collectionsPageContent.clearLabel}
-                              </button>
-                            ) : null}
-                          </div>
-                          {renderFilterOptions(pill.key)}
-                        </div>
-                      ) : null}
-                    </div>
-                  );
-                })}
+                          ) : (
+                            <ChevronDown size={13} aria-hidden="true" />
+                          )}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="lg:hidden pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-cream-50 to-transparent"
+                />
               </div>
 
-              {/* Right: Piece count, Sort, Grid toggle */}
-              <div className="flex items-center gap-3 shrink-0">
-                <p className="hidden sm:block font-body font-bold text-[11px] tracking-[0.12em] uppercase text-cocoa-500 tabular-nums whitespace-nowrap">
+              {/* Right: Piece count (desktop), Sort (icon on phone, pill on desktop), Grid toggle (desktop) */}
+              <div className="flex items-center gap-2 lg:gap-3 shrink-0">
+                <p className="hidden lg:block font-body font-bold text-[11px] tracking-[0.12em] uppercase text-cocoa-500 tabular-nums whitespace-nowrap">
                   {filteredProducts.length}{" "}
                   {filteredProducts.length === 1
                     ? collectionsPageContent.piecesUnitSingular
                     : collectionsPageContent.piecesUnitPlural}
                 </p>
 
-                <div className="relative">
+                {/* Phone round Sort icon button */}
+                <button
+                  type="button"
+                  aria-label={`${collectionsPageContent.sortButtonPrefix} ${currentSortLabel}`}
+                  aria-expanded={openFilter === "sort"}
+                  onClick={() =>
+                    setOpenFilter((cur) => (cur === "sort" ? null : "sort"))
+                  }
+                  className={cn(
+                    "lg:hidden w-10 h-10 rounded-full border inline-flex items-center justify-center transition-colors cursor-pointer",
+                    sortBy !== "featured" || openFilter === "sort"
+                      ? "bg-cocoa-900 text-cream-50 border-cocoa-900"
+                      : "bg-cream-50 text-cocoa-900 border-sand-300",
+                  )}
+                >
+                  <ArrowUpDown size={16} aria-hidden="true" />
+                </button>
+
+                {/* Desktop Sort pill button */}
+                <div className="hidden lg:block relative">
                   <button
+                    ref={(el) => {
+                      triggerRefs.current.sort = el;
+                    }}
                     type="button"
                     aria-expanded={openFilter === "sort"}
                     onClick={() =>
                       setOpenFilter((cur) => (cur === "sort" ? null : "sort"))
                     }
-                    className="min-h-[36px] px-3 rounded-full border border-sand-300 bg-cream-50 hover:border-cocoa-900 inline-flex items-center gap-1.5 font-body font-bold text-[11px] tracking-[0.06em] uppercase text-cocoa-900 cursor-pointer whitespace-nowrap"
+                    className="min-h-[36px] px-3 rounded-full border border-sand-300 bg-cream-50 hover:border-cocoa-900 inline-flex items-center gap-1.5 font-body font-bold text-[11px] tracking-[0.06em] uppercase text-cocoa-900 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-blush-700"
                   >
                     <span>
                       {collectionsPageContent.sortButtonPrefix} {currentSortLabel}
                     </span>
                     <ChevronDown size={13} aria-hidden="true" />
                   </button>
-
-                  {openFilter === "sort" ? (
-                    <div className="hidden lg:block absolute right-0 top-full mt-2 w-[240px] rounded-[18px] bg-cream-50 border border-sand-300 p-3 shadow-xl z-40">
-                      {renderFilterOptions("sort")}
-                    </div>
-                  ) : null}
                 </div>
 
                 <button
                   type="button"
                   onClick={() => setGridCols((c) => (c === 4 ? 3 : 4))}
                   aria-label={`${collectionsPageContent.gridLabel}: ${gridCols}`}
-                  className="hidden lg:inline-flex min-h-[36px] px-3 rounded-full border border-sand-300 bg-cream-50 hover:border-cocoa-900 items-center gap-1.5 font-body font-bold text-[11px] tracking-[0.08em] uppercase text-cocoa-900 cursor-pointer whitespace-nowrap"
+                  className="hidden lg:inline-flex min-h-[36px] px-3 rounded-full border border-sand-300 bg-cream-50 hover:border-cocoa-900 items-center gap-1.5 font-body font-bold text-[11px] tracking-[0.08em] uppercase text-cocoa-900 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-blush-700"
                 >
                   <LayoutGrid size={13} aria-hidden="true" />
                   <span>
@@ -1041,6 +1097,41 @@ export function CollectionClient({
           </div>
         </div>
       ) : null}
+
+      {/* Desktop Portaled Dropdown */}
+      {openFilter && dropdownPos && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              ref={dropdownRef}
+              className="hidden lg:block fixed z-[60] rounded-[18px] bg-cream-50 border border-sand-300 p-4 shadow-xl"
+              style={{
+                top: dropdownPos.top,
+                left: dropdownPos.left,
+                width: dropdownPos.width,
+              }}
+            >
+              {openFilter !== "sort" ? (
+                <div className="flex items-center justify-between mb-3">
+                  <span className="font-body font-bold text-[11px] tracking-[0.12em] uppercase text-cocoa-500">
+                    {filterSheetTitle}
+                  </span>
+                  {(filterPills.find((p) => p.key === openFilter)?.count ?? 0) >
+                  0 ? (
+                    <button
+                      type="button"
+                      onClick={() => clearGroup(openFilter)}
+                      className="font-body font-bold text-[11px] uppercase tracking-[0.08em] text-blush-700 hover:underline cursor-pointer"
+                    >
+                      {collectionsPageContent.clearLabel}
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
+              {renderFilterOptions(openFilter)}
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }
