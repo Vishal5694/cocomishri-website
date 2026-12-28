@@ -109,8 +109,13 @@ export function MenuDrawer({
   const [newsletterSubscribed, setNewsletterSubscribed] = React.useState(false);
 
   const drawerRef = React.useRef<HTMLDivElement>(null);
+  const panelsWrapRef = React.useRef<HTMLDivElement>(null);
+  const scrollBodyRef = React.useRef<HTMLDivElement>(null);
+  const tabRowRef = React.useRef<HTMLDivElement>(null);
   const closeBtnRef = React.useRef<HTMLButtonElement>(null);
   const tabRefs = React.useRef<Record<string, HTMLButtonElement | null>>({});
+  const prevIsOpenRef = React.useRef(false);
+  const lastTabRef = React.useRef<MenuDrawerTabId | null>(null);
   const storyTriggerRef = React.useRef<HTMLButtonElement>(null);
   const storyBackBtnRef = React.useRef<HTMLButtonElement>(null);
   const storySubPanelRef = React.useRef<HTMLDivElement>(null);
@@ -124,18 +129,28 @@ export function MenuDrawer({
     }, 30);
   }, []);
 
-  // Sync active tab and trigger slide-in when drawer opens
+  // Sync active tab from department ONLY when drawer opens (false -> true)
   React.useEffect(() => {
     if (!isOpen) {
+      prevIsOpenRef.current = false;
       setEntered(false);
       setShowStorySubPanel(false);
       return;
     }
-    setActiveTab(toMenuTabId(department));
-    setShowRecentList(false);
-    setShowStorySubPanel(false);
-    const id = window.requestAnimationFrame(() => setEntered(true));
-    return () => window.cancelAnimationFrame(id);
+    if (!prevIsOpenRef.current) {
+      prevIsOpenRef.current = true;
+      const preserved =
+        (lastTabRef.current === "toddler" ||
+          lastTabRef.current === "occasions") &&
+        department === "baby-toddler"
+          ? lastTabRef.current
+          : toMenuTabId(department);
+      setActiveTab(preserved);
+      setShowRecentList(false);
+      setShowStorySubPanel(false);
+      const id = window.requestAnimationFrame(() => setEntered(true));
+      return () => window.cancelAnimationFrame(id);
+    }
   }, [isOpen, department]);
 
   // Close on PATHNAME change only (not search-param change)
@@ -212,14 +227,23 @@ export function MenuDrawer({
 
   const handleTabSelect = (id: MenuDrawerTabId) => {
     if (id === activeTab) return;
+    lastTabRef.current = id;
     setTabFading(true);
     setActiveTab(id);
     setDepartment(toDepartmentId(id));
-    tabRefs.current[id]?.scrollIntoView({
-      inline: "nearest",
-      block: "nearest",
-    });
+    const row = tabRowRef.current;
+    const tab = tabRefs.current[id];
+    if (row && tab) {
+      row.scrollTo({
+        left: Math.max(0, tab.offsetLeft - 20),
+        behavior: "smooth",
+      });
+    }
+    if (panelsWrapRef.current) panelsWrapRef.current.scrollLeft = 0;
+    if (scrollBodyRef.current) scrollBodyRef.current.scrollLeft = 0;
     window.requestAnimationFrame(() => {
+      if (panelsWrapRef.current) panelsWrapRef.current.scrollLeft = 0;
+      if (scrollBodyRef.current) scrollBodyRef.current.scrollLeft = 0;
       window.requestAnimationFrame(() => setTabFading(false));
     });
   };
@@ -538,9 +562,15 @@ export function MenuDrawer({
         </div>
 
         {/* Panels wrapper below TOP ROW */}
-        <div className="relative flex-1 overflow-hidden flex flex-col">
+        <div
+          ref={panelsWrapRef}
+          className="relative flex-1 overflow-hidden overflow-x-hidden flex flex-col"
+        >
         {/* Scrollable body */}
-        <div className="flex-1 overflow-y-auto overflow-x-hidden">
+        <div
+          ref={scrollBodyRef}
+          className="flex-1 overflow-y-auto overflow-x-hidden"
+        >
           {/* 2. SEARCH BAR */}
           <div className="mx-[20px] mt-[16px]">
             <button
@@ -565,6 +595,7 @@ export function MenuDrawer({
 
           {/* 3. PILL TABS */}
           <div
+            ref={tabRowRef}
             role="tablist"
             aria-label="Departments"
             className="px-[20px] pt-[16px] pb-[4px] flex items-center gap-[8px] overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
