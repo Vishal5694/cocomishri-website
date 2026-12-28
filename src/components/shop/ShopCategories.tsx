@@ -49,7 +49,7 @@ export function ShopCategories({ counts }: ShopCategoriesProps) {
 
         {/* Height ruler + expanding panels chart */}
         <div
-          className="mt-[28px] lg:mt-[56px] grid grid-cols-[44px_1fr] gap-[10px] lg:grid-cols-[86px_1fr] lg:gap-[18px] h-[var(--cm-chart-h)] [--cm-chart-h:420px] lg:[--cm-chart-h:560px]"
+          className="mt-[28px] lg:mt-[56px] grid grid-cols-[44px_1fr] gap-[10px] lg:grid-cols-[86px_1fr] lg:gap-[18px] h-[var(--cm-chart-h)] [--cm-chart-h:500px] lg:[--cm-chart-h:560px]"
         >
           {/* RULER COLUMN */}
           <div
@@ -179,7 +179,7 @@ export function ShopCategories({ counts }: ShopCategoriesProps) {
                     </span>
 
                     {isOpen ? (
-                      <span className="ml-auto rounded-full bg-[rgba(252,248,242,0.18)] border border-[rgba(252,248,242,0.5)] backdrop-blur-[6px] px-2.5 py-1 font-body font-bold text-[10px] lg:text-[11px] tracking-[0.06em] uppercase text-cream-50 whitespace-nowrap tabular-nums">
+                      <span className="hidden lg:inline-flex ml-auto rounded-full bg-[rgba(252,248,242,0.18)] border border-[rgba(252,248,242,0.5)] backdrop-blur-[6px] px-2.5 py-1 font-body font-bold text-[10px] lg:text-[11px] tracking-[0.06em] uppercase text-cream-50 whitespace-nowrap tabular-nums">
                         {countText}
                       </span>
                     ) : null}
@@ -206,7 +206,7 @@ export function ShopCategories({ counts }: ShopCategoriesProps) {
                     </div>
                   ) : (
                     /* OPEN STATE: age line, name + →, frosted type chips */
-                    <div className="pointer-events-none absolute inset-x-3.5 bottom-3.5 lg:inset-x-5 lg:bottom-5 z-20">
+                    <div className="pointer-events-none absolute inset-x-3 bottom-3 lg:inset-x-5 lg:bottom-5 z-20">
                       <p className="font-body font-bold text-[10.5px] lg:text-[11px] tracking-[0.12em] uppercase text-cream-50/85">
                         {panel.ageLine}
                       </p>
@@ -223,7 +223,7 @@ export function ShopCategories({ counts }: ShopCategoriesProps) {
                             href={`/collections/${panel.slug}?type=${slugifyType(chip)}`}
                             className={cn(
                               "min-h-[32px] lg:min-h-[34px] px-2.5 lg:px-3 rounded-full bg-[rgba(252,248,242,0.18)] border border-[rgba(252,248,242,0.5)] backdrop-blur-[6px] font-body font-bold text-[10.5px] lg:text-[11.5px] text-cream-50 inline-flex items-center hover:bg-cream-50 hover:text-cocoa-900 transition-colors",
-                              idx >= 3 && "hidden lg:inline-flex",
+                              idx >= 2 && "hidden lg:inline-flex",
                             )}
                           >
                             {chip}

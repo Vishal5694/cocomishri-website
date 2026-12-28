@@ -7,13 +7,18 @@ import { Check, Heart, Plus, Shirt, X } from "lucide-react";
 import { collectionsPageContent } from "@/content/pages/collections";
 import { cropStyle } from "@/lib/catalog/image-crop";
 import type { ProductDetail } from "@/lib/catalog/product-detail";
+import { COLOUR_SWATCHES } from "@/lib/catalog/taxonomy";
 import { cartActions } from "@/lib/cart/cart-store";
 import type { SampleProduct } from "@/lib/mock/sample-products";
 import { formatINR, siteConfig } from "@/lib/site-config";
 import { useFavourites } from "@/lib/storage/useFavourites";
+import { showToast } from "@/lib/ui/toast-store";
 import { cn } from "@/lib/utils";
 
 const SHOW_SAMPLE_PRICE = process.env.NEXT_PUBLIC_SHOW_SAMPLE_PRODUCTS === "true";
+const SWATCH_HEX_BY_NAME: Record<string, string> = Object.fromEntries(
+  COLOUR_SWATCHES.map((s) => [s.name.toLowerCase(), s.hex]),
+);
 
 export interface ProductCardProps {
   product: ProductDetail | SampleProduct;
@@ -51,12 +56,21 @@ export function ProductCard({ product, className }: ProductCardProps) {
   const badgeTone = isGiftPick ? "bg-caramel-700" : "bg-sage-700";
 
   const shortLine = sample ? product.shortLine : undefined;
-  const defaultColour = sample ? (product.colours[0] ?? "Cream") : product.colour.name;
+  const productColours = sample ? product.colours : [product.colour.name];
+  const defaultColour = productColours[0] ?? "Cream";
+  const [selectedColour, setSelectedColour] = React.useState(defaultColour);
   const isGiftCard = sample && product.type === "Gift card";
   const displayPrice = sample ? product.priceSample : product.price;
 
+  const activePrimaryImage =
+    (sample && product.colourImages?.[selectedColour]) || primaryImage;
+
+  const soldOutSet = new Set(
+    sample && product.soldOutSizes ? product.soldOutSizes : [],
+  );
+
   const sizes = sample
-    ? product.sizes.map((label) => ({ label, soldOut: false }))
+    ? product.sizes.map((label) => ({ label, soldOut: soldOutSet.has(label) }))
     : product.sizes && product.sizes.length > 0
       ? product.sizes
       : siteConfig.ageGroups.slice(0, 4).map((label) => ({
@@ -70,8 +84,8 @@ export function ProductCard({ product, className }: ProductCardProps) {
         productId: product.slug,
         slug: product.slug,
         name: product.name,
-        image: primaryImage?.src ?? "",
-        colour: defaultColour,
+        image: activePrimaryImage?.src ?? "",
+        colour: selectedColour,
         size: sizeLabel,
         unitPrice: displayPrice ?? 0,
       },
@@ -79,6 +93,11 @@ export function ProductCard({ product, className }: ProductCardProps) {
     );
     setPickerOpen(false);
     setJustAdded(true);
+    showToast({
+      message: collectionsPageContent.addedToBagLabel,
+      actionLabel: collectionsPageContent.viewBagLabel,
+      href: "/bag",
+    });
     window.setTimeout(() => setJustAdded(false), 1200);
   };
 
@@ -98,18 +117,18 @@ export function ProductCard({ product, className }: ProductCardProps) {
           href={href}
           className="block w-full h-full focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-[-2px]"
         >
-          {primaryImage?.src ? (
+          {activePrimaryImage?.src ? (
             <Image
-              src={primaryImage.src}
-              alt={primaryImage.alt || product.name}
+              src={activePrimaryImage.src}
+              alt={activePrimaryImage.alt || product.name}
               fill
               loading="lazy"
               sizes="(min-width:1024px) 260px, 45vw"
               className="object-cover transition-opacity duration-300 group-hover:opacity-0 motion-reduce:transition-none motion-reduce:group-hover:opacity-100"
               style={cropStyle(
-                primaryImage.focus,
-                "zoom" in primaryImage
-                  ? (primaryImage.zoom as number | undefined)
+                activePrimaryImage.focus,
+                "zoom" in activePrimaryImage
+                  ? (activePrimaryImage.zoom as number | undefined)
                   : undefined,
               )}
             />
@@ -173,30 +192,99 @@ export function ProductCard({ product, className }: ProductCardProps) {
             {badgeText}
           </span>
         ) : null}
+
+        {/* Desktop hover slide-up size picker */}
+        {!isGiftCard && sizes.length > 0 ? (
+          <div className="hidden lg:block absolute inset-x-2.5 bottom-2.5 z-20 rounded-[14px] bg-cream-50/95 backdrop-blur-[4px] p-[10px] shadow-sm opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:pointer-events-auto transition-all duration-200 motion-reduce:transition-none">
+            <p className="font-body font-bold text-[10px] tracking-[0.1em] uppercase text-cocoa-500">
+              {collectionsPageContent.quickAddPickSizeLabel}
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {sizes.map((s) => {
+                const chipLabel =
+                  sizes.length === 1 && /free|one size/i.test(s.label)
+                    ? collectionsPageContent.oneSizeLabel
+                    : s.label;
+                return (
+                  <button
+                    key={s.label}
+                    type="button"
+                    disabled={Boolean(s.soldOut)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleAddSize(s.label);
+                    }}
+                    className={cn(
+                      "min-h-[28px] px-2.5 rounded-full border font-body font-semibold text-[11px] transition-colors",
+                      s.soldOut
+                        ? "line-through text-cocoa-500/50 border-sand-300/70 cursor-not-allowed"
+                        : "border-sand-300 bg-cream-50 text-cocoa-900 hover:bg-cocoa-900 hover:text-cream-50 hover:border-cocoa-900 cursor-pointer",
+                    )}
+                  >
+                    {chipLabel}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
       </div>
 
       {/* Info + Quick-add "+" */}
       <div className="mt-2.5 flex items-start justify-between gap-2">
-        <Link
-          href={href}
-          className="min-w-0 flex-1 block hover:no-underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2 rounded-[4px]"
-        >
-          <h3 className="font-body font-bold text-[11px] tracking-[0.1em] uppercase text-cocoa-900 truncate group-hover:underline">
-            {product.name}
-          </h3>
-          {shortLine ? (
-            <p className="mt-0.5 font-body text-[12px] text-cocoa-500 truncate">
-              {shortLine}
+        <div className="min-w-0 flex-1">
+          <Link
+            href={href}
+            className="block hover:no-underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2 rounded-[4px]"
+          >
+            <h3 className="font-body font-bold text-[11px] tracking-[0.1em] uppercase text-cocoa-900 truncate group-hover:underline">
+              {product.name}
+            </h3>
+            {shortLine ? (
+              <p className="mt-0.5 font-body text-[12px] text-cocoa-500 truncate">
+                {shortLine}
+              </p>
+            ) : null}
+            <p className="mt-1 font-body font-bold text-[13.5px] text-cocoa-900 tabular-nums">
+              {isGiftCard || displayPrice === undefined
+                ? collectionsPageContent.chooseAmountLabel
+                : !sample || SHOW_SAMPLE_PRICE
+                  ? formatINR(displayPrice)
+                  : null}
             </p>
+          </Link>
+
+          {productColours.length > 0 ? (
+            <div className="mt-1.5 flex items-center gap-1.5">
+              {productColours.slice(0, 4).map((colour) => {
+                const hex =
+                  SWATCH_HEX_BY_NAME[colour.toLowerCase()] ?? "#E3CFB6";
+                const isSelected = selectedColour === colour;
+                return (
+                  <button
+                    key={colour}
+                    type="button"
+                    aria-label={colour}
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedColour(colour)}
+                    className={cn(
+                      "w-4 h-4 rounded-full border border-cocoa-900/20 cursor-pointer transition-transform focus-visible:outline-2 focus-visible:outline-blush-700",
+                      isSelected &&
+                        "ring-[1.5px] ring-cocoa-900 ring-offset-1 ring-offset-cream-50",
+                    )}
+                    style={{ backgroundColor: hex }}
+                  />
+                );
+              })}
+              {productColours.length > 4 ? (
+                <span className="font-body font-semibold text-[11px] text-cocoa-500">
+                  +{productColours.length - 4}
+                </span>
+              ) : null}
+            </div>
           ) : null}
-          <p className="mt-1 font-body font-bold text-[13.5px] text-cocoa-900 tabular-nums">
-            {isGiftCard || displayPrice === undefined
-              ? collectionsPageContent.chooseAmountLabel
-              : !sample || SHOW_SAMPLE_PRICE
-                ? formatINR(displayPrice)
-                : null}
-          </p>
-        </Link>
+        </div>
 
         {!isGiftCard ? (
           <button

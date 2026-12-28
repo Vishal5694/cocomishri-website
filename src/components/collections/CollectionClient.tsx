@@ -1,16 +1,15 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeftToLine, ArrowRightToLine, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, LayoutGrid, X } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ShopCategories } from "@/components/shop/ShopCategories";
 import { ShopLowerSections } from "@/components/shop/ShopExtras";
 import { ShopHero } from "@/components/shop/ShopHero";
 import { ShopMarquee } from "@/components/shop/ShopMarquee";
+import { ShopTheLookBanner } from "@/components/shop/ShopTheLookBanner";
 import { collectionsPageContent } from "@/content/pages/collections";
 import { shopPageContent } from "@/content/pages/shop";
 import {
@@ -21,8 +20,8 @@ import {
   OCCASIONS,
   OCCASION_BY_SLUG,
   TYPE_BY_SLUG,
+  getSizesForAges,
   getTypesForAges,
-  slugifyType,
   type AgeGroupId,
   type CategorySlug,
   type GenderFilter,
@@ -31,6 +30,15 @@ import {
 } from "@/lib/catalog/taxonomy";
 import type { SampleProduct } from "@/lib/mock/sample-products";
 import { cn } from "@/lib/utils";
+
+type FilterKey =
+  | "age"
+  | "type"
+  | "occasion"
+  | "colour"
+  | "size"
+  | "gender"
+  | "sort";
 
 interface CollectionClientProps {
   mode: "shop" | "collection";
@@ -51,9 +59,51 @@ export function CollectionClient({
 
   const isShopPage = mode === "shop";
   const [visibleCount, setVisibleCount] = React.useState(12);
-  const [sidebarOpen, setSidebarOpen] = React.useState(true);
-  const [gridCols, setGridCols] = React.useState<2 | 3 | 4>(3);
-  const [filterSheetOpen, setFilterSheetOpen] = React.useState(false);
+  const [gridCols, setGridCols] = React.useState<3 | 4>(4);
+  const [openFilter, setOpenFilter] = React.useState<FilterKey | null>(null);
+  const [stickyTop, setStickyTop] = React.useState(0);
+  const barRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const updateStickyTop = () => {
+      const header = document.querySelector("header");
+      if (!header) {
+        setStickyTop(0);
+        return;
+      }
+      const bottom = Math.max(0, Math.round(header.getBoundingClientRect().bottom));
+      setStickyTop(bottom);
+    };
+    updateStickyTop();
+    window.addEventListener("scroll", updateStickyTop, { passive: true });
+    window.addEventListener("resize", updateStickyTop, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateStickyTop);
+      window.removeEventListener("resize", updateStickyTop);
+    };
+  }, []);
+
+  React.useEffect(() => {
+    if (!openFilter) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenFilter(null);
+    };
+    const onPointerDown = (e: MouseEvent) => {
+      if (
+        window.innerWidth >= 1024 &&
+        barRef.current &&
+        !barRef.current.contains(e.target as Node)
+      ) {
+        setOpenFilter(null);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onPointerDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [openFilter]);
 
   const selectedAges = React.useMemo<AgeGroupId[]>(() => {
     const raw = searchParams.get("age");
@@ -73,7 +123,6 @@ export function CollectionClient({
     }
     if (rawGenderParam === "all") return null;
     if (collection?.kind === "category" && collection.category?.defaultGender) {
-      // Only show as a selected filter if it came from an old-slug redirect, not on /collections/girls or /collections/boys
       if (collection.requestedSlug === collection.canonicalSlug) {
         return null;
       }
@@ -99,6 +148,15 @@ export function CollectionClient({
 
   const selectedColour = React.useMemo<string | null>(() => {
     return searchParams.get("colour") || null;
+  }, [searchParams]);
+
+  const selectedSizes = React.useMemo<string[]>(() => {
+    const raw = searchParams.get("size");
+    if (!raw) return [];
+    return raw
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
   }, [searchParams]);
 
   const rawSortParam = searchParams.get("sort");
@@ -138,6 +196,7 @@ export function CollectionClient({
   const clearAllFilters = () => {
     router.replace(pathname, { scroll: false });
     setVisibleCount(12);
+    setOpenFilter(null);
   };
 
   // Scope products to collection (or all products on /shop)
@@ -190,6 +249,14 @@ export function CollectionClient({
     return getTypesForAges(activeAges, selectedGender);
   }, [selectedAges, collectionAges, selectedGender]);
 
+  const availableSizes = React.useMemo(() => {
+    const activeAges =
+      selectedAges.length > 0
+        ? selectedAges
+        : collectionAges.map((a) => a.id);
+    return getSizesForAges(activeAges);
+  }, [selectedAges, collectionAges]);
+
   const filteredProducts = React.useMemo(() => {
     const list = scopedProducts.filter((p) => {
       if (
@@ -212,6 +279,12 @@ export function CollectionClient({
       if (
         selectedColour &&
         !p.colours.some((c) => c.toLowerCase() === selectedColour.toLowerCase())
+      ) {
+        return false;
+      }
+      if (
+        selectedSizes.length > 0 &&
+        !selectedSizes.some((s) => p.sizes.includes(s))
       ) {
         return false;
       }
@@ -238,6 +311,7 @@ export function CollectionClient({
     selectedType,
     selectedOccasion,
     selectedColour,
+    selectedSizes,
     sortBy,
   ]);
 
@@ -246,269 +320,31 @@ export function CollectionClient({
     (selectedGender ? 1 : 0) +
     (selectedType ? 1 : 0) +
     (selectedOccasion ? 1 : 0) +
-    (selectedColour ? 1 : 0);
+    (selectedColour ? 1 : 0) +
+    selectedSizes.length;
 
-  const isBaby = collection?.canonicalSlug === "baby";
   const visibleProducts = filteredProducts.slice(0, visibleCount);
   const hasMore = visibleCount < filteredProducts.length;
-  const showLifestyleTile = filteredProducts.length >= 6;
 
-  const desktopGridClass =
-    gridCols === 2
-      ? "lg:grid-cols-2"
-      : gridCols === 4
-        ? "lg:grid-cols-4"
-        : "lg:grid-cols-3";
-
-  const renderSidebarContent = () => (
-    <div className="pb-4">
-      {/* Category links in Fraunces 24px */}
-      <nav aria-label="Categories" className="flex flex-col">
-        <Link
-          href="/shop"
-          className="font-heading font-normal text-[24px] leading-[1.55] text-cocoa-900 inline-flex items-center gap-2 hover:text-blush-700 transition-colors"
-        >
-          {isShopPage ? (
-            <span className="text-blush-500" aria-hidden="true">
-              •
-            </span>
-          ) : null}
-          <span>{collectionsPageContent.allChipLabel}</span>
-        </Link>
-        {CATEGORIES.map((cat) => {
-          const isCurrent = collection?.canonicalSlug === cat.slug;
-          return (
-            <Link
-              key={cat.slug}
-              href={`/collections/${cat.slug}`}
-              className="font-heading font-normal text-[24px] leading-[1.55] text-cocoa-900 inline-flex items-center gap-2 hover:text-blush-700 transition-colors"
-            >
-              {isCurrent ? (
-                <span className="text-blush-500" aria-hidden="true">
-                  •
-                </span>
-              ) : null}
-              <span>{cat.title}</span>
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* Age */}
-      <div className="mt-[26px]">
-        <p className="font-body font-bold text-[11px] tracking-[0.14em] uppercase text-blush-700 mb-1.5">
-          {collectionsPageContent.sidebarGroups.age}
-        </p>
-        <div className="flex flex-col items-start">
-          {collectionAges.map((age) => {
-            const active = selectedAges.includes(age.id);
-            return (
-              <button
-                key={age.id}
-                type="button"
-                onClick={() => {
-                  const next = active
-                    ? selectedAges.filter((a) => a !== age.id)
-                    : [...selectedAges, age.id];
-                  updateParams({
-                    age: next.length > 0 ? next.join(",") : "",
-                  });
-                }}
-                className={cn(
-                  "font-body font-bold text-[11px] tracking-[0.1em] uppercase leading-[2.1] inline-flex items-center gap-1.5 cursor-pointer transition-colors",
-                  active
-                    ? "text-cocoa-900"
-                    : "text-cocoa-700 hover:text-cocoa-900",
-                )}
-              >
-                {active ? (
-                  <span className="text-blush-500" aria-hidden="true">
-                    •
-                  </span>
-                ) : null}
-                <span>{age.chipLabel}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Gender (6M+ only) */}
-      {showGenderFilter ? (
-        <div className="mt-[26px]">
-          <p className="font-body font-bold text-[11px] tracking-[0.14em] uppercase text-blush-700 mb-1.5">
-            {isBaby
-              ? collectionsPageContent.sidebarGroups.genderBaby
-              : collectionsPageContent.sidebarGroups.gender}
-          </p>
-          <div className="flex flex-col items-start">
-            {collectionsPageContent.genderOptions.map((opt) => {
-              const active =
-                opt.id === "all"
-                  ? isForEveryoneSelected
-                  : selectedGender === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() =>
-                    updateParams({ gender: active ? null : opt.id })
-                  }
-                  className={cn(
-                    "font-body font-bold text-[11px] tracking-[0.1em] uppercase leading-[2.1] inline-flex items-center gap-1.5 cursor-pointer transition-colors",
-                    active
-                      ? "text-cocoa-900"
-                      : "text-cocoa-700 hover:text-cocoa-900",
-                  )}
-                >
-                  {active ? (
-                    <span className="text-blush-500" aria-hidden="true">
-                      •
-                    </span>
-                  ) : null}
-                  <span>{opt.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
-
-      {/* Type */}
-      <div className="mt-[26px]">
-        <p className="font-body font-bold text-[11px] tracking-[0.14em] uppercase text-blush-700 mb-1.5">
-          {collectionsPageContent.sidebarGroups.type}
-        </p>
-        <div className="flex flex-col items-start">
-          {availableTypes.map((typeLabel) => {
-            const active = selectedType === typeLabel;
-            return (
-              <button
-                key={typeLabel}
-                type="button"
-                onClick={() =>
-                  updateParams({
-                    type: active ? null : slugifyType(typeLabel),
-                  })
-                }
-                className={cn(
-                  "font-body font-bold text-[11px] tracking-[0.1em] uppercase leading-[2.1] inline-flex items-center gap-1.5 cursor-pointer text-left transition-colors",
-                  active
-                    ? "text-cocoa-900"
-                    : "text-cocoa-700 hover:text-cocoa-900",
-                )}
-              >
-                {active ? (
-                  <span className="text-blush-500" aria-hidden="true">
-                    •
-                  </span>
-                ) : null}
-                <span>{typeLabel}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Occasion */}
-      {collection?.kind !== "occasion" ? (
-        <div className="mt-[26px]">
-          <p className="font-body font-bold text-[11px] tracking-[0.14em] uppercase text-blush-700 mb-1.5">
-            {collectionsPageContent.sidebarGroups.occasion}
-          </p>
-          <div className="flex flex-col items-start">
-            {OCCASIONS.map((occ) => {
-              const active = selectedOccasion === occ.slug;
-              return (
-                <button
-                  key={occ.slug}
-                  type="button"
-                  onClick={() =>
-                    updateParams({ occasion: active ? null : occ.slug })
-                  }
-                  className={cn(
-                    "font-body font-bold text-[11px] tracking-[0.1em] uppercase leading-[2.1] inline-flex items-center gap-1.5 cursor-pointer text-left transition-colors",
-                    active
-                      ? "text-cocoa-900"
-                      : "text-cocoa-700 hover:text-cocoa-900",
-                  )}
-                >
-                  {active ? (
-                    <span className="text-blush-500" aria-hidden="true">
-                      •
-                    </span>
-                  ) : null}
-                  <span>{occ.title}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
-
-      {/* Colour (24px swatches) */}
-      <div className="mt-[26px]">
-        <p className="font-body font-bold text-[11px] tracking-[0.14em] uppercase text-blush-700 mb-2">
-          {collectionsPageContent.sidebarGroups.colour}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {COLOUR_SWATCHES.map((sw) => {
-            const active =
-              selectedColour?.toLowerCase() === sw.name.toLowerCase();
-            return (
-              <button
-                key={sw.name}
-                type="button"
-                aria-label={sw.name}
-                aria-pressed={active}
-                title={sw.name}
-                onClick={() =>
-                  updateParams({ colour: active ? null : sw.name })
-                }
-                className={cn(
-                  "w-6 h-6 rounded-full border border-cocoa-900/25 cursor-pointer transition-transform focus-visible:outline-2 focus-visible:outline-blush-700",
-                  active && "ring-2 ring-cocoa-900 ring-offset-2",
-                )}
-                style={{ backgroundColor: sw.hex }}
-              />
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Sort by */}
-      <div className="mt-[26px]">
-        <p className="font-body font-bold text-[11px] tracking-[0.14em] uppercase text-blush-700 mb-1.5">
-          {collectionsPageContent.sidebarGroups.sort}
-        </p>
-        <div className="flex flex-col items-start">
-          {collectionsPageContent.sortOptions.map((opt) => {
-            const active = hasExplicitSort && sortBy === opt.id;
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                onClick={() => updateParams({ sort: active ? null : opt.id })}
-                className={cn(
-                  "font-body font-bold text-[11px] tracking-[0.1em] uppercase leading-[2.1] inline-flex items-center gap-1.5 cursor-pointer transition-colors",
-                  active
-                    ? "text-cocoa-900"
-                    : "text-cocoa-700 hover:text-cocoa-900",
-                )}
-              >
-                {active ? (
-                  <span className="text-blush-500" aria-hidden="true">
-                    •
-                  </span>
-                ) : null}
-                <span>{opt.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    </div>
+  const productsById = React.useMemo(
+    () => Object.fromEntries(allProducts.map((p) => [p.id, p])),
+    [allProducts],
   );
+
+  const matchingLooks = React.useMemo(() => {
+    const filteredIds = new Set(filteredProducts.map((p) => p.id));
+    return shopPageContent.looks.filter(
+      (look) =>
+        look.hotspots.length > 0 &&
+        look.hotspots.every((spot) => filteredIds.has(spot.productId)),
+    );
+  }, [filteredProducts]);
+
+  const desktopGridClass = gridCols === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4";
+
+  const currentSortLabel =
+    collectionsPageContent.sortOptions.find((o) => o.id === sortBy)?.label ??
+    collectionsPageContent.sortOptions[0].label;
 
   const heroPhotos = collection
     ? (collectionsPageContent.heroPhotoOverrides[collection.canonicalSlug] ?? [
@@ -539,7 +375,11 @@ export function CollectionClient({
       const catAges = new Set(cat.ages);
       out[cat.slug] = allProducts.filter((p) => {
         if (!p.ageGroups.some((a) => catAges.has(a))) return false;
-        if (cat.defaultGender && p.gender !== "unisex" && p.gender !== cat.defaultGender) {
+        if (
+          cat.defaultGender &&
+          p.gender !== "unisex" &&
+          p.gender !== cat.defaultGender
+        ) {
           return false;
         }
         return true;
@@ -547,6 +387,267 @@ export function CollectionClient({
     }
     return out;
   }, [allProducts]);
+
+  const renderFilterOptions = (key: FilterKey) => {
+    if (key === "age") {
+      return (
+        <div className="flex flex-wrap gap-2">
+          {collectionAges.map((age) => {
+            const active = selectedAges.includes(age.id);
+            return (
+              <button
+                key={age.id}
+                type="button"
+                onClick={() => {
+                  const next = active
+                    ? selectedAges.filter((a) => a !== age.id)
+                    : [...selectedAges, age.id];
+                  updateParams({
+                    age: next.length > 0 ? next.join(",") : null,
+                  });
+                }}
+                className={cn(
+                  "min-h-[36px] px-3.5 rounded-full border font-body font-semibold text-[12px] transition-colors cursor-pointer",
+                  active
+                    ? "bg-cocoa-900 text-cream-50 border-cocoa-900"
+                    : "bg-cream-50 text-cocoa-900 border-sand-300 hover:border-cocoa-900",
+                )}
+              >
+                {age.chipLabel}
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
+
+    if (key === "type") {
+      return (
+        <div className="flex flex-wrap gap-2 max-h-[260px] overflow-y-auto">
+          {availableTypes.map((typeName) => {
+            const active = selectedType === typeName;
+            return (
+              <button
+                key={typeName}
+                type="button"
+                onClick={() =>
+                  updateParams({ type: active ? null : typeName })
+                }
+                className={cn(
+                  "min-h-[36px] px-3.5 rounded-full border font-body font-semibold text-[12px] transition-colors cursor-pointer",
+                  active
+                    ? "bg-cocoa-900 text-cream-50 border-cocoa-900"
+                    : "bg-cream-50 text-cocoa-900 border-sand-300 hover:border-cocoa-900",
+                )}
+              >
+                {typeName}
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
+
+    if (key === "occasion") {
+      return (
+        <div className="flex flex-wrap gap-2">
+          {OCCASIONS.map((occ) => {
+            const active = selectedOccasion === occ.slug;
+            return (
+              <button
+                key={occ.slug}
+                type="button"
+                onClick={() =>
+                  updateParams({ occasion: active ? null : occ.slug })
+                }
+                className={cn(
+                  "min-h-[36px] px-3.5 rounded-full border font-body font-semibold text-[12px] transition-colors cursor-pointer",
+                  active
+                    ? "bg-cocoa-900 text-cream-50 border-cocoa-900"
+                    : "bg-cream-50 text-cocoa-900 border-sand-300 hover:border-cocoa-900",
+                )}
+              >
+                {occ.title}
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
+
+    if (key === "colour") {
+      return (
+        <div className="flex flex-wrap gap-2.5">
+          {COLOUR_SWATCHES.map((sw) => {
+            const active =
+              selectedColour?.toLowerCase() === sw.name.toLowerCase();
+            return (
+              <button
+                key={sw.name}
+                type="button"
+                onClick={() =>
+                  updateParams({ colour: active ? null : sw.name })
+                }
+                className={cn(
+                  "min-h-[36px] pl-2 pr-3 rounded-full border inline-flex items-center gap-2 font-body font-semibold text-[12px] transition-colors cursor-pointer",
+                  active
+                    ? "bg-cocoa-900 text-cream-50 border-cocoa-900"
+                    : "bg-cream-50 text-cocoa-900 border-sand-300 hover:border-cocoa-900",
+                )}
+              >
+                <span
+                  className="w-4 h-4 rounded-full border border-cocoa-900/20 shrink-0"
+                  style={{ backgroundColor: sw.hex }}
+                  aria-hidden="true"
+                />
+                <span>{sw.name}</span>
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
+
+    if (key === "size") {
+      return (
+        <div className="flex flex-wrap gap-2">
+          {availableSizes.map((size) => {
+            const active = selectedSizes.includes(size);
+            return (
+              <button
+                key={size}
+                type="button"
+                onClick={() => {
+                  const next = active
+                    ? selectedSizes.filter((s) => s !== size)
+                    : [...selectedSizes, size];
+                  updateParams({
+                    size: next.length > 0 ? next.join(",") : null,
+                  });
+                }}
+                className={cn(
+                  "min-h-[36px] px-3.5 rounded-full border font-body font-semibold text-[12px] transition-colors cursor-pointer",
+                  active
+                    ? "bg-cocoa-900 text-cream-50 border-cocoa-900"
+                    : "bg-cream-50 text-cocoa-900 border-sand-300 hover:border-cocoa-900",
+                )}
+              >
+                {size}
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
+
+    if (key === "gender") {
+      return (
+        <div className="flex flex-wrap gap-2">
+          {collectionsPageContent.genderOptions.map((opt) => {
+            const active =
+              opt.id === "all"
+                ? isForEveryoneSelected
+                : selectedGender === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() =>
+                  updateParams({ gender: active ? null : opt.id })
+                }
+                className={cn(
+                  "min-h-[36px] px-3.5 rounded-full border font-body font-semibold text-[12px] transition-colors cursor-pointer",
+                  active
+                    ? "bg-cocoa-900 text-cream-50 border-cocoa-900"
+                    : "bg-cream-50 text-cocoa-900 border-sand-300 hover:border-cocoa-900",
+                )}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      );
+    }
+
+    return (
+      <div className="flex flex-col gap-1">
+        {collectionsPageContent.sortOptions.map((opt) => {
+          const active = sortBy === opt.id;
+          return (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => {
+                updateParams({ sort: opt.id === "featured" ? null : opt.id });
+                setOpenFilter(null);
+              }}
+              className={cn(
+                "w-full text-left px-3 py-2 rounded-[10px] font-body text-[13px] transition-colors cursor-pointer",
+                active
+                  ? "bg-cocoa-900 text-cream-50 font-bold"
+                  : "text-cocoa-900 hover:bg-sand-100",
+              )}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const clearGroup = (key: FilterKey) => {
+    if (key === "age") updateParams({ age: null });
+    else if (key === "type") updateParams({ type: null });
+    else if (key === "occasion") updateParams({ occasion: null });
+    else if (key === "colour") updateParams({ colour: null });
+    else if (key === "size") updateParams({ size: null });
+    else if (key === "gender") updateParams({ gender: null });
+    else if (key === "sort") updateParams({ sort: null });
+  };
+
+  const filterPills: { key: FilterKey; label: string; count: number }[] = [
+    {
+      key: "age",
+      label: collectionsPageContent.sidebarGroups.age,
+      count: selectedAges.length,
+    },
+    {
+      key: "type",
+      label: collectionsPageContent.sidebarGroups.type,
+      count: selectedType ? 1 : 0,
+    },
+    {
+      key: "occasion",
+      label: collectionsPageContent.sidebarGroups.occasion,
+      count: selectedOccasion ? 1 : 0,
+    },
+    {
+      key: "colour",
+      label: collectionsPageContent.sidebarGroups.colour,
+      count: selectedColour ? 1 : 0,
+    },
+    {
+      key: "size",
+      label: collectionsPageContent.sidebarGroups.size,
+      count: selectedSizes.length,
+    },
+    ...(showGenderFilter
+      ? [
+          {
+            key: "gender" as const,
+            label: collectionsPageContent.sidebarGroups.gender,
+            count: selectedGender || isForEveryoneSelected ? 1 : 0,
+          },
+        ]
+      : []),
+  ];
+
+  const filterSheetTitle =
+    openFilter === "sort"
+      ? collectionsPageContent.sidebarGroups.sort
+      : filterPills.find((p) => p.key === openFilter)?.label ?? "";
 
   return (
     <div className="bg-cream-50">
@@ -578,164 +679,283 @@ export function CollectionClient({
       {/* 3) EXPANDING PANELS WITH HEIGHT RULER (/shop only) */}
       {isShopPage ? <ShopCategories counts={categoryCounts} /> : null}
 
-      {/* 4) TOOLBAR */}
-      <section id="collection-grid" className="pt-6 lg:pt-8">
-        <Container>
-          <div className="pb-3.5 border-b border-sand-300 flex items-center justify-between gap-4">
-            {/* Left: desktop Hide/Show filters toggle, phone Filter (n) pill */}
-            <div>
-              <button
-                type="button"
-                onClick={() => setSidebarOpen((s) => !s)}
-                className="hidden lg:inline-flex items-center gap-1.5 font-body font-bold text-[11px] tracking-[0.12em] uppercase text-cocoa-900 underline underline-offset-4 hover:text-blush-700 cursor-pointer min-h-[36px]"
-              >
-                {sidebarOpen ? (
-                  <>
-                    <ArrowLeftToLine size={14} aria-hidden="true" />
-                    <span>{collectionsPageContent.hideFiltersLabel}</span>
-                  </>
-                ) : (
-                  <>
-                    <ArrowRightToLine size={14} aria-hidden="true" />
-                    <span>{collectionsPageContent.showFiltersLabel}</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setFilterSheetOpen(true)}
-                className="lg:hidden min-h-[40px] px-4 rounded-full border border-sand-300 bg-cream-50 inline-flex items-center gap-1.5 font-body font-bold text-[11px] tracking-[0.1em] uppercase text-cocoa-900"
-              >
-                <SlidersHorizontal size={13} aria-hidden="true" />
-                <span>
-                  {collectionsPageContent.filterButtonLabel}
-                  {activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
-                </span>
-              </button>
-            </div>
-
-            {/* Centre: piece count */}
-            <p className="font-body font-bold text-[11px] tracking-[0.12em] uppercase text-cocoa-500 tabular-nums">
-              {filteredProducts.length}{" "}
-              {filteredProducts.length === 1
-                ? collectionsPageContent.piecesUnitSingular
-                : collectionsPageContent.piecesUnitPlural}
-            </p>
-
-            {/* Right (desktop only): Grid 2/3/4 slider */}
-            <div className="hidden lg:flex items-center gap-3">
-              <label
-                htmlFor="grid-cols-slider"
-                className="font-body font-bold text-[11px] tracking-[0.12em] uppercase text-cocoa-700"
-              >
-                {collectionsPageContent.gridLabel}
-              </label>
-              <input
-                id="grid-cols-slider"
-                type="range"
-                min={2}
-                max={4}
-                step={1}
-                value={gridCols}
-                onChange={(e) =>
-                  setGridCols(Number(e.target.value) as 2 | 3 | 4)
-                }
-                aria-label={`${collectionsPageContent.gridLabel} columns`}
-                className="w-20 accent-cocoa-900 cursor-pointer"
-              />
-            </div>
-          </div>
-        </Container>
-      </section>
-
-      {/* 5 & 6) FILTER SIDEBAR + PRODUCT GRID */}
-      <section className="pt-6 pb-10 lg:pt-8 lg:pb-14">
-        <Container>
-          <div
-            className={cn(
-              "grid grid-cols-1 items-start transition-all duration-300",
-              sidebarOpen
-                ? "lg:grid-cols-[230px_1fr] lg:gap-[40px]"
-                : "lg:grid-cols-1",
-            )}
-          >
-            {/* Desktop sidebar */}
-            {sidebarOpen ? (
-              <aside className="hidden lg:block">{renderSidebarContent()}</aside>
-            ) : null}
-
-            {/* Product grid */}
-            <div className="min-w-0">
-              {visibleProducts.length > 0 ? (
-                <>
-                  <div
-                    className={cn(
-                      "grid grid-cols-2 gap-x-[10px] gap-y-[22px] lg:gap-x-[18px] lg:gap-y-[34px]",
-                      desktopGridClass,
-                    )}
-                  >
-                    {visibleProducts.map((product, index) => (
-                      <React.Fragment key={product.slug}>
-                        {index === 2 && showLifestyleTile ? (
-                          <div className="relative rounded-[14px] overflow-hidden bg-sand-100 aspect-[4/5] lg:aspect-auto lg:row-span-2 lg:min-h-[260px]">
-                            <Image
-                              src={shopPageContent.lifestyleTile.photo}
-                              alt={shopPageContent.lifestyleTile.alt}
-                              fill
-                              sizes="(min-width: 1024px) 30vw, 45vw"
-                              className="object-cover"
-                            />
-                            <div
-                              aria-hidden="true"
-                              className="absolute inset-0"
-                              style={{
-                                background:
-                                  "linear-gradient(to top, rgba(46,22,3,0.75) 0%, transparent 60%)",
-                              }}
-                            />
-                            <p className="absolute left-4 right-4 bottom-4 lg:left-6 lg:right-6 lg:bottom-6 font-heading italic text-[17px] lg:text-[26px] leading-snug text-cream-50">
-                              {shopPageContent.lifestyleTile.quote}
-                            </p>
-                          </div>
-                        ) : null}
-                        <ProductCard product={product} />
-                      </React.Fragment>
-                    ))}
-                  </div>
-
-                  {hasMore ? (
-                    <div className="mt-10 flex justify-center">
+      {/* 4) STICKY FILTER BAR + 4-COL GRID */}
+      <div id="collection-grid" className="relative">
+        {/* Sticky filter bar */}
+        <div
+          ref={barRef}
+          className="sticky z-30 bg-cream-50 border-b border-sand-300 py-3 transition-[top] duration-150"
+          style={{ top: stickyTop }}
+        >
+          <Container>
+            <div className="flex items-center justify-between gap-3">
+              {/* Left: Filter pills */}
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar min-w-0 py-0.5">
+                {filterPills.map((pill) => {
+                  const isOpen = openFilter === pill.key;
+                  const hasActive = pill.count > 0;
+                  return (
+                    <div key={pill.key} className="relative shrink-0">
                       <button
                         type="button"
-                        onClick={() => setVisibleCount((c) => c + 12)}
-                        className="min-h-[44px] px-7 rounded-full border-[1.5px] border-cocoa-900 text-cocoa-900 font-body font-bold text-[11px] tracking-[0.12em] uppercase hover:bg-cocoa-900 hover:text-cream-50 transition-colors cursor-pointer"
+                        aria-expanded={isOpen}
+                        onClick={() =>
+                          setOpenFilter((cur) =>
+                            cur === pill.key ? null : pill.key,
+                          )
+                        }
+                        className={cn(
+                          "min-h-[36px] px-3.5 rounded-full border inline-flex items-center gap-1.5 font-body font-bold text-[12px] transition-colors cursor-pointer whitespace-nowrap",
+                          hasActive || isOpen
+                            ? "bg-cocoa-900 text-cream-50 border-cocoa-900"
+                            : "bg-cream-50 text-cocoa-900 border-sand-300 hover:border-cocoa-900",
+                        )}
                       >
-                        {collectionsPageContent.showMoreLabel}
+                        <span>{pill.label}</span>
+                        {pill.count > 0 ? (
+                          <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-blush-500 text-cream-50 font-body font-bold text-[10px] inline-flex items-center justify-center tabular-nums">
+                            {pill.count}
+                          </span>
+                        ) : (
+                          <ChevronDown size={13} aria-hidden="true" />
+                        )}
                       </button>
+
+                      {/* Desktop dropdown */}
+                      {isOpen ? (
+                        <div className="hidden lg:block absolute left-0 top-full mt-2 w-[300px] rounded-[18px] bg-cream-50 border border-sand-300 p-4 shadow-xl z-40">
+                          <div className="flex items-center justify-between mb-3">
+                            <span className="font-body font-bold text-[11px] tracking-[0.12em] uppercase text-cocoa-500">
+                              {pill.label}
+                            </span>
+                            {pill.count > 0 ? (
+                              <button
+                                type="button"
+                                onClick={() => clearGroup(pill.key)}
+                                className="font-body font-bold text-[11px] uppercase tracking-[0.08em] text-blush-700 hover:underline cursor-pointer"
+                              >
+                                {collectionsPageContent.clearLabel}
+                              </button>
+                            ) : null}
+                          </div>
+                          {renderFilterOptions(pill.key)}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Right: Piece count, Sort, Grid toggle */}
+              <div className="flex items-center gap-3 shrink-0">
+                <p className="hidden sm:block font-body font-bold text-[11px] tracking-[0.12em] uppercase text-cocoa-500 tabular-nums whitespace-nowrap">
+                  {filteredProducts.length}{" "}
+                  {filteredProducts.length === 1
+                    ? collectionsPageContent.piecesUnitSingular
+                    : collectionsPageContent.piecesUnitPlural}
+                </p>
+
+                <div className="relative">
+                  <button
+                    type="button"
+                    aria-expanded={openFilter === "sort"}
+                    onClick={() =>
+                      setOpenFilter((cur) => (cur === "sort" ? null : "sort"))
+                    }
+                    className="min-h-[36px] px-3 rounded-full border border-sand-300 bg-cream-50 hover:border-cocoa-900 inline-flex items-center gap-1.5 font-body font-bold text-[11px] tracking-[0.06em] uppercase text-cocoa-900 cursor-pointer whitespace-nowrap"
+                  >
+                    <span>
+                      {collectionsPageContent.sortButtonPrefix} {currentSortLabel}
+                    </span>
+                    <ChevronDown size={13} aria-hidden="true" />
+                  </button>
+
+                  {openFilter === "sort" ? (
+                    <div className="hidden lg:block absolute right-0 top-full mt-2 w-[240px] rounded-[18px] bg-cream-50 border border-sand-300 p-3 shadow-xl z-40">
+                      {renderFilterOptions("sort")}
                     </div>
                   ) : null}
-                </>
-              ) : (
-                <div className="rounded-[24px] bg-sand-100 px-6 py-12 text-center">
-                  <p className="font-heading font-normal text-[22px] text-cocoa-900">
-                    {collectionsPageContent.emptyHeading}
-                  </p>
-                  {activeFilterCount > 0 ? (
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setGridCols((c) => (c === 4 ? 3 : 4))}
+                  aria-label={`${collectionsPageContent.gridLabel}: ${gridCols}`}
+                  className="hidden lg:inline-flex min-h-[36px] px-3 rounded-full border border-sand-300 bg-cream-50 hover:border-cocoa-900 items-center gap-1.5 font-body font-bold text-[11px] tracking-[0.08em] uppercase text-cocoa-900 cursor-pointer whitespace-nowrap"
+                >
+                  <LayoutGrid size={13} aria-hidden="true" />
+                  <span>
+                    {collectionsPageContent.gridLabel} {gridCols}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            {/* Applied filter pills */}
+            {activeFilterCount > 0 || hasExplicitSort ? (
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                {selectedAges.map((ageId) => (
+                  <button
+                    key={ageId}
+                    type="button"
+                    onClick={() => {
+                      const next = selectedAges.filter((a) => a !== ageId);
+                      updateParams({
+                        age: next.length > 0 ? next.join(",") : null,
+                      });
+                    }}
+                    className="rounded-full bg-blush-100 text-cocoa-900 px-3 py-1 font-body font-semibold text-[12px] inline-flex items-center gap-1.5 hover:bg-blush-200 cursor-pointer"
+                  >
+                    <span>{AGE_GROUP_BY_ID[ageId].chipLabel}</span>
+                    <X size={12} aria-hidden="true" />
+                  </button>
+                ))}
+
+                {selectedType ? (
+                  <button
+                    type="button"
+                    onClick={() => updateParams({ type: null })}
+                    className="rounded-full bg-blush-100 text-cocoa-900 px-3 py-1 font-body font-semibold text-[12px] inline-flex items-center gap-1.5 hover:bg-blush-200 cursor-pointer"
+                  >
+                    <span>{selectedType}</span>
+                    <X size={12} aria-hidden="true" />
+                  </button>
+                ) : null}
+
+                {selectedOccasion ? (
+                  <button
+                    type="button"
+                    onClick={() => updateParams({ occasion: null })}
+                    className="rounded-full bg-blush-100 text-cocoa-900 px-3 py-1 font-body font-semibold text-[12px] inline-flex items-center gap-1.5 hover:bg-blush-200 cursor-pointer"
+                  >
+                    <span>
+                      {OCCASION_BY_SLUG[selectedOccasion]?.title ??
+                        selectedOccasion}
+                    </span>
+                    <X size={12} aria-hidden="true" />
+                  </button>
+                ) : null}
+
+                {selectedColour ? (
+                  <button
+                    type="button"
+                    onClick={() => updateParams({ colour: null })}
+                    className="rounded-full bg-blush-100 text-cocoa-900 px-3 py-1 font-body font-semibold text-[12px] inline-flex items-center gap-1.5 hover:bg-blush-200 cursor-pointer"
+                  >
+                    <span>{selectedColour}</span>
+                    <X size={12} aria-hidden="true" />
+                  </button>
+                ) : null}
+
+                {selectedSizes.map((size) => (
+                  <button
+                    key={size}
+                    type="button"
+                    onClick={() => {
+                      const next = selectedSizes.filter((s) => s !== size);
+                      updateParams({
+                        size: next.length > 0 ? next.join(",") : null,
+                      });
+                    }}
+                    className="rounded-full bg-blush-100 text-cocoa-900 px-3 py-1 font-body font-semibold text-[12px] inline-flex items-center gap-1.5 hover:bg-blush-200 cursor-pointer"
+                  >
+                    <span>{size}</span>
+                    <X size={12} aria-hidden="true" />
+                  </button>
+                ))}
+
+                {selectedGender || isForEveryoneSelected ? (
+                  <button
+                    type="button"
+                    onClick={() => updateParams({ gender: null })}
+                    className="rounded-full bg-blush-100 text-cocoa-900 px-3 py-1 font-body font-semibold text-[12px] inline-flex items-center gap-1.5 hover:bg-blush-200 cursor-pointer"
+                  >
+                    <span>
+                      {collectionsPageContent.genderOptions.find(
+                        (g) =>
+                          g.id === (isForEveryoneSelected ? "all" : selectedGender),
+                      )?.label ?? selectedGender}
+                    </span>
+                    <X size={12} aria-hidden="true" />
+                  </button>
+                ) : null}
+
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="ml-1 font-body font-bold text-[11px] tracking-[0.1em] uppercase text-blush-700 underline underline-offset-4 cursor-pointer"
+                >
+                  {collectionsPageContent.clearAllLabel}
+                </button>
+              </div>
+            ) : null}
+          </Container>
+        </div>
+
+        {/* Product Grid */}
+        <section className="pt-6 pb-10 lg:pt-8 lg:pb-14">
+          <Container>
+            {visibleProducts.length > 0 ? (
+              <>
+                <div
+                  className={cn(
+                    "grid grid-cols-2 gap-x-[10px] gap-y-[22px] lg:gap-x-[18px] lg:gap-y-[30px]",
+                    desktopGridClass,
+                  )}
+                >
+                  {visibleProducts.map((product, index) => {
+                    const lookIndex =
+                      (index + 1) % 8 === 0
+                        ? Math.floor((index + 1) / 8) - 1
+                        : -1;
+                    const lookForSlot =
+                      lookIndex >= 0 ? matchingLooks[lookIndex] : undefined;
+
+                    return (
+                      <React.Fragment key={product.slug}>
+                        <ProductCard product={product} />
+                        {lookForSlot ? (
+                          <ShopTheLookBanner
+                            look={lookForSlot}
+                            productsById={productsById}
+                          />
+                        ) : null}
+                      </React.Fragment>
+                    );
+                  })}
+                </div>
+
+                {hasMore ? (
+                  <div className="mt-10 flex justify-center">
                     <button
                       type="button"
-                      onClick={clearAllFilters}
-                      className="mt-5 min-h-[44px] px-6 rounded-full bg-cocoa-900 text-cream-50 font-body font-bold text-[11px] tracking-[0.12em] uppercase hover:bg-cocoa-700 transition-colors cursor-pointer"
+                      onClick={() => setVisibleCount((c) => c + 12)}
+                      className="min-h-[44px] px-7 rounded-full border-[1.5px] border-cocoa-900 text-cocoa-900 font-body font-bold text-[11px] tracking-[0.12em] uppercase hover:bg-cocoa-900 hover:text-cream-50 transition-colors cursor-pointer"
                     >
-                      {collectionsPageContent.clearAllLabel}
+                      {collectionsPageContent.showMoreLabel}
                     </button>
-                  ) : null}
-                </div>
-              )}
-            </div>
-          </div>
-        </Container>
-      </section>
+                  </div>
+                ) : null}
+              </>
+            ) : (
+              <div className="rounded-[24px] bg-sand-100 px-6 py-12 text-center">
+                <p className="font-heading font-normal text-[22px] text-cocoa-900">
+                  {collectionsPageContent.emptyHeading}
+                </p>
+                {activeFilterCount > 0 ? (
+                  <button
+                    type="button"
+                    onClick={clearAllFilters}
+                    className="mt-5 min-h-[44px] px-6 rounded-full bg-cocoa-900 text-cream-50 font-body font-bold text-[11px] tracking-[0.12em] uppercase hover:bg-cocoa-700 transition-colors cursor-pointer"
+                  >
+                    {collectionsPageContent.clearAllLabel}
+                  </button>
+                ) : null}
+              </div>
+            )}
+          </Container>
+        </section>
+      </div>
 
       {/* 7, 8, 9, 10) LOWER SHARED SECTIONS */}
       <ShopLowerSections
@@ -771,47 +991,44 @@ export function CollectionClient({
       ) : null}
 
       {/* Phone Filter Bottom Sheet */}
-      {filterSheetOpen ? (
+      {openFilter ? (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={collectionsPageContent.filterButtonLabel}
+          aria-label={filterSheetTitle}
           className="lg:hidden fixed inset-0 z-50 bg-cocoa-900/45 flex items-end"
           onClick={(e) => {
-            if (e.target === e.currentTarget) setFilterSheetOpen(false);
+            if (e.target === e.currentTarget) setOpenFilter(null);
           }}
         >
-          <div className="w-full max-h-[85vh] rounded-t-[24px] bg-cream-50 flex flex-col overflow-hidden">
+          <div className="w-full max-h-[80vh] rounded-t-[24px] bg-cream-50 flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-5 py-4 border-b border-sand-300">
               <h2 className="font-heading font-normal text-[22px] text-cocoa-900">
-                {collectionsPageContent.filterButtonLabel}
+                {filterSheetTitle}
               </h2>
               <button
                 type="button"
-                aria-label="Close filters"
-                onClick={() => setFilterSheetOpen(false)}
+                aria-label="Close"
+                onClick={() => setOpenFilter(null)}
                 className="w-11 h-11 rounded-full inline-flex items-center justify-center text-cocoa-900 hover:bg-sand-100"
               >
                 <X size={20} aria-hidden="true" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto px-5 py-4">
-              {renderSidebarContent()}
+              {renderFilterOptions(openFilter)}
             </div>
             <div className="px-5 py-4 border-t border-sand-300 bg-cream-50 flex items-center gap-3">
               <button
                 type="button"
-                onClick={() => {
-                  clearAllFilters();
-                  setFilterSheetOpen(false);
-                }}
+                onClick={() => clearGroup(openFilter)}
                 className="min-h-[44px] px-4 font-body font-bold text-[11px] tracking-[0.12em] uppercase text-cocoa-700 underline underline-offset-4"
               >
-                {collectionsPageContent.clearAllLabel}
+                {collectionsPageContent.clearLabel}
               </button>
               <button
                 type="button"
-                onClick={() => setFilterSheetOpen(false)}
+                onClick={() => setOpenFilter(null)}
                 className="flex-1 min-h-[48px] px-5 rounded-full bg-cocoa-900 text-cream-50 font-body font-bold text-[11px] tracking-[0.12em] uppercase"
               >
                 {collectionsPageContent.showPiecesPrefix}{" "}

@@ -295,4 +295,32 @@ export const shopPageContent = {
       alt: "Family matching outfits",
     },
   } as Record<string, { src: string; alt: string }>,
+
+  looks:
+    process.env.NEXT_PUBLIC_SHOW_SAMPLE_PRODUCTS === "true"
+      ? [
+          {
+            id: "sunny-days-soft-layers",
+            eyebrow: "Shop the look",
+            titlePrefix: "Sunny days, ",
+            titleItalic: "soft layers.",
+            photo: {
+              src: asset("/images/shop/cloth-toddler-girls.avif"),
+              alt: "Yellow polka-dot jackets and a printed frock on a rack",
+            },
+            hotspots: [
+              { x: 32, y: 42, productId: "sample-toddler-coord-girl" },
+              { x: 56, y: 54, productId: "sample-product-4" },
+              { x: 74, y: 38, productId: "sample-toddler-tee" },
+            ],
+          },
+        ]
+      : ([] as ReadonlyArray<{
+          id: string;
+          eyebrow: string;
+          titlePrefix: string;
+          titleItalic: string;
+          photo: { src: string; alt: string };
+          hotspots: ReadonlyArray<{ x: number; y: number; productId: string }>;
+        }>),
 } as const;

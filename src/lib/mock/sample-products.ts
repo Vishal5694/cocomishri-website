@@ -1,4 +1,9 @@
-import type { AgeGroupId, CategorySlug } from "@/lib/catalog/taxonomy";
+import {
+  SIZES_BY_AGE_GROUP,
+  getSizesForAges,
+  type AgeGroupId,
+  type CategorySlug,
+} from "@/lib/catalog/taxonomy";
 
 export interface SampleImage {
   src: string;
@@ -16,7 +21,9 @@ export interface SampleProduct {
   image: string;
   imageObj?: SampleImage;
   hoverImage?: SampleImage;
+  colourImages?: Record<string, SampleImage>;
   sizes: readonly string[];
+  soldOutSizes?: readonly string[];
   colours: readonly string[];
   category: CategorySlug;
   ageGroups: readonly AgeGroupId[];
@@ -33,28 +40,8 @@ export interface SampleProduct {
 const u = (id: string) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&q=80`;
 
-export const SIZES_BY_AGE_GROUP: Record<AgeGroupId, readonly string[]> = {
-  preemie: ["Preemie"],
-  "0-3m": ["0–3M"],
-  "3-6m": ["3–6M"],
-  "6-12m": ["6–9M", "9–12M"],
-  "1-5y": ["1–2Y", "2–3Y", "3–4Y", "4–5Y"],
-  "5-12y": ["5–6Y", "6–7Y", "7–8Y", "8–10Y", "10–12Y"],
-};
-
-export function sizesForAgeGroups(ageGroups: readonly AgeGroupId[]): string[] {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const ag of ageGroups) {
-    for (const s of SIZES_BY_AGE_GROUP[ag]) {
-      if (!seen.has(s)) {
-        seen.add(s);
-        out.push(s);
-      }
-    }
-  }
-  return out;
-}
+export { SIZES_BY_AGE_GROUP };
+export const sizesForAgeGroups = getSizesForAges;
 
 // Verified child-wearing-clothes photos only; each used at most twice across the catalog.
 const CHILD_PHOTOS = {

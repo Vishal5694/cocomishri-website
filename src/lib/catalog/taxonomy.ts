@@ -60,6 +60,29 @@ export const AGE_GROUP_BY_ID: Record<AgeGroupId, AgeGroupDef> = Object.fromEntri
   AGE_GROUPS.map((a) => [a.id, a]),
 ) as Record<AgeGroupId, AgeGroupDef>;
 
+export const SIZES_BY_AGE_GROUP: Record<AgeGroupId, readonly string[]> = {
+  preemie: ["Preemie"],
+  "0-3m": ["0–3M"],
+  "3-6m": ["3–6M"],
+  "6-12m": ["6–9M", "9–12M"],
+  "1-5y": ["1–2Y", "2–3Y", "3–4Y", "4–5Y"],
+  "5-12y": ["5–6Y", "6–7Y", "7–8Y", "8–10Y", "10–12Y"],
+} as const;
+
+export function getSizesForAges(ages: readonly AgeGroupId[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const ag of ages) {
+    for (const s of SIZES_BY_AGE_GROUP[ag]) {
+      if (!seen.has(s)) {
+        seen.add(s);
+        out.push(s);
+      }
+    }
+  }
+  return out;
+}
+
 export const CLOTHING_TYPES_BY_AGE: Record<AgeGroupId, readonly string[]> = {
   preemie: [
     "Side-snap bodysuits",
