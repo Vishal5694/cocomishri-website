@@ -1,0 +1,418 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Search } from "lucide-react";
+import { collectionsPageContent } from "@/content/pages/collections";
+import { shopPageContent } from "@/content/pages/shop";
+import { asset } from "@/lib/asset";
+import type { AgeGroupDef, AgeGroupId } from "@/lib/catalog/taxonomy";
+import { cn } from "@/lib/utils";
+
+export interface HeroPhoto {
+  src: string;
+  alt: string;
+  focus?: { x: number; y: number };
+  tint?: number;
+}
+
+interface ShopHeroProps {
+  isShopPage: boolean;
+  title: string;
+  introLine1: string;
+  introLine2: string;
+  photos: readonly HeroPhoto[];
+  ages: readonly AgeGroupDef[];
+  selectedAges: readonly AgeGroupId[];
+  onSelectAge: (ageId: AgeGroupId) => void;
+  onSelectNewIn: () => void;
+  pieceCount: number;
+  showGiftGuides: boolean;
+}
+
+const SPARKLES = [
+  {
+    top: "6%",
+    left: "4%",
+    size: 20,
+    colorClass: "text-caramel-700",
+    delay: "0s",
+    phoneShow: true,
+  },
+  {
+    top: "14%",
+    right: "6%",
+    size: 28,
+    colorClass: "text-sage-700",
+    delay: "1.4s",
+    phoneShow: true,
+  },
+  {
+    bottom: "18%",
+    left: "8%",
+    size: 16,
+    colorClass: "text-blush-500",
+    delay: "2.8s",
+    phoneShow: true,
+  },
+  {
+    top: "32%",
+    right: "2%",
+    size: 14,
+    colorClass: "text-caramel-700",
+    delay: "3.9s",
+    phoneShow: false,
+  },
+  {
+    bottom: "6%",
+    left: "24%",
+    size: 24,
+    colorClass: "text-sage-700",
+    delay: "4.8s",
+    phoneShow: false,
+  },
+] as const;
+
+function photoBgStyle(photo: HeroPhoto): React.CSSProperties {
+  const tint = photo.tint ?? 0.18;
+  return {
+    backgroundImage: `linear-gradient(rgba(69,33,4,${tint}), rgba(69,33,4,${tint})), url("${photo.src}")`,
+  };
+}
+
+export function ShopHero({
+  isShopPage,
+  title,
+  introLine1,
+  introLine2,
+  photos,
+  ages,
+  selectedAges,
+  onSelectAge,
+  onSelectNewIn,
+  pieceCount,
+  showGiftGuides,
+}: ShopHeroProps) {
+  const router = useRouter();
+  const [query, setQuery] = React.useState("");
+  const [photoA, setPhotoA] = React.useState(0);
+  const [photoB, setPhotoB] = React.useState(photos.length > 1 ? 1 : 0);
+  const [showB, setShowB] = React.useState(false);
+
+  const heroCopy = shopPageContent.hero;
+  const isLongTitle = title.length > 9;
+
+  // Preload photos 1 & 2 only after mount, then cross-fade every 6s
+  React.useEffect(() => {
+    if (photos.length <= 1) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+
+    let step = 0;
+    const preloadTimer = window.setTimeout(() => {
+      photos.slice(1).forEach((p) => {
+        const img = new window.Image();
+        img.src = p.src;
+      });
+    }, 800);
+
+    const cycle = window.setInterval(() => {
+      step = (step + 1) % photos.length;
+      setShowB((prev) => {
+        const nextShowB = !prev;
+        if (nextShowB) {
+          setPhotoB(step);
+        } else {
+          setPhotoA(step);
+        }
+        return nextShowB;
+      });
+    }, 6000);
+
+    return () => {
+      window.clearTimeout(preloadTimer);
+      window.clearInterval(cycle);
+    };
+  }, [photos]);
+
+  const scrollToGrid = () => {
+    document
+      .getElementById("collection-grid")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    router.push(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/search");
+  };
+
+  const titleSizeClass = isLongTitle
+    ? "text-[clamp(44px,14vw,96px)] md:text-[clamp(64px,11vw,200px)] leading-[0.88] md:leading-[0.82]"
+    : "text-[26vw] md:text-[clamp(96px,20vw,290px)] leading-[0.86] md:leading-[0.82]";
+
+  const currentPhotoA = photos[photoA] ?? photos[0];
+  const currentPhotoB = photos[photoB] ?? photos[0];
+
+  return (
+    <section
+      data-transparent-header={true}
+      className="bg-sand-100 -mt-16 lg:-mt-[72px] pt-[calc(64px+20px)] px-4 pb-6 lg:pt-[calc(72px+36px)] lg:px-12 lg:pb-10 overflow-hidden"
+    >
+      <style>{`
+        @keyframes cm-type-drift {
+          0% { background-position: 46% 31%; }
+          100% { background-position: 54% 39%; }
+        }
+        @keyframes cm-mascot-float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-4px); }
+        }
+        @keyframes cm-sparkle-twinkle {
+          0%, 100% { opacity: 0.5; transform: scale(0.95); }
+          50% { opacity: 1; transform: scale(1.05); }
+        }
+        .cm-photo-type {
+          background-size: cover;
+          background-position: 50% 35%;
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          animation: cm-type-drift 18s ease-in-out infinite alternate;
+        }
+        @supports not (background-clip: text) {
+          .cm-photo-type {
+            color: #452104;
+            background-image: none !important;
+          }
+        }
+        .cm-mascot-float {
+          animation: cm-mascot-float 4s ease-in-out infinite;
+        }
+        .cm-sparkle-twinkle {
+          animation: cm-sparkle-twinkle 6s ease-in-out infinite;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .cm-photo-type,
+          .cm-mascot-float,
+          .cm-sparkle-twinkle {
+            animation: none !important;
+          }
+        }
+      `}</style>
+
+      <div className="max-w-[1440px] mx-auto">
+        {/* 1, 2, 3) GIANT TITLE + MASCOT + SPARKLES */}
+        <div className="relative flex justify-center items-center py-2 md:py-4">
+          {/* 5 sparkles (3 on phone) */}
+          {SPARKLES.map((sp, i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              className={cn(
+                "cm-sparkle-twinkle pointer-events-none select-none absolute leading-none",
+                sp.colorClass,
+                !sp.phoneShow && "hidden md:block",
+              )}
+              style={{
+                top: "top" in sp ? sp.top : undefined,
+                bottom: "bottom" in sp ? sp.bottom : undefined,
+                left: "left" in sp ? sp.left : undefined,
+                right: "right" in sp ? sp.right : undefined,
+                fontSize: `${sp.size}px`,
+                animationDelay: sp.delay,
+              }}
+            >
+              ✦
+            </span>
+          ))}
+
+          <div className="relative inline-block max-w-full text-center">
+            {/* Real selectable H1 */}
+            <h1
+              className={cn(
+                "cm-photo-type font-heading font-semibold tracking-[-0.02em] text-center transition-opacity duration-[800ms] motion-reduce:transition-none",
+                titleSizeClass,
+                showB ? "opacity-0" : "opacity-100",
+              )}
+              style={currentPhotoA ? photoBgStyle(currentPhotoA) : undefined}
+            >
+              {title}
+            </h1>
+
+            {/* Cross-fade overlay copy */}
+            {photos.length > 1 ? (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  "cm-photo-type pointer-events-none select-none absolute inset-0 font-heading font-semibold tracking-[-0.02em] text-center transition-opacity duration-[800ms] motion-reduce:hidden",
+                  titleSizeClass,
+                  showB ? "opacity-100" : "opacity-0",
+                )}
+                style={currentPhotoB ? photoBgStyle(currentPhotoB) : undefined}
+              >
+                {title}
+              </span>
+            ) : null}
+
+            {/* 2) Mascot peeking bottom-right */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={asset("/brand/mascot.svg")}
+              alt=""
+              aria-hidden="true"
+              className="cm-mascot-float pointer-events-none select-none absolute -right-2 -bottom-2 md:-right-5 md:-bottom-3 w-[70px] md:w-[clamp(80px,10vw,150px)] h-auto"
+            />
+          </div>
+        </div>
+
+        {/* 5) SEARCH BAR */}
+        <form
+          onSubmit={handleSearchSubmit}
+          role="search"
+          className="mt-[26px] mx-auto w-full max-w-[520px]"
+        >
+          <label htmlFor="shop-hero-search" className="sr-only">
+            {heroCopy.searchSrLabel}
+          </label>
+          <div className="flex items-center gap-3 rounded-full bg-cream-50 border-[1.5px] border-sand-300 px-[20px] py-[14px] focus-within:border-cocoa-900 transition-colors">
+            <Search
+              size={18}
+              className="text-cocoa-700 shrink-0"
+              aria-hidden="true"
+            />
+            <input
+              id="shop-hero-search"
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={heroCopy.searchPlaceholder}
+              className="w-full bg-transparent font-body text-[14px] text-cocoa-900 placeholder:text-cocoa-500 focus:outline-none"
+            />
+          </div>
+        </form>
+
+        {/* 6) AGE CHIPS */}
+        <div className="mt-[16px] flex items-center gap-2 overflow-x-auto pb-1 md:justify-center md:flex-wrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {ages.map((age) => {
+            const active = selectedAges.includes(age.id);
+            return (
+              <button
+                key={age.id}
+                type="button"
+                onClick={() => {
+                  onSelectAge(age.id);
+                  scrollToGrid();
+                }}
+                className={cn(
+                  "shrink-0 min-h-[40px] px-4 rounded-full border font-body font-bold text-[12px] tracking-[0.1em] uppercase transition-colors cursor-pointer whitespace-nowrap",
+                  active
+                    ? "bg-cocoa-900 border-cocoa-900 text-cream-50"
+                    : "bg-cream-50 border-sand-300 text-cocoa-900 hover:border-cocoa-700",
+                )}
+              >
+                {age.chipLabel}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* 7) BOTTOM ROW (3 parts) */}
+        <div className="mt-[28px] flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
+          {/* Left: breadcrumb + 2 lines */}
+          <div>
+            <nav
+              aria-label="Breadcrumb"
+              className="font-body font-bold text-[11px] tracking-[0.14em] uppercase text-blush-700 flex items-center gap-1.5"
+            >
+              <Link href="/" className="hover:text-cocoa-900">
+                {shopPageContent.breadcrumbHome}
+              </Link>
+              <span aria-hidden="true">/</span>
+              {isShopPage ? (
+                <span>{shopPageContent.breadcrumbShop}</span>
+              ) : (
+                <>
+                  <Link href="/shop" className="hover:text-cocoa-900">
+                    {shopPageContent.breadcrumbShop}
+                  </Link>
+                  <span aria-hidden="true">/</span>
+                  <span>{title}</span>
+                </>
+              )}
+            </nav>
+            <p className="mt-1.5 font-body text-[15px] leading-[1.5] text-cocoa-700">
+              {introLine1}
+            </p>
+            <p className="font-body text-[15px] leading-[1.5] text-cocoa-700">
+              {introLine2}
+            </p>
+          </div>
+
+          {/* Centre: quick buttons */}
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                onSelectNewIn();
+                scrollToGrid();
+              }}
+              className="min-h-[44px] px-4 rounded-full bg-cocoa-900 text-cream-50 font-body font-bold text-[11px] tracking-[0.1em] uppercase hover:bg-cocoa-700 transition-colors cursor-pointer"
+            >
+              {heroCopy.quickLinks.newIn}
+            </button>
+            {showGiftGuides ? (
+              <a
+                href="#gift-guides"
+                className="min-h-[44px] px-4 rounded-full border border-sand-300 bg-cream-50 text-cocoa-900 font-body font-bold text-[11px] tracking-[0.1em] uppercase inline-flex items-center hover:border-cocoa-700 transition-colors"
+              >
+                {heroCopy.quickLinks.giftGuides}
+              </a>
+            ) : (
+              <Link
+                href="/shop#gift-guides"
+                className="min-h-[44px] px-4 rounded-full border border-sand-300 bg-cream-50 text-cocoa-900 font-body font-bold text-[11px] tracking-[0.1em] uppercase inline-flex items-center hover:border-cocoa-700 transition-colors"
+              >
+                {heroCopy.quickLinks.giftGuides}
+              </Link>
+            )}
+            <Link
+              href="/size-finder"
+              className="min-h-[44px] px-4 rounded-full border border-sand-300 bg-cream-50 text-cocoa-900 font-body font-bold text-[11px] tracking-[0.1em] uppercase inline-flex items-center hover:border-cocoa-700 transition-colors"
+            >
+              {heroCopy.quickLinks.findSize}
+            </Link>
+            <a
+              href="#shop-occasions-heading"
+              className="min-h-[44px] px-4 rounded-full border border-sand-300 bg-cream-50 text-cocoa-900 font-body font-bold text-[11px] tracking-[0.1em] uppercase inline-flex items-center hover:border-cocoa-700 transition-colors"
+            >
+              {heroCopy.quickLinks.occasions}
+            </a>
+          </div>
+
+          {/* Right: live count + Scroll to shop ↓ */}
+          <div className="lg:text-right">
+            <p className="font-heading font-normal text-[30px] leading-tight text-cocoa-900 tabular-nums">
+              {pieceCount}{" "}
+              {pieceCount === 1
+                ? collectionsPageContent.piecesUnitSingular
+                : collectionsPageContent.piecesUnitPlural}
+            </p>
+            <button
+              type="button"
+              onClick={scrollToGrid}
+              className="mt-0.5 font-body font-bold text-[11px] tracking-[0.12em] uppercase text-cocoa-700 hover:text-cocoa-900 cursor-pointer"
+            >
+              {heroCopy.scrollToShop}
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

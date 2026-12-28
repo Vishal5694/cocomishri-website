@@ -8,6 +8,7 @@ import { ArrowLeftToLine, ArrowRightToLine, SlidersHorizontal, X } from "lucide-
 import { Container } from "@/components/layout/Container";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ShopLowerSections } from "@/components/shop/ShopExtras";
+import { ShopHero } from "@/components/shop/ShopHero";
 import { ShopMarquee } from "@/components/shop/ShopMarquee";
 import { collectionsPageContent } from "@/content/pages/collections";
 import { shopPageContent } from "@/content/pages/shop";
@@ -508,93 +509,46 @@ export function CollectionClient({
     </div>
   );
 
-  const bandImage =
+  const heroPhotos =
     (collection
-      ? collectionsPageContent.bandImageOverrides[collection.canonicalSlug]
-      : undefined) ?? shopPageContent.band.image;
+      ? collectionsPageContent.heroPhotoOverrides[collection.canonicalSlug]
+      : undefined) ?? shopPageContent.hero.photos;
+
+  const heroTitle = isShopPage
+    ? shopPageContent.hero.title
+    : (collection?.title ?? shopPageContent.hero.title);
+
+  const heroIntro1 = isShopPage
+    ? shopPageContent.hero.introLine1
+    : intro || shopPageContent.hero.introLine1;
+
+  const heroIntro2 = isShopPage
+    ? shopPageContent.hero.introLine2
+    : collectionsPageContent.heroTestLine;
 
   return (
     <div className="bg-cream-50">
-      {/* 1) TITLE BAND (light photo band, home-style transparent header) */}
-      <section
-        data-transparent-header={true}
-        className="relative overflow-hidden bg-cream-50 min-h-[360px] lg:min-h-[420px] flex flex-col justify-end -mt-16 lg:-mt-[72px] pt-[calc(64px+26px)] px-[16px] pb-[30px] lg:pt-[calc(72px+44px)] lg:px-[48px] lg:pb-[46px]"
-      >
-        <Image
-          src={bandImage.src}
-          alt={bandImage.alt}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-          style={{
-            objectPosition: `${bandImage.focus?.x ?? 60}% ${bandImage.focus?.y ?? 35}%`,
-          }}
-        />
-        {/* Cream wash overlay for contrast */}
-        <div
-          aria-hidden="true"
-          className="lg:hidden absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(252,248,242,.55) 0%, rgba(252,248,242,.92) 55%, rgba(252,248,242,.96) 100%)",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="hidden lg:block absolute inset-0 pointer-events-none"
-          style={{
-            background:
-              "linear-gradient(90deg, rgba(252,248,242,.94) 0%, rgba(252,248,242,.80) 38%, rgba(252,248,242,0) 70%)",
-          }}
-        />
-
-        <div className="relative z-10 w-full max-w-[1440px] mx-auto">
-          <nav
-            aria-label="Breadcrumb"
-            className="font-body text-[11px] tracking-[0.12em] uppercase text-cocoa-700 flex items-center gap-1.5"
-          >
-            <Link href="/" className="hover:text-cocoa-900">
-              {shopPageContent.breadcrumbHome}
-            </Link>
-            <span aria-hidden="true">/</span>
-            {isShopPage ? (
-              <span className="text-cocoa-900">
-                {shopPageContent.breadcrumbShop}
-              </span>
-            ) : (
-              <>
-                <Link href="/shop" className="hover:text-cocoa-900">
-                  {shopPageContent.breadcrumbShop}
-                </Link>
-                <span aria-hidden="true">/</span>
-                <span className="text-cocoa-900">{collection?.title}</span>
-              </>
-            )}
-          </nav>
-
-          <div className="mt-4 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
-            <h1 className="font-heading font-medium text-[46px] lg:text-[96px] leading-none tracking-[-0.02em] text-cocoa-900">
-              {isShopPage ? (
-                <>
-                  {shopPageContent.titlePrefix}
-                  <em className="italic text-blush-700">
-                    {shopPageContent.titleItalic}
-                  </em>
-                </>
-              ) : (
-                collection?.title
-              )}
-            </h1>
-
-            {intro ? (
-              <p className="font-body text-[13.5px] leading-[1.5] text-cocoa-700 max-w-[340px] lg:text-right">
-                {intro}
-              </p>
-            ) : null}
-          </div>
-        </div>
-      </section>
+      {/* 1) GIANT TYPE WITH PHOTO INSIDE (Option E+) */}
+      <ShopHero
+        isShopPage={isShopPage}
+        title={heroTitle}
+        introLine1={heroIntro1}
+        introLine2={heroIntro2}
+        photos={heroPhotos}
+        ages={collectionAges}
+        selectedAges={selectedAges}
+        onSelectAge={(ageId) => {
+          const active = selectedAges.includes(ageId);
+          const next = active ? [] : [ageId];
+          updateParams({
+            age: next.join(","),
+            gender: !AGE_GROUP_BY_ID[ageId].hasGender ? "all" : null,
+          });
+        }}
+        onSelectNewIn={() => updateParams({ sort: "newest" })}
+        pieceCount={filteredProducts.length}
+        showGiftGuides={isShopPage || collection?.kind === "guide"}
+      />
 
       {/* 2) MOVING STRIP (MARQUEE) */}
       <ShopMarquee />
@@ -662,8 +616,8 @@ export function CollectionClient({
         </section>
       ) : null}
 
-      {/* 4) TOOLBAR + CHIPS */}
-      <section className="pt-6 lg:pt-8">
+      {/* 4) TOOLBAR */}
+      <section id="collection-grid" className="pt-6 lg:pt-8">
         <Container>
           <div className="pb-3.5 border-b border-sand-300 flex items-center justify-between gap-4">
             {/* Left: desktop Hide/Show filters toggle, phone Filter (n) pill */}
@@ -729,92 +683,6 @@ export function CollectionClient({
                 className="w-20 accent-cocoa-900 cursor-pointer"
               />
             </div>
-          </div>
-
-          {/* Age chips row */}
-          <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <button
-              type="button"
-              onClick={() => updateParams({ age: "", gender: "all" })}
-              className={cn(
-                "shrink-0 min-h-[36px] px-3.5 rounded-full border font-body font-bold text-[11px] tracking-[0.1em] uppercase transition-colors cursor-pointer whitespace-nowrap",
-                selectedAges.length === 0 && !selectedGender
-                  ? "bg-cocoa-900 border-cocoa-900 text-cream-50"
-                  : "bg-cream-50 border-sand-300 text-cocoa-900 hover:border-cocoa-700",
-              )}
-            >
-              {collectionsPageContent.allChipLabel}
-            </button>
-
-            {collectionAges.map((age) => {
-              if (isBaby && age.id === "6-12m") {
-                const girlActive =
-                  selectedAges.includes("6-12m") && selectedGender === "girl";
-                const boyActive =
-                  selectedAges.includes("6-12m") && selectedGender === "boy";
-                return (
-                  <React.Fragment key={age.id}>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateParams({
-                          age: girlActive ? "" : "6-12m",
-                          gender: girlActive ? "all" : "girl",
-                        })
-                      }
-                      className={cn(
-                        "shrink-0 min-h-[36px] px-3.5 rounded-full border font-body font-bold text-[11px] tracking-[0.1em] uppercase transition-colors cursor-pointer whitespace-nowrap",
-                        girlActive
-                          ? "bg-cocoa-900 border-cocoa-900 text-cream-50"
-                          : "bg-cream-50 border-sand-300 text-cocoa-900 hover:border-cocoa-700",
-                      )}
-                    >
-                      {collectionsPageContent.babyGirl6to12Label}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateParams({
-                          age: boyActive ? "" : "6-12m",
-                          gender: boyActive ? "all" : "boy",
-                        })
-                      }
-                      className={cn(
-                        "shrink-0 min-h-[36px] px-3.5 rounded-full border font-body font-bold text-[11px] tracking-[0.1em] uppercase transition-colors cursor-pointer whitespace-nowrap",
-                        boyActive
-                          ? "bg-cocoa-900 border-cocoa-900 text-cream-50"
-                          : "bg-cream-50 border-sand-300 text-cocoa-900 hover:border-cocoa-700",
-                      )}
-                    >
-                      {collectionsPageContent.babyBoy6to12Label}
-                    </button>
-                  </React.Fragment>
-                );
-              }
-
-              const active = selectedAges.includes(age.id);
-              return (
-                <button
-                  key={age.id}
-                  type="button"
-                  onClick={() => {
-                    const next = active ? [] : [age.id];
-                    updateParams({
-                      age: next.join(","),
-                      gender: !age.hasGender ? "all" : null,
-                    });
-                  }}
-                  className={cn(
-                    "shrink-0 min-h-[36px] px-3.5 rounded-full border font-body font-bold text-[11px] tracking-[0.1em] uppercase transition-colors cursor-pointer whitespace-nowrap",
-                    active
-                      ? "bg-cocoa-900 border-cocoa-900 text-cream-50"
-                      : "bg-cream-50 border-sand-300 text-cocoa-900 hover:border-cocoa-700",
-                  )}
-                >
-                  {age.chipLabel}
-                </button>
-              );
-            })}
           </div>
         </Container>
       </section>

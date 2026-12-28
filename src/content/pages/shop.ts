@@ -21,6 +21,42 @@ export const shopPageContent = {
     },
   },
 
+  hero: {
+    title: "Shop all",
+    photos: [
+      {
+        src: asset("/images/home/hero/hero-dreams.webp"),
+        alt: "Child sleeping peacefully in soft cotton",
+        focus: { x: 50, y: 35 },
+        tint: 0.18,
+      },
+      {
+        src: asset("/images/home/hero/hero-sweet.webp"),
+        alt: "Baby in soft cream cotton clothing",
+        focus: { x: 50, y: 35 },
+        tint: 0.28,
+      },
+      {
+        src: asset("/images/home/hero/hero-thread.webp"),
+        alt: "Toddler in soft woven cotton outfit",
+        focus: { x: 50, y: 35 },
+        tint: 0.22,
+      },
+    ],
+    searchPlaceholder: "Search rompers, dresses, gifts…",
+    searchSrLabel: "Search the shop",
+    introLine1: "Soft clothes for every little age.",
+    introLine2:
+      "Every piece passes one test: would we put this on our Mishri?",
+    quickLinks: {
+      newIn: "New in",
+      giftGuides: "Gift guides",
+      findSize: "Find their size",
+      occasions: "Occasions",
+    },
+    scrollToShop: "Scroll to shop ↓",
+  },
+
   marqueeItems: [
     "Free shipping on all prepaid orders",
     `Easy ${siteConfig.returns.windowDays}-day returns and exchanges`,

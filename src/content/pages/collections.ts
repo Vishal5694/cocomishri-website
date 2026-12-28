@@ -72,5 +72,16 @@ export const collectionsPageContent = {
     string,
     { src: string; alt: string; focus?: { x: number; y: number } }
   >,
+  heroPhotoOverrides: {} as Record<
+    string,
+    readonly {
+      src: string;
+      alt: string;
+      focus?: { x: number; y: number };
+      tint?: number;
+    }[]
+  >,
+  heroTestLine:
+    "Every piece passes one test: would we put this on our Mishri?",
   placeholderNote: "This page is coming soon.",
 } as const;
