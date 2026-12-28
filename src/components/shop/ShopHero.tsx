@@ -117,6 +117,12 @@ export function ShopHero({
 }: ShopHeroProps) {
   const router = useRouter();
   const heroRef = React.useRef<HTMLElement>(null);
+  const titleWrapRef = React.useRef<HTMLDivElement>(null);
+  const phoneMascotSlotRef = React.useRef<HTMLSpanElement>(null);
+  const [phoneMascotPos, setPhoneMascotPos] = React.useState<{
+    left: number;
+    top: number;
+  } | null>(null);
   const [query, setQuery] = React.useState("");
   const [photoA, setPhotoA] = React.useState(0);
   const [photoB, setPhotoB] = React.useState(photos.length > 1 ? 1 : 0);
@@ -165,6 +171,31 @@ export function ShopHero({
       window.clearInterval(cycle);
     };
   }, [photos]);
+
+  React.useEffect(() => {
+    if (!isShopPage) return;
+    const wrap = titleWrapRef.current;
+    const slot = phoneMascotSlotRef.current;
+    if (!wrap || !slot) return;
+
+    const updatePos = () => {
+      const slotRect = slot.getBoundingClientRect();
+      if (slotRect.width === 0) return;
+      const wrapRect = wrap.getBoundingClientRect();
+      setPhoneMascotPos({
+        left: Math.round(slotRect.left - wrapRect.left),
+        top: Math.round(slotRect.top - wrapRect.top),
+      });
+    };
+
+    updatePos();
+    document.fonts?.ready.then(updatePos);
+
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(updatePos);
+    observer.observe(wrap);
+    return () => observer.disconnect();
+  }, [isShopPage]);
 
   const scrollToGrid = () => {
     document
@@ -289,7 +320,10 @@ export function ShopHero({
             </span>
           ))}
 
-          <div className="relative inline-block max-w-full text-center">
+          <div
+            ref={titleWrapRef}
+            className="relative inline-block max-w-full text-center"
+          >
             {/* Real selectable H1 */}
             <h1
               className={cn(
@@ -304,10 +338,11 @@ export function ShopHero({
                   <span className="block sm:inline">Shop </span>
                   <span className="inline-flex items-end justify-center gap-2 sm:inline">
                     <span>all</span>
-                    {/* Phone mascot sits to the right of "all", not covering any letter */}
-                    <FollowMascot
-                      heroRef={heroRef}
-                      className="sm:hidden w-[64px] h-auto shrink-0 mb-1"
+                    {/* Spacer keeps room for the phone mascot without fading with H1 */}
+                    <span
+                      ref={phoneMascotSlotRef}
+                      aria-hidden="true"
+                      className="sm:hidden inline-block w-[64px] h-[64px] shrink-0 mb-1"
                     />
                   </span>
                 </>
@@ -342,6 +377,19 @@ export function ShopHero({
                   title
                 )}
               </span>
+            ) : null}
+
+            {/* Phone mascot placed outside fading H1 and overlay copy */}
+            {isShopPage && phoneMascotPos ? (
+              <div
+                className="sm:hidden absolute z-[5] pointer-events-none"
+                style={{ left: phoneMascotPos.left, top: phoneMascotPos.top }}
+              >
+                <FollowMascot
+                  heroRef={heroRef}
+                  className="w-[64px] h-auto"
+                />
+              </div>
             ) : null}
 
             {/* 2) Desktop/tablet mascot peeking bottom-right (plus phone on collections) */}
