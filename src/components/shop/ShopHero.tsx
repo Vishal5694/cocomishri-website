@@ -76,9 +76,15 @@ const SPARKLES = [
 
 function photoBgStyle(photo: HeroPhoto): React.CSSProperties {
   const tint = photo.tint ?? 0.18;
+  const fx = photo.focus?.x ?? 55;
+  const fy = photo.focus?.y ?? 40;
   return {
     backgroundImage: `linear-gradient(rgba(69,33,4,${tint}), rgba(69,33,4,${tint})), url("${photo.src}")`,
-  };
+    fontVariationSettings: '"SOFT" 75, "opsz" 72',
+    fontOpticalSizing: "none",
+    "--bg-x": `${fx}%`,
+    "--bg-y": `${fy}%`,
+  } as React.CSSProperties;
 }
 
 export function ShopHero({
@@ -166,8 +172,8 @@ export function ShopHero({
     >
       <style>{`
         @keyframes cm-type-drift {
-          0% { background-position: 46% 31%; }
-          100% { background-position: 54% 39%; }
+          0% { background-position: calc(var(--bg-x, 55%) - 4%) calc(var(--bg-y, 40%) - 4%); }
+          100% { background-position: calc(var(--bg-x, 55%) + 4%) calc(var(--bg-y, 40%) + 4%); }
         }
         @keyframes cm-mascot-float {
           0%, 100% { transform: translateY(0px); }
@@ -236,7 +242,7 @@ export function ShopHero({
             {/* Real selectable H1 */}
             <h1
               className={cn(
-                "cm-photo-type font-heading font-semibold tracking-[-0.02em] text-center transition-opacity duration-[800ms] motion-reduce:transition-none",
+                "cm-photo-type font-heading font-medium tracking-[-0.02em] text-center transition-opacity duration-[800ms] motion-reduce:transition-none",
                 titleSizeClass,
                 showB ? "opacity-0" : "opacity-100",
               )}
@@ -250,7 +256,7 @@ export function ShopHero({
               <span
                 aria-hidden="true"
                 className={cn(
-                  "cm-photo-type pointer-events-none select-none absolute inset-0 font-heading font-semibold tracking-[-0.02em] text-center transition-opacity duration-[800ms] motion-reduce:hidden",
+                  "cm-photo-type pointer-events-none select-none absolute inset-0 font-heading font-medium tracking-[-0.02em] text-center transition-opacity duration-[800ms] motion-reduce:hidden",
                   titleSizeClass,
                   showB ? "opacity-100" : "opacity-0",
                 )}
