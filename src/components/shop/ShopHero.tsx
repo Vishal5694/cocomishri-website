@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 
 export interface HeroPhoto {
   src: string;
+  bgSrc?: string;
   alt: string;
   focus?: { x: number; y: number };
   tint?: number;
@@ -75,16 +76,29 @@ const SPARKLES = [
 ] as const;
 
 function photoBgStyle(photo: HeroPhoto): React.CSSProperties {
-  const tint = photo.tint ?? 0.18;
+  const tint = photo.tint ?? 0.26;
   const fx = photo.focus?.x ?? 55;
   const fy = photo.focus?.y ?? 40;
   return {
     backgroundImage: `linear-gradient(rgba(69,33,4,${tint}), rgba(69,33,4,${tint})), url("${photo.src}")`,
+    filter: "drop-shadow(0 2px 14px rgba(69,33,4,.20))",
     fontVariationSettings: '"SOFT" 75, "opsz" 72',
     fontOpticalSizing: "none",
     "--bg-x": `${fx}%`,
     "--bg-y": `${fy}%`,
   } as React.CSSProperties;
+}
+
+function frostedLayerStyle(photo: HeroPhoto): React.CSSProperties {
+  const bgUrl = photo.bgSrc ?? photo.src;
+  const fx = photo.focus?.x ?? 50;
+  const fy = photo.focus?.y ?? 45;
+  return {
+    backgroundImage: `linear-gradient(rgba(252,248,242,.62), rgba(252,248,242,.62)), url("${bgUrl}")`,
+    backgroundPosition: `${fx}% ${fy}%`,
+    backgroundSize: "cover",
+    filter: "blur(28px) saturate(1.15)",
+  };
 }
 
 export function ShopHero({
@@ -124,6 +138,10 @@ export function ShopHero({
       photos.slice(1).forEach((p) => {
         const img = new window.Image();
         img.src = p.src;
+        if (p.bgSrc) {
+          const bgImg = new window.Image();
+          bgImg.src = p.bgSrc;
+        }
       });
     }, 800);
 
@@ -168,8 +186,38 @@ export function ShopHero({
   return (
     <section
       data-transparent-header={true}
-      className="bg-sand-100 -mt-16 lg:-mt-[72px] pt-[calc(64px+20px)] px-4 pb-6 lg:pt-[calc(72px+36px)] lg:px-12 lg:pb-10 overflow-hidden"
+      className="relative bg-cream-50 -mt-16 lg:-mt-[72px] pt-[calc(64px+20px)] px-4 pb-6 lg:pt-[calc(72px+36px)] lg:px-12 lg:pb-10 overflow-hidden"
     >
+      {/* Frosted background layers synced with letter rotation */}
+      {currentPhotoA ? (
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute -inset-[60px] z-0 transition-opacity duration-[800ms] motion-reduce:transition-none",
+            showB ? "opacity-0" : "opacity-100",
+          )}
+          style={frostedLayerStyle(currentPhotoA)}
+        />
+      ) : null}
+      {photos.length > 1 && currentPhotoB ? (
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute -inset-[60px] z-0 transition-opacity duration-[800ms] motion-reduce:hidden",
+            showB ? "opacity-100" : "opacity-0",
+          )}
+          style={frostedLayerStyle(currentPhotoB)}
+        />
+      ) : null}
+      {/* Bottom cream veil for >= 4.5:1 small-text contrast */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          backgroundImage:
+            "linear-gradient(180deg, transparent 60%, rgba(252,248,242,.80) 100%)",
+        }}
+      />
       <style>{`
         @keyframes cm-type-drift {
           0% { background-position: calc(var(--bg-x, 55%) - 4%) calc(var(--bg-y, 40%) - 4%); }
@@ -212,7 +260,7 @@ export function ShopHero({
         }
       `}</style>
 
-      <div className="max-w-[1440px] mx-auto">
+      <div className="relative z-[1] max-w-[1440px] mx-auto">
         {/* 1, 2, 3) GIANT TITLE + MASCOT + SPARKLES */}
         <div className="relative flex justify-center items-center py-2 md:py-4">
           {/* 5 sparkles (3 on phone) */}

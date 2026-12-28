@@ -26,27 +26,31 @@ export const shopPageContent = {
     photos: [
       {
         src: asset("/images/shop/cloth-all.avif"),
+        bgSrc: asset("/images/shop/cloth-all-bg.avif"),
         alt: "A wall of colourful kids' tees and frocks",
         focus: { x: 50, y: 45 },
-        tint: 0.22,
+        tint: 0.26,
       },
       {
         src: asset("/images/shop/cloth-baby.avif"),
+        bgSrc: asset("/images/shop/cloth-baby-bg.avif"),
         alt: "Pastel baby rompers and bodysuits on wooden hangers",
         focus: { x: 50, y: 45 },
-        tint: 0.22,
+        tint: 0.26,
       },
       {
         src: asset("/images/shop/cloth-toddler-girls.avif"),
+        bgSrc: asset("/images/shop/cloth-toddler-girls-bg.avif"),
         alt: "Yellow polka-dot jackets and a printed frock on a rack",
         focus: { x: 50, y: 40 },
-        tint: 0.22,
+        tint: 0.26,
       },
       {
         src: asset("/images/shop/cloth-boys.avif"),
+        bgSrc: asset("/images/shop/cloth-boys-bg.avif"),
         alt: "White shirt, jeans, striped tee and red sandals laid flat",
         focus: { x: 50, y: 50 },
-        tint: 0.22,
+        tint: 0.26,
       },
     ],
     credits: [
