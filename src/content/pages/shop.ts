@@ -225,13 +225,15 @@ export const shopPageContent = {
     eyebrow: "Little help",
     headingPrefix: "Mark their height ",
     headingItalic: "on our wall.",
-    bodyAge: "Pick their age and we'll show you the size to choose.",
+    bodyAge:
+      "Pick their age, or drag the line on our wall. We'll show you the size to choose.",
     bodyHeight: "Drag the line to their height. We'll show the size that fits.",
     modeHeightLabel: "By height",
     modeAgeLabel: "By age",
     girlLabel: "Girl",
     boyLabel: "Boy",
     babyNote: "Babies are measured lying down",
+    dragHint: "Drag the line",
     resultPrefix: "Try size",
     resultApproxPrefix: "≈",
     noMatchLabel: "Talk to us",
@@ -241,13 +243,8 @@ export const shopPageContent = {
     footnote:
       "The child drawing shows an average height. Always check the size guide.",
     sizeGuideHref: "/size-guide",
-    markLabels: [
-      { label: "Birth", cm: 50 },
-      { label: "12M", cm: 75 },
-      { label: "5Y", cm: 110 },
-      { label: "12Y", cm: 150 },
-    ],
     sliderAriaLabel: "Child's height in centimetres",
+    sliderAgeAriaLabel: "Child's age on the height wall",
   },
 
   trustRow: [
