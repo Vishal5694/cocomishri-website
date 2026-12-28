@@ -7,12 +7,12 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeftToLine, ArrowRightToLine, SlidersHorizontal, X } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { ProductCard } from "@/components/product/ProductCard";
+import { ShopCategories } from "@/components/shop/ShopCategories";
 import { ShopLowerSections } from "@/components/shop/ShopExtras";
 import { ShopHero } from "@/components/shop/ShopHero";
 import { ShopMarquee } from "@/components/shop/ShopMarquee";
 import { collectionsPageContent } from "@/content/pages/collections";
 import { shopPageContent } from "@/content/pages/shop";
-import { asset } from "@/lib/asset";
 import {
   AGE_GROUPS,
   AGE_GROUP_BY_ID,
@@ -24,6 +24,7 @@ import {
   getTypesForAges,
   slugifyType,
   type AgeGroupId,
+  type CategorySlug,
   type GenderFilter,
   type ResolvedCollection,
   type SortOption,
@@ -527,6 +528,26 @@ export function CollectionClient({
     ? shopPageContent.hero.introLine2
     : collectionsPageContent.heroTestLine;
 
+  const categoryCounts = React.useMemo<Record<CategorySlug, number>>(() => {
+    const out: Record<CategorySlug, number> = {
+      baby: 0,
+      toddler: 0,
+      girls: 0,
+      boys: 0,
+    };
+    for (const cat of CATEGORIES) {
+      const catAges = new Set(cat.ages);
+      out[cat.slug] = allProducts.filter((p) => {
+        if (!p.ageGroups.some((a) => catAges.has(a))) return false;
+        if (cat.defaultGender && p.gender !== "unisex" && p.gender !== cat.defaultGender) {
+          return false;
+        }
+        return true;
+      }).length;
+    }
+    return out;
+  }, [allProducts]);
+
   return (
     <div className="bg-cream-50">
       {/* 1) GIANT TYPE WITH PHOTO INSIDE (Option E+) */}
@@ -554,68 +575,8 @@ export function CollectionClient({
       {/* 2) MOVING STRIP (MARQUEE) */}
       <ShopMarquee />
 
-      {/* 3) CATEGORY PANELS (/shop only) */}
-      {isShopPage ? (
-        <section aria-label={shopPageContent.breadcrumbShop} className="w-full">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-0 w-full">
-            {shopPageContent.categoryPanels.map((panel) => (
-              <Link
-                key={panel.slug}
-                href={panel.href}
-                className={cn(
-                  "group relative aspect-[3/4] lg:aspect-[4/5] overflow-hidden block focus-visible:outline-2 focus-visible:outline-blush-500 focus-visible:outline-offset-[-2px]",
-                  panel.bgClass || "bg-sand-100",
-                )}
-              >
-                {panel.photo ? (
-                  <Image
-                    src={panel.photo}
-                    alt={panel.alt}
-                    fill
-                    sizes="(min-width: 1024px) 25vw, 50vw"
-                    className="object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                  />
-                ) : (
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={asset("/brand/mascot.svg")}
-                      alt={panel.alt}
-                      className="w-[60%] h-auto object-contain opacity-90"
-                    />
-                  </div>
-                )}
-
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    background:
-                      "linear-gradient(to top, rgba(46,22,3,0.75) 0%, transparent 55%)",
-                  }}
-                />
-
-                <div className="absolute inset-x-4 bottom-4 lg:inset-x-5 lg:bottom-5 flex items-end justify-between gap-2">
-                  <div>
-                    <h2 className="font-heading font-normal text-[22px] leading-tight text-cream-50">
-                      {panel.title}
-                    </h2>
-                    <p className="mt-0.5 font-body text-[11px] tracking-[0.06em] uppercase text-cream-50/85">
-                      {panel.line}
-                    </p>
-                  </div>
-                  <span
-                    aria-hidden="true"
-                    className="text-blush-500 text-[18px] leading-none transition-transform duration-300 group-hover:translate-x-1"
-                  >
-                    →
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      {/* 3) EXPANDING PANELS WITH HEIGHT RULER (/shop only) */}
+      {isShopPage ? <ShopCategories counts={categoryCounts} /> : null}
 
       {/* 4) TOOLBAR */}
       <section id="collection-grid" className="pt-6 lg:pt-8">

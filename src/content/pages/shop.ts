@@ -119,6 +119,63 @@ export const shopPageContent = {
     ],
   },
 
+  categories: {
+    eyebrow: "Shop by category",
+    headingPrefix: "They grow fast. ",
+    headingItalic: "We grow with them.",
+    phoneCaption: "Panel heights follow a child's average height at each age.",
+    piecesSingular: "piece",
+    piecesPlural: "pieces",
+    rulerMarks: [
+      { label: "Birth", note: "≈ 50 cm", cm: 50 },
+      { label: "12M", note: "≈ 75 cm", cm: 75 },
+      { label: "5Y", note: "≈ 110 cm", cm: 110 },
+      { label: "12Y", note: "≈ 150 cm", cm: 150 },
+    ] as const,
+    panels: [
+      {
+        slug: "baby" as CategorySlug,
+        name: "Baby",
+        ageLine: "Preemie – 12M",
+        badge: "Up to 12M",
+        cm: 75,
+        photo: asset("/images/shop/cloth-baby.avif"),
+        alt: "Pastel baby rompers and bodysuits on wooden hangers",
+        chips: ["Rompers", "Jhablas & vests", "Swaddles", "Sleepsuits"],
+      },
+      {
+        slug: "toddler" as CategorySlug,
+        name: "Toddler",
+        ageLine: "1 – 5 years",
+        badge: "Up to 5Y",
+        cm: 110,
+        photo: asset("/images/shop/cloth-toddler-girls.avif"),
+        alt: "Yellow polka-dot jackets and a printed frock on a rack",
+        chips: ["Co-ord sets", "Dresses", "Dungarees", "Ethnic wear"],
+      },
+      {
+        slug: "girls" as CategorySlug,
+        name: "Girls",
+        ageLine: "5 – 12 years",
+        badge: "Up to 12Y",
+        cm: 150,
+        photo: asset("/images/shop/cloth-all.avif"),
+        alt: "A wall of colourful kids' tees and frocks",
+        chips: ["Dresses", "Skirts", "Co-ord sets", "Ethnic wear"],
+      },
+      {
+        slug: "boys" as CategorySlug,
+        name: "Boys",
+        ageLine: "5 – 12 years",
+        badge: "Up to 12Y",
+        cm: 150,
+        photo: asset("/images/shop/cloth-boys.avif"),
+        alt: "White shirt, jeans, striped tee and red sandals laid flat",
+        chips: ["Shirts", "T-shirts", "Shorts", "Ethnic wear"],
+      },
+    ] as const,
+  },
+
   categoryPanels: [
     {
       slug: "baby" as CategorySlug,
