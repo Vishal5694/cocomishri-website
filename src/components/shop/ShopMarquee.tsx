@@ -1,34 +1,154 @@
+import { Banknote, Gift, RotateCcw, Truck } from "lucide-react";
 import { shopPageContent } from "@/content/pages/shop";
 
-export function ShopMarquee() {
-  const phrase = `${shopPageContent.marqueeItems.join(" ✦ ")} ✦ `;
+function PromiseIcon({
+  kind,
+}: {
+  kind: "truck" | "return" | "cash" | "gift";
+}) {
+  const props = {
+    size: 18,
+    strokeWidth: 1.8,
+    className: "text-cream-50 shrink-0",
+    "aria-hidden": true as const,
+  };
+  switch (kind) {
+    case "truck":
+      return <Truck {...props} />;
+    case "return":
+      return <RotateCcw {...props} />;
+    case "cash":
+      return <Banknote {...props} />;
+    case "gift":
+      return <Gift {...props} />;
+  }
+}
 
+function PromisesRun({ ariaHidden = false }: { ariaHidden?: boolean }) {
   return (
     <div
-      className="w-full overflow-hidden bg-blush-500 text-[#2E1603] py-[10px] select-none"
-      aria-label={shopPageContent.marqueeItems.join(", ")}
+      aria-hidden={ariaHidden || undefined}
+      className={
+        ariaHidden
+          ? "cm-marquee-dup flex items-center shrink-0"
+          : "cm-marquee-primary flex items-center shrink-0"
+      }
     >
+      {shopPageContent.strip.promises.map((item) => (
+        <span
+          key={item.text}
+          className="inline-flex items-center gap-2 px-4 whitespace-nowrap"
+        >
+          <PromiseIcon kind={item.icon} />
+          <span>{item.text}</span>
+          <span aria-hidden="true" className="text-blush-500 pl-4">
+            ✦
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function LinesRun({ ariaHidden = false }: { ariaHidden?: boolean }) {
+  return (
+    <div
+      aria-hidden={ariaHidden || undefined}
+      className={
+        ariaHidden
+          ? "cm-marquee-dup flex items-center shrink-0"
+          : "cm-marquee-primary flex items-center shrink-0"
+      }
+    >
+      {shopPageContent.strip.lines.map((line) => (
+        <span
+          key={`${line.prefix}${line.italic}`}
+          className="inline-flex items-center gap-5 px-4 whitespace-nowrap"
+        >
+          <span>
+            {line.prefix}
+            <em className="italic text-blush-700">{line.italic}</em>
+          </span>
+          <span
+            aria-hidden="true"
+            className="text-blush-500 text-[18px] md:text-[26px] leading-none"
+          >
+            ✦
+          </span>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+export function ShopMarquee() {
+  return (
+    <div className="w-full overflow-hidden select-none">
       <style>{`
-        @keyframes cm-shop-marquee {
+        @keyframes cm-marquee-rtl {
           from { transform: translateX(0); }
           to { transform: translateX(-50%); }
         }
-        .cm-shop-marquee-track {
+        @keyframes cm-marquee-ltr {
+          from { transform: translateX(-50%); }
+          to { transform: translateX(0); }
+        }
+        .cm-track-rtl {
           display: flex;
           width: max-content;
-          animation: cm-shop-marquee 40s linear infinite;
+          animation: cm-marquee-rtl 45s linear infinite;
+        }
+        .cm-track-ltr {
+          display: flex;
+          width: max-content;
+          animation: cm-marquee-ltr 60s linear infinite;
+        }
+        .cm-marquee-row:hover .cm-track-rtl,
+        .cm-marquee-row:hover .cm-track-ltr,
+        .cm-marquee-row:active .cm-track-rtl,
+        .cm-marquee-row:active .cm-track-ltr {
+          animation-play-state: paused;
         }
         @media (prefers-reduced-motion: reduce) {
-          .cm-shop-marquee-track {
-            animation: none;
+          .cm-track-rtl,
+          .cm-track-ltr {
+            animation: none !important;
+            transform: none !important;
+            width: 100% !important;
+            justify-content: center;
+          }
+          .cm-marquee-primary {
+            flex-wrap: wrap;
+            justify-content: center;
+            row-gap: 6px;
+          }
+          .cm-marquee-dup {
+            display: none !important;
           }
         }
       `}</style>
-      <div className="cm-shop-marquee-track font-body font-bold text-[11px] tracking-[0.14em] uppercase whitespace-nowrap">
-        <span className="pr-4">{phrase.repeat(3)}</span>
-        <span aria-hidden="true" className="pr-4">
-          {phrase.repeat(3)}
-        </span>
+
+      {/* ROW 1 — PROMISES (RIGHT -> LEFT, 45s) */}
+      <div
+        aria-label={shopPageContent.strip.promisesAria}
+        className="cm-marquee-row w-full overflow-hidden bg-[#2E1603] text-cream-50 py-[12px] font-body font-bold text-[11px] tracking-[0.14em] uppercase"
+      >
+        <div className="cm-track-rtl">
+          <PromisesRun />
+          <PromisesRun ariaHidden />
+        </div>
+      </div>
+
+      {/* ROW 2 — BRAND LINES (LEFT -> RIGHT, 60s) */}
+      <div
+        aria-label={shopPageContent.strip.linesAria}
+        className="cm-marquee-row w-full overflow-hidden bg-cream-50 text-cocoa-900 py-[10px] border-b border-sand-300 font-heading font-medium text-[26px] md:text-[40px] leading-[1.15]"
+        style={{ fontVariationSettings: '"SOFT" 75' }}
+      >
+        <div className="cm-track-ltr">
+          <LinesRun />
+          <LinesRun ariaHidden />
+        </div>
       </div>
     </div>
   );

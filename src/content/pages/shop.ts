@@ -96,6 +96,29 @@ export const shopPageContent = {
     "Free gift wrap",
   ],
 
+  strip: {
+    promisesAria: "Our promises",
+    linesAria: "Our story",
+    promises: [
+      { icon: "truck" as const, text: "Free shipping on all prepaid orders" },
+      {
+        icon: "return" as const,
+        text: `Easy ${siteConfig.returns.windowDays}-day returns and exchanges`,
+      },
+      {
+        icon: "cash" as const,
+        text: `Cash on delivery up to ${formatINR(siteConfig.shipping.codMaxOrderValue)}`,
+      },
+      { icon: "gift" as const, text: "Free gift wrap" },
+    ],
+    lines: [
+      { prefix: "Sweet like ", italic: "Mishri." },
+      { prefix: "Soft like a ", italic: "hug." },
+      { prefix: "Made under our ", italic: "own watch." },
+      { prefix: "From preemie to ", italic: "twelve." },
+    ],
+  },
+
   categoryPanels: [
     {
       slug: "baby" as CategorySlug,

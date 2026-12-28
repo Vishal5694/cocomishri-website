@@ -177,8 +177,8 @@ export function ShopHero({
   };
 
   const titleSizeClass = isLongTitle
-    ? "text-[clamp(44px,14vw,96px)] md:text-[clamp(64px,11vw,200px)] leading-[0.88] md:leading-[0.82]"
-    : "text-[26vw] md:text-[clamp(96px,20vw,290px)] leading-[0.86] md:leading-[0.82]";
+    ? "text-[clamp(44px,14vw,96px)] sm:text-[clamp(64px,11vw,200px)] leading-[0.86] sm:leading-[0.82]"
+    : "text-[34vw] sm:text-[clamp(96px,20vw,290px)] leading-[0.82]";
 
   const currentPhotoA = photos[photoA] ?? photos[0];
   const currentPhotoB = photos[photoB] ?? photos[0];
@@ -296,7 +296,24 @@ export function ShopHero({
               )}
               style={currentPhotoA ? photoBgStyle(currentPhotoA) : undefined}
             >
-              {title}
+              {isShopPage ? (
+                <>
+                  <span className="block sm:inline">Shop </span>
+                  <span className="inline-flex items-end justify-center gap-2 sm:inline">
+                    <span>all</span>
+                    {/* Phone mascot sits to the right of "all", not covering any letter */}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={asset("/brand/mascot.svg")}
+                      alt=""
+                      aria-hidden="true"
+                      className="cm-mascot-float sm:hidden pointer-events-none select-none w-[64px] h-auto shrink-0 mb-1"
+                    />
+                  </span>
+                </>
+              ) : (
+                title
+              )}
             </h1>
 
             {/* Cross-fade overlay copy */}
@@ -310,17 +327,35 @@ export function ShopHero({
                 )}
                 style={currentPhotoB ? photoBgStyle(currentPhotoB) : undefined}
               >
-                {title}
+                {isShopPage ? (
+                  <>
+                    <span className="block sm:inline">Shop </span>
+                    <span className="inline-flex items-end justify-center gap-2 sm:inline">
+                      <span>all</span>
+                      <span
+                        aria-hidden="true"
+                        className="sm:hidden inline-block w-[64px] shrink-0"
+                      />
+                    </span>
+                  </>
+                ) : (
+                  title
+                )}
               </span>
             ) : null}
 
-            {/* 2) Mascot peeking bottom-right */}
+            {/* 2) Desktop/tablet mascot peeking bottom-right (plus phone on collections) */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={asset("/brand/mascot.svg")}
               alt=""
               aria-hidden="true"
-              className="cm-mascot-float pointer-events-none select-none absolute -right-2 -bottom-2 md:-right-5 md:-bottom-3 w-[70px] md:w-[clamp(80px,10vw,150px)] h-auto"
+              className={cn(
+                "cm-mascot-float pointer-events-none select-none w-[64px] sm:w-[clamp(80px,10vw,150px)] h-auto",
+                isShopPage
+                  ? "hidden sm:block sm:absolute sm:-right-5 sm:-bottom-3"
+                  : "mx-auto mt-2 sm:mt-0 sm:absolute sm:-right-5 sm:-bottom-3",
+              )}
             />
           </div>
         </div>
