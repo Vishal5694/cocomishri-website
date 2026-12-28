@@ -18,6 +18,15 @@ export function OccasionIcon({ slug, className }: OccasionIconProps) {
   };
 
   switch (slug) {
+    case "home":
+      // House with a heart
+      return (
+        <svg {...common}>
+          <path d="M8 19l12-10 12 10" />
+          <path d="M12 17v14h16V17" />
+          <path d="M20 27.5s-4.5-2.8-4.5-5.5a2.5 2.5 0 0 1 4.5-1.5 2.5 2.5 0 0 1 4.5 1.5c0 2.7-4.5 5.5-4.5 5.5z" />
+        </svg>
+      );
     case "first-birthday":
       // Cake
       return (

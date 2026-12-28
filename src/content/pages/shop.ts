@@ -348,6 +348,76 @@ export const shopPageContent = {
     },
   } as Record<string, { src: string; alt: string }>,
 
+  firsts: {
+    eyebrow: "Occasions",
+    headingPrefix: "All their ",
+    headingItalic: "firsts.",
+    body: "From the day you bring them home to their first Diwali. An outfit for every little first.",
+    allLabel: "All occasions",
+    allHref: "/collections/occasions",
+    shopPrefix: "Shop",
+    emptyLine: "New pieces for this are on the way.",
+    defaultId: "first-birthday",
+    items: [
+      {
+        id: "coming-home",
+        title: "Coming home",
+        when: "Day 1",
+        line: "Soft, easy-on pieces for the very first ride home.",
+        icon: "home",
+        match: {
+          types: ["Homecoming sets", "Sleepsuits", "Swaddles", "Caps & mittens"],
+        },
+        href: "/shop?type=homecoming-sets",
+      },
+      {
+        id: "naming-ceremony",
+        title: "Naming ceremony",
+        when: "Around day 12",
+        line: "Gentle festive pieces for a day full of cuddles.",
+        icon: "naming-ceremony",
+        match: { occasion: "naming-ceremony" },
+        href: "/collections/naming-ceremony",
+      },
+      {
+        id: "first-rice",
+        title: "First rice",
+        when: "Around 6 months",
+        line: "Comfy festive wear for their very first bite.",
+        icon: "baby-rituals",
+        match: { occasion: "baby-rituals" },
+        href: "/collections/baby-rituals",
+      },
+      {
+        id: "first-birthday",
+        title: "First birthday",
+        when: "1 year",
+        line: "Comfy enough to crawl, cute enough for the cake.",
+        icon: "first-birthday",
+        match: { occasion: "first-birthday" },
+        href: "/collections/first-birthday",
+      },
+      {
+        id: "first-diwali",
+        title: "First Diwali",
+        when: "Their first one",
+        line: "Festive sets that stay soft through a long puja.",
+        icon: "diwali",
+        match: { occasion: "diwali" },
+        href: "/collections/diwali",
+      },
+      {
+        id: "first-rakhi",
+        title: "First Rakhi",
+        when: "With their siblings",
+        line: "Matching looks for brothers and sisters.",
+        icon: "raksha-bandhan",
+        match: { occasion: "raksha-bandhan" },
+        href: "/collections/raksha-bandhan",
+      },
+    ],
+  },
+
   looks:
     process.env.NEXT_PUBLIC_SHOW_SAMPLE_PRODUCTS === "true"
       ? [
