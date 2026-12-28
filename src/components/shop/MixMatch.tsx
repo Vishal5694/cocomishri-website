@@ -687,7 +687,7 @@ export function MixMatch({ products }: MixMatchProps) {
                 <div
                   role="radiogroup"
                   aria-label={rail.label}
-                  className="mt-2.5 -mx-4 px-4 flex items-start gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory lg:mx-0 lg:px-0 py-1"
+                  className="mt-2.5 -mx-4 px-4 flex items-start gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory lg:-mx-1 lg:px-1 py-1"
                 >
                   {rail.list.map((piece, idx) => {
                     const isSelected =
@@ -709,7 +709,7 @@ export function MixMatch({ products }: MixMatchProps) {
                             "w-[96px] h-[112px] rounded-2xl bg-sand-100 flex items-center justify-center transition-shadow",
                             piece.cutout ? "p-2" : "p-3",
                             isSelected
-                              ? "outline-[2.5px] outline-cocoa-900 outline-offset-2"
+                              ? "ring-[2.5px] ring-inset ring-cocoa-900"
                               : "group-hover:bg-sand-200/70",
                           )}
                         >

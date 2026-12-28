@@ -75,6 +75,46 @@ export const SAMPLE_CUTOUTS: Record<
     colourLabel: "Blue denim",
     alt: "Blue cuffed jeans",
   },
+  "sample-baby-boy-tee": {
+    src: asset("/images/mix-match/top-white-tee.webp"),
+    colourLabel: "White",
+    alt: "White crew-neck t-shirt",
+  },
+  "sample-baby-heart-shirt": {
+    src: asset("/images/mix-match/top-blue-heart-shirt.webp"),
+    colourLabel: "Blue hearts",
+    alt: "Blue shirt with small white hearts",
+  },
+  "sample-baby-shorts": {
+    src: asset("/images/mix-match/bottom-denim-bloomers.webp"),
+    colourLabel: "Light denim",
+    alt: "Light denim bloomer shorts",
+  },
+  "sample-baby-soft-jeans": {
+    src: asset("/images/mix-match/bottom-blue-jeans.webp"),
+    colourLabel: "Blue denim",
+    alt: "Blue cuffed jeans",
+  },
+  "sample-toddler-tee": {
+    src: asset("/images/mix-match/top-grey-longsleeve.webp"),
+    colourLabel: "Grey",
+    alt: "Grey long-sleeve t-shirt",
+  },
+  "sample-toddler-heart-shirt": {
+    src: asset("/images/mix-match/top-blue-heart-shirt.webp"),
+    colourLabel: "Blue hearts",
+    alt: "Blue shirt with small white hearts",
+  },
+  "sample-toddler-shorts": {
+    src: asset("/images/mix-match/bottom-denim-bloomers.webp"),
+    colourLabel: "Light denim",
+    alt: "Light denim bloomer shorts",
+  },
+  "sample-toddler-jeans": {
+    src: asset("/images/mix-match/bottom-blue-jeans.webp"),
+    colourLabel: "Blue denim",
+    alt: "Blue cuffed jeans",
+  },
 };
 
 export interface MixPiece {
