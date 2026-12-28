@@ -1,4 +1,5 @@
 // TODO: register in src/content/index.ts when unlocked
+import { asset } from "@/lib/asset";
 import type { CategorySlug, SortOption } from "@/lib/catalog/taxonomy";
 
 export interface CollectionFaqItem {
@@ -72,7 +73,46 @@ export const collectionsPageContent = {
     string,
     { src: string; alt: string; focus?: { x: number; y: number } }
   >,
-  heroPhotoOverrides: {} as Record<
+  defaultHeroPhoto: {
+    src: asset("/images/shop/cloth-all.avif"),
+    alt: "A wall of colourful kids' tees and frocks",
+    focus: { x: 50, y: 45 },
+    tint: 0.22,
+  },
+  heroPhotoOverrides: {
+    baby: [
+      {
+        src: asset("/images/shop/cloth-baby.avif"),
+        alt: "Pastel baby rompers and bodysuits on wooden hangers",
+        focus: { x: 50, y: 45 },
+        tint: 0.22,
+      },
+    ],
+    toddler: [
+      {
+        src: asset("/images/shop/cloth-toddler-girls.avif"),
+        alt: "Yellow polka-dot jackets and a printed frock on a rack",
+        focus: { x: 50, y: 40 },
+        tint: 0.22,
+      },
+    ],
+    girls: [
+      {
+        src: asset("/images/shop/cloth-toddler-girls.avif"),
+        alt: "Yellow polka-dot jackets and a printed frock on a rack",
+        focus: { x: 50, y: 40 },
+        tint: 0.22,
+      },
+    ],
+    boys: [
+      {
+        src: asset("/images/shop/cloth-boys.avif"),
+        alt: "White shirt, jeans, striped tee and red sandals laid flat",
+        focus: { x: 50, y: 50 },
+        tint: 0.22,
+      },
+    ],
+  } as Record<
     string,
     readonly {
       src: string;

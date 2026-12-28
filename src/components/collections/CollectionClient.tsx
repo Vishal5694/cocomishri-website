@@ -509,10 +509,11 @@ export function CollectionClient({
     </div>
   );
 
-  const heroPhotos =
-    (collection
-      ? collectionsPageContent.heroPhotoOverrides[collection.canonicalSlug]
-      : undefined) ?? shopPageContent.hero.photos;
+  const heroPhotos = collection
+    ? (collectionsPageContent.heroPhotoOverrides[collection.canonicalSlug] ?? [
+        collectionsPageContent.defaultHeroPhoto,
+      ])
+    : shopPageContent.hero.photos;
 
   const heroTitle = isShopPage
     ? shopPageContent.hero.title
