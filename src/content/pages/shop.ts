@@ -13,6 +13,14 @@ export const shopPageContent = {
   titleItalic: "all",
   lead: "Soft clothes for every little age, from their first days to twelve years.",
 
+  band: {
+    image: {
+      src: asset("/images/home/hero/hero-dreams.webp"),
+      alt: "Child sleeping peacefully in soft cotton",
+      focus: { x: 60, y: 35 },
+    },
+  },
+
   marqueeItems: [
     "Free shipping on all prepaid orders",
     `Easy ${siteConfig.returns.windowDays}-day returns and exchanges`,

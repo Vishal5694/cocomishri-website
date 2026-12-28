@@ -508,43 +508,77 @@ export function CollectionClient({
     </div>
   );
 
+  const bandImage =
+    (collection
+      ? collectionsPageContent.bandImageOverrides[collection.canonicalSlug]
+      : undefined) ?? shopPageContent.band.image;
+
   return (
     <div className="bg-cream-50">
-      {/* 1) TITLE BAND */}
+      {/* 1) TITLE BAND (light photo band, home-style transparent header) */}
       <section
-        data-transparent-header="dark"
-        className="bg-[#2E1603] text-cream-50 -mt-16 lg:-mt-[72px] pt-[calc(64px+26px)] px-[16px] pb-[30px] lg:pt-[calc(72px+44px)] lg:px-[48px] lg:pb-[46px]"
+        data-transparent-header={true}
+        className="relative overflow-hidden bg-cream-50 min-h-[360px] lg:min-h-[420px] flex flex-col justify-end -mt-16 lg:-mt-[72px] pt-[calc(64px+26px)] px-[16px] pb-[30px] lg:pt-[calc(72px+44px)] lg:px-[48px] lg:pb-[46px]"
       >
-        <div className="max-w-[1440px] mx-auto">
+        <Image
+          src={bandImage.src}
+          alt={bandImage.alt}
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+          style={{
+            objectPosition: `${bandImage.focus?.x ?? 60}% ${bandImage.focus?.y ?? 35}%`,
+          }}
+        />
+        {/* Cream wash overlay for contrast */}
+        <div
+          aria-hidden="true"
+          className="lg:hidden absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(252,248,242,.55) 0%, rgba(252,248,242,.92) 55%, rgba(252,248,242,.96) 100%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="hidden lg:block absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(252,248,242,.94) 0%, rgba(252,248,242,.80) 38%, rgba(252,248,242,0) 70%)",
+          }}
+        />
+
+        <div className="relative z-10 w-full max-w-[1440px] mx-auto">
           <nav
             aria-label="Breadcrumb"
-            className="font-body text-[11px] tracking-[0.12em] uppercase text-cream-50/70 flex items-center gap-1.5"
+            className="font-body text-[11px] tracking-[0.12em] uppercase text-cocoa-700 flex items-center gap-1.5"
           >
-            <Link href="/" className="hover:text-cream-50">
+            <Link href="/" className="hover:text-cocoa-900">
               {shopPageContent.breadcrumbHome}
             </Link>
             <span aria-hidden="true">/</span>
             {isShopPage ? (
-              <span className="text-cream-50">
+              <span className="text-cocoa-900">
                 {shopPageContent.breadcrumbShop}
               </span>
             ) : (
               <>
-                <Link href="/shop" className="hover:text-cream-50">
+                <Link href="/shop" className="hover:text-cocoa-900">
                   {shopPageContent.breadcrumbShop}
                 </Link>
                 <span aria-hidden="true">/</span>
-                <span className="text-cream-50">{collection?.title}</span>
+                <span className="text-cocoa-900">{collection?.title}</span>
               </>
             )}
           </nav>
 
           <div className="mt-4 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
-            <h1 className="font-heading font-medium text-[46px] lg:text-[96px] leading-none tracking-[-0.02em] text-cream-50">
+            <h1 className="font-heading font-medium text-[46px] lg:text-[96px] leading-none tracking-[-0.02em] text-cocoa-900">
               {isShopPage ? (
                 <>
                   {shopPageContent.titlePrefix}
-                  <em className="italic text-blush-500">
+                  <em className="italic text-blush-700">
                     {shopPageContent.titleItalic}
                   </em>
                 </>
@@ -554,7 +588,7 @@ export function CollectionClient({
             </h1>
 
             {intro ? (
-              <p className="font-body text-[13.5px] leading-[1.5] text-cream-50/85 max-w-[340px] lg:text-right">
+              <p className="font-body text-[13.5px] leading-[1.5] text-cocoa-700 max-w-[340px] lg:text-right">
                 {intro}
               </p>
             ) : null}

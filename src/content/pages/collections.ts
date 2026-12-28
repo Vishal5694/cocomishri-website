@@ -68,5 +68,9 @@ export const collectionsPageContent = {
   faqHeadingItalic: "questions",
   // Empty for now — FAQ section stays hidden until real answers are added.
   faqItems: [] as readonly CollectionFaqItem[],
+  bandImageOverrides: {} as Record<
+    string,
+    { src: string; alt: string; focus?: { x: number; y: number } }
+  >,
   placeholderNote: "This page is coming soon.",
 } as const;
