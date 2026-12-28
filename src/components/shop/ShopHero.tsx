@@ -455,7 +455,14 @@ export function ShopHero({
             >
               {heroCopy.quickLinks.newIn}
             </button>
-            {showGiftGuides ? (
+            {isShopPage ? (
+              <Link
+                href="/gifting"
+                className="min-h-[44px] px-4 rounded-full border border-sand-300 bg-cream-50 text-cocoa-900 font-body font-bold text-[11px] tracking-[0.1em] uppercase inline-flex items-center hover:border-cocoa-700 transition-colors"
+              >
+                {heroCopy.quickLinks.giftGuides}
+              </Link>
+            ) : showGiftGuides ? (
               <a
                 href="#gift-guides"
                 className="min-h-[44px] px-4 rounded-full border border-sand-300 bg-cream-50 text-cocoa-900 font-body font-bold text-[11px] tracking-[0.1em] uppercase inline-flex items-center hover:border-cocoa-700 transition-colors"

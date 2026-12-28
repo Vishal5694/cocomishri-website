@@ -1016,6 +1016,7 @@ export function CollectionClient({
       {/* 7, 8, 9, 10) LOWER SHARED SECTIONS */}
       <ShopLowerSections
         products={allProducts}
+        isShopPage={isShopPage}
         showGiftGuides={isShopPage || collection?.kind === "guide"}
         initialGuideSlug={collection?.guide?.slug}
       />

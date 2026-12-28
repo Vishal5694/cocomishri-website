@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/layout/Container";
 import { GiftGuidesTabs } from "@/components/shop/GiftGuidesTabs";
+import { MixMatch } from "@/components/shop/MixMatch";
 import { OccasionIcon } from "@/components/shop/OccasionIcon";
 import { SizeWall } from "@/components/shop/SizeWall";
 import { shopPageContent } from "@/content/pages/shop";
@@ -18,12 +19,14 @@ const OCCASION_TONES = [
 interface ShopLowerSectionsProps {
   products: readonly SampleProduct[];
   showGiftGuides: boolean;
+  isShopPage?: boolean;
   initialGuideSlug?: string;
 }
 
 export function ShopLowerSections({
   products,
   showGiftGuides,
+  isShopPage = false,
   initialGuideSlug,
 }: ShopLowerSectionsProps) {
   const { allOccasionsCard, occasionPhotos } = shopPageContent;
@@ -33,8 +36,10 @@ export function ShopLowerSections({
       {/* 7) SIZE WALL */}
       <SizeWall />
 
-      {/* 9) GIFT GUIDES AS TABS */}
-      {showGiftGuides ? (
+      {/* 9) MIX & MATCH (/shop) OR GIFT GUIDES AS TABS (guide pages) */}
+      {isShopPage ? (
+        <MixMatch products={products} />
+      ) : showGiftGuides ? (
         <GiftGuidesTabs
           products={products}
           initialGuideSlug={initialGuideSlug}
