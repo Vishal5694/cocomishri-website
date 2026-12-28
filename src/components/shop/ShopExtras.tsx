@@ -25,8 +25,7 @@ export function ShopLowerSections({
   showGiftGuides,
   initialGuideSlug,
 }: ShopLowerSectionsProps) {
-  const { helpBanner, trustRow, allOccasionsCard, occasionPhotos } =
-    shopPageContent;
+  const { helpBanner, allOccasionsCard, occasionPhotos } = shopPageContent;
 
   return (
     <>
@@ -74,24 +73,6 @@ export function ShopLowerSections({
             </div>
           </div>
         </div>
-      </section>
-
-      {/* 8) TRUST ROW */}
-      <section className="py-10 lg:py-12 border-b border-sand-300">
-        <Container>
-          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-sand-300 text-center">
-            {trustRow.map((item) => (
-              <div key={item.title} className="py-4 md:py-2 md:px-6">
-                <p className="font-heading font-normal text-[20px] text-cocoa-900">
-                  {item.title}
-                </p>
-                <p className="mt-1 font-body text-[13px] text-cocoa-700">
-                  {item.line}
-                </p>
-              </div>
-            ))}
-          </div>
-        </Container>
       </section>
 
       {/* 9) GIFT GUIDES AS TABS */}

@@ -1,5 +1,4 @@
 import type { AgeGroupId, CategorySlug } from "@/lib/catalog/taxonomy";
-import { siteConfig } from "@/lib/site-config";
 
 export interface SampleImage {
   src: string;
@@ -15,7 +14,7 @@ export interface SampleProduct {
   price: number;
   priceSample?: number;
   image: string;
-  imageObj: SampleImage;
+  imageObj?: SampleImage;
   hoverImage?: SampleImage;
   sizes: readonly string[];
   colours: readonly string[];
@@ -34,33 +33,62 @@ export interface SampleProduct {
 const u = (id: string) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=800&q=80`;
 
-// Existing 10 sample products (kept intact for /products/[slug], bag, and tests)
-const BASE_PHOTOS = {
-  jhabla: u("1600377202759-e783ff47dff7"),
-  romper: u("1515563562861-4d2514edb3e3"),
-  kurta: u("1751450236048-aa1981f7bc2d"),
-  frockYellow: u("1595762336539-66770550bcad"),
-  bodysuit: u("1530047625168-4b29bfbbe1fc"),
-  dungaree: u("1621198059871-0d5f9b449233"),
-  frockOrange: u("1625132903377-2f57b75b8a85"),
-  lehenga: u("1597294151491-1d22b38698d6"),
-  frockWhite: u("1578178107900-e8ef3855b9cf"),
-  frockTwirl: u("1611003963492-7b2a5e79f7a8"),
-  babyBed: u("1602863211758-e35574d21b22"),
+export const SIZES_BY_AGE_GROUP: Record<AgeGroupId, readonly string[]> = {
+  preemie: ["Preemie"],
+  "0-3m": ["0–3M"],
+  "3-6m": ["3–6M"],
+  "6-12m": ["6–9M", "9–12M"],
+  "1-5y": ["1–2Y", "2–3Y", "3–4Y", "4–5Y"],
+  "5-12y": ["5–6Y", "6–7Y", "7–8Y", "8–10Y", "10–12Y"],
+};
+
+export function sizesForAgeGroups(ageGroups: readonly AgeGroupId[]): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const ag of ageGroups) {
+    for (const s of SIZES_BY_AGE_GROUP[ag]) {
+      if (!seen.has(s)) {
+        seen.add(s);
+        out.push(s);
+      }
+    }
+  }
+  return out;
+}
+
+// Verified child-wearing-clothes photos only; each used at most twice across the catalog.
+const CHILD_PHOTOS = {
+  babyTeal: u("1602863211758-e35574d21b22"),
+  babyRomper: u("1662916269397-3c1a71515735"),
+  babyBodyLong: u("1738023924766-fdf74c30d5c0"),
+  babyDenim: u("1670577628542-e5ab31abe30b"),
+  babyGirlPastel: u("1578178107900-e8ef3855b9cf"),
+  toddlerYellow: u("1595762336539-66770550bcad"),
+  toddlerOrange: u("1625132903377-2f57b75b8a85"),
+  toddlerTwirl: u("1611003963492-7b2a5e79f7a8"),
+  toddlerPink: u("1663050006423-4cb1dc19ff7f"),
+  toddlerBoy: u("1515215676803-119c88d493cf"),
+  toddlerCozy: u("1661600500531-aa1e8bd7cc11"),
+  toddlerPlay: u("1610674632272-2d3e9a345453"),
+  girlLehenga: u("1597294151491-1d22b38698d6"),
+  girlCelebration: u("1757693075207-32944391b4de"),
+  girlFestive: u("1597294150753-b6e790b68d1c"),
   boyKurta: u("1767796704735-f4bbd932c297"),
-  bodyLong: u("1738023924766-fdf74c30d5c0"),
-  denim: u("1670577628542-e5ab31abe30b"),
 };
 
 function item(
-  p: Omit<SampleProduct, "id" | "price" | "image" | "imageObj" | "isSample"> & {
+  p: Omit<
+    SampleProduct,
+    "id" | "price" | "image" | "imageObj" | "sizes" | "isSample"
+  > & {
     id?: string;
-    imgSrc: string;
-    alt: string;
+    imgSrc?: string;
+    alt?: string;
     focus?: { x: number; y: number };
     hoverSrc?: string;
     hoverAlt?: string;
     hoverFocus?: { x: number; y: number };
+    sizes?: readonly string[];
   },
 ): SampleProduct {
   const {
@@ -72,8 +100,13 @@ function item(
     hoverAlt,
     hoverFocus,
     priceSample,
+    sizes,
     ...rest
   } = p;
+  const computedSizes =
+    sizes ??
+    (rest.ageGroups.length > 0 ? sizesForAgeGroups(rest.ageGroups) : ["Digital"]);
+
   return {
     ...rest,
     id: id ?? rest.slug,
@@ -84,28 +117,29 @@ function item(
         : `${rest.type} · ${rest.ageGroups[0]?.toUpperCase() ?? ""}`),
     price: priceSample ?? 0,
     priceSample,
-    image: imgSrc,
-    imageObj: { src: imgSrc, alt, focus },
+    sizes: computedSizes,
+    image: imgSrc ?? "",
+    imageObj: imgSrc
+      ? { src: imgSrc, alt: alt ?? rest.name, focus }
+      : undefined,
     hoverImage: hoverSrc
-      ? { src: hoverSrc, alt: hoverAlt ?? alt, focus: hoverFocus }
-      : { src: imgSrc, alt, focus: { x: 50, y: 45 } },
+      ? { src: hoverSrc, alt: hoverAlt ?? alt ?? rest.name, focus: hoverFocus }
+      : undefined,
     isSample: true,
   };
 }
 
 const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
-  // 1..10: Original sample products
+  // 1..10: Original sample products (cleaned ageGroups + child-only photos)
   item({
     slug: "sample-product-1",
     name: "Sample cotton jhabla set",
     priceSample: 799,
-    imgSrc: BASE_PHOTOS.jhabla,
-    alt: "Soft cotton jhabla set",
-    hoverSrc: BASE_PHOTOS.babyBed,
-    sizes: siteConfig.ageGroups.slice(0, 3),
+    imgSrc: CHILD_PHOTOS.babyTeal,
+    alt: "Baby in a soft cotton jhabla top",
     colours: ["Cream", "Rose"],
     category: "baby",
-    ageGroups: ["0-3m", "3-6m"],
+    ageGroups: ["0-3m"],
     gender: "unisex",
     type: "Jhablas & vests",
     occasions: ["naming-ceremony", "baby-rituals", "everyday-comfort"],
@@ -117,12 +151,11 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-product-2",
     name: "Sample muslin romper",
     priceSample: 899,
-    imgSrc: BASE_PHOTOS.romper,
-    alt: "Soft muslin romper",
-    sizes: siteConfig.ageGroups.slice(0, 4),
+    imgSrc: CHILD_PHOTOS.babyRomper,
+    alt: "Baby in a soft muslin romper",
     colours: ["Sage", "Cream"],
     category: "baby",
-    ageGroups: ["0-3m", "3-6m", "6-12m"],
+    ageGroups: ["3-6m"],
     gender: "unisex",
     type: "Rompers",
     occasions: ["everyday-comfort", "first-birthday"],
@@ -134,13 +167,11 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-product-3",
     name: "Sample kurta set",
     priceSample: 1299,
-    imgSrc: BASE_PHOTOS.kurta,
-    alt: "Festive cotton kurta set",
-    hoverSrc: BASE_PHOTOS.boyKurta,
-    sizes: siteConfig.ageGroups.slice(2, 6),
+    imgSrc: CHILD_PHOTOS.boyKurta,
+    alt: "Boy in a maroon festive cotton kurta",
     colours: ["Caramel", "Cream"],
     category: "boys",
-    ageGroups: ["5-12y", "1-5y"],
+    ageGroups: ["5-12y"],
     gender: "boy",
     type: "Ethnic wear",
     occasions: ["diwali", "raksha-bandhan", "eid", "weddings", "janmashtami"],
@@ -152,13 +183,12 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-product-4",
     name: "Sample frock",
     priceSample: 1099,
-    imgSrc: BASE_PHOTOS.frockYellow,
-    alt: "Soft yellow cotton frock",
-    hoverSrc: BASE_PHOTOS.frockTwirl,
-    sizes: siteConfig.ageGroups.slice(1, 5),
+    imgSrc: CHILD_PHOTOS.toddlerYellow,
+    alt: "Toddler girl in a yellow cotton frock",
+    hoverSrc: CHILD_PHOTOS.toddlerTwirl,
     colours: ["Rose", "Cream"],
     category: "toddler",
-    ageGroups: ["1-5y", "6-12m"],
+    ageGroups: ["1-5y"],
     gender: "girl",
     type: "Dresses",
     occasions: ["first-birthday", "weddings", "navratri-durga-puja"],
@@ -170,13 +200,11 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-product-5",
     name: "Sample bodysuit",
     priceSample: 699,
-    imgSrc: BASE_PHOTOS.bodysuit,
-    alt: "Soft cotton bodysuit",
-    hoverSrc: BASE_PHOTOS.bodyLong,
-    sizes: siteConfig.ageGroups.slice(0, 3),
+    imgSrc: CHILD_PHOTOS.babyBodyLong,
+    alt: "Baby in a soft cotton bodysuit",
     colours: ["Cream", "Sage"],
     category: "baby",
-    ageGroups: ["0-3m", "3-6m", "6-12m"],
+    ageGroups: ["0-3m"],
     gender: "unisex",
     type: "Bodysuits",
     occasions: ["everyday-comfort", "naming-ceremony"],
@@ -188,10 +216,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-product-6",
     name: "Sample dungaree",
     priceSample: 1199,
-    imgSrc: BASE_PHOTOS.dungaree,
-    alt: "Soft cotton dungaree",
-    hoverSrc: BASE_PHOTOS.denim,
-    sizes: siteConfig.ageGroups.slice(2, 6),
+    imgSrc: CHILD_PHOTOS.babyDenim,
+    alt: "Child in soft denim dungarees",
     colours: ["Sage", "Caramel"],
     category: "toddler",
     ageGroups: ["1-5y"],
@@ -206,9 +232,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-product-7",
     name: "Sample orange frock",
     priceSample: 1049,
-    imgSrc: BASE_PHOTOS.frockOrange,
-    alt: "Soft orange cotton frock",
-    sizes: siteConfig.ageGroups.slice(1, 5),
+    imgSrc: CHILD_PHOTOS.toddlerOrange,
+    alt: "Toddler girl in a soft orange cotton frock",
     colours: ["Caramel", "Cream"],
     category: "toddler",
     ageGroups: ["1-5y"],
@@ -223,12 +248,11 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-product-8",
     name: "Sample festive lehenga",
     priceSample: 1499,
-    imgSrc: BASE_PHOTOS.lehenga,
-    alt: "Festive cotton lehenga set",
-    sizes: siteConfig.ageGroups.slice(1, 5),
+    imgSrc: CHILD_PHOTOS.girlLehenga,
+    alt: "Girl in a festive cotton lehenga set",
     colours: ["Rose", "Cream"],
     category: "girls",
-    ageGroups: ["5-12y", "1-5y"],
+    ageGroups: ["5-12y"],
     gender: "girl",
     type: "Ethnic wear",
     occasions: ["diwali", "navratri-durga-puja", "weddings", "raksha-bandhan"],
@@ -240,9 +264,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-product-9",
     name: "Sample white frock",
     priceSample: 999,
-    imgSrc: BASE_PHOTOS.frockWhite,
-    alt: "Soft white cotton frock",
-    sizes: siteConfig.ageGroups.slice(0, 4),
+    imgSrc: CHILD_PHOTOS.babyGirlPastel,
+    alt: "Baby girl in a white cotton frock",
     colours: ["Cream"],
     category: "baby",
     ageGroups: ["6-12m"],
@@ -257,9 +280,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-product-10",
     name: "Sample twirl frock",
     priceSample: 1099,
-    imgSrc: BASE_PHOTOS.frockTwirl,
-    alt: "Yellow twirl cotton frock",
-    sizes: siteConfig.ageGroups.slice(1, 5),
+    imgSrc: CHILD_PHOTOS.toddlerTwirl,
+    alt: "Toddler girl twirling in a yellow cotton frock",
     colours: ["Sunshine yellow", "Cream"],
     category: "toddler",
     ageGroups: ["1-5y"],
@@ -271,14 +293,11 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     inStock: true,
   }),
 
-  // 11..22: Baby (Preemie, 0-3M, 3-6M, 6-12M)
+  // Baby (Preemie, 0-3M, 3-6M, 6-12M) — reuse each photo max 2x, rest use placeholder
   item({
     slug: "sample-preemie-side-snap",
     name: "Soft side-snap bodysuit",
     priceSample: 599,
-    imgSrc: BASE_PHOTOS.bodysuit,
-    alt: "Soft preemie side-snap bodysuit",
-    sizes: ["Preemie"],
     colours: ["Cream", "Sand"],
     category: "baby",
     ageGroups: ["preemie"],
@@ -293,9 +312,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-preemie-top",
     name: "Gentle side-snap top",
     priceSample: 549,
-    imgSrc: BASE_PHOTOS.jhabla,
-    alt: "Gentle preemie side-snap top",
-    sizes: ["Preemie"],
     colours: ["Cream", "Sage"],
     category: "baby",
     ageGroups: ["preemie"],
@@ -310,9 +326,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-preemie-pants",
     name: "Soft pull-on pants",
     priceSample: 499,
-    imgSrc: BASE_PHOTOS.bodyLong,
-    alt: "Soft preemie pull-on pants",
-    sizes: ["Preemie"],
     colours: ["Sand", "Cream"],
     category: "baby",
     ageGroups: ["preemie"],
@@ -327,9 +340,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-preemie-caps",
     name: "Knotted cap & mittens set",
     priceSample: 449,
-    imgSrc: BASE_PHOTOS.babyBed,
-    alt: "Soft cap and mittens set",
-    sizes: ["Preemie"],
     colours: ["Cream", "Rose"],
     category: "baby",
     ageGroups: ["preemie"],
@@ -344,9 +354,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-preemie-homecoming",
     name: "First homecoming set",
     priceSample: 1199,
-    imgSrc: BASE_PHOTOS.jhabla,
-    alt: "Preemie homecoming outfit set",
-    sizes: ["Preemie", "0-3M"],
+    imgSrc: CHILD_PHOTOS.babyTeal,
+    alt: "Baby in a soft homecoming set",
     colours: ["Cream", "Sand"],
     category: "baby",
     ageGroups: ["preemie", "0-3m"],
@@ -361,12 +370,11 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-sleepsuit-cloud",
     name: "Soft sleepsuit",
     priceSample: 849,
-    imgSrc: BASE_PHOTOS.bodyLong,
-    alt: "Soft cotton baby sleepsuit",
-    sizes: ["Preemie", "0-3M", "3-6M"],
+    imgSrc: CHILD_PHOTOS.babyBodyLong,
+    alt: "Baby in a soft cotton sleepsuit",
     colours: ["Cream", "Sage"],
     category: "baby",
-    ageGroups: ["preemie", "0-3m", "3-6m"],
+    ageGroups: ["0-3m", "3-6m"],
     gender: "unisex",
     type: "Sleepsuits",
     occasions: ["everyday-comfort"],
@@ -378,9 +386,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-muslin-swaddle",
     name: "Malmal swaddle wrap",
     priceSample: 699,
-    imgSrc: BASE_PHOTOS.babyBed,
-    alt: "Soft malmal muslin swaddle",
-    sizes: ["Free size"],
     colours: ["Cream", "Rose", "Sage"],
     category: "baby",
     ageGroups: ["preemie", "0-3m", "3-6m"],
@@ -395,9 +400,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-baby-girl-coord",
     name: "Blossom co-ord set",
     priceSample: 949,
-    imgSrc: BASE_PHOTOS.frockWhite,
-    alt: "Baby girl cotton co-ord set",
-    sizes: ["6-12M"],
+    imgSrc: CHILD_PHOTOS.babyGirlPastel,
+    alt: "Baby girl in a cotton co-ord set",
     colours: ["Rose", "Cream"],
     category: "baby",
     ageGroups: ["6-12m"],
@@ -412,9 +416,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-baby-boy-vest",
     name: "Cotton vest & shorts",
     priceSample: 749,
-    imgSrc: BASE_PHOTOS.romper,
-    alt: "Baby boy cotton vest",
-    sizes: ["6-12M"],
+    imgSrc: CHILD_PHOTOS.babyRomper,
+    alt: "Baby boy in a cotton vest set",
     colours: ["Sage", "Sand"],
     category: "baby",
     ageGroups: ["6-12m"],
@@ -429,9 +432,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-baby-boy-tee",
     name: "Little pocket t-shirt",
     priceSample: 599,
-    imgSrc: BASE_PHOTOS.boyKurta,
-    alt: "Baby boy cotton t-shirt",
-    sizes: ["6-12M"],
     colours: ["Caramel", "Cream"],
     category: "baby",
     ageGroups: ["6-12m"],
@@ -446,9 +446,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-baby-shorts",
     name: "Breezy cotton shorts",
     priceSample: 549,
-    imgSrc: BASE_PHOTOS.denim,
-    alt: "Baby breezy cotton shorts",
-    sizes: ["6-12M"],
+    imgSrc: CHILD_PHOTOS.babyDenim,
+    alt: "Baby in breezy cotton shorts",
     colours: ["Sand", "Sage"],
     category: "baby",
     ageGroups: ["6-12m"],
@@ -460,14 +459,13 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     inStock: true,
   }),
 
-  // 23..32: Toddler (1-5Y)
+  // Toddler (1-5Y)
   item({
     slug: "sample-toddler-coord-girl",
     name: "Meadow co-ord set",
     priceSample: 1099,
-    imgSrc: BASE_PHOTOS.frockOrange,
-    alt: "Toddler girl co-ord set",
-    sizes: ["1-2Y", "2-3Y", "4-5Y"],
+    imgSrc: CHILD_PHOTOS.toddlerPink,
+    alt: "Toddler girl in a cotton outfit",
     colours: ["Rose", "Cream"],
     category: "toddler",
     ageGroups: ["1-5y"],
@@ -482,9 +480,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-toddler-coord-boy",
     name: "Playtime co-ord set",
     priceSample: 1049,
-    imgSrc: BASE_PHOTOS.dungaree,
-    alt: "Toddler boy cotton co-ord set",
-    sizes: ["1-2Y", "2-3Y", "4-5Y"],
+    imgSrc: CHILD_PHOTOS.toddlerBoy,
+    alt: "Toddler boy running in cotton clothes",
     colours: ["Sage", "Sand"],
     category: "toddler",
     ageGroups: ["1-5y"],
@@ -499,9 +496,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-toddler-tee",
     name: "Soft everyday t-shirt",
     priceSample: 649,
-    imgSrc: BASE_PHOTOS.romper,
-    alt: "Toddler soft cotton t-shirt",
-    sizes: ["1-2Y", "2-3Y", "4-5Y"],
+    imgSrc: CHILD_PHOTOS.toddlerPlay,
+    alt: "Toddler playing at home in cotton t-shirt",
     colours: ["Cream", "Caramel"],
     category: "toddler",
     ageGroups: ["1-5y"],
@@ -516,9 +512,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-toddler-shorts",
     name: "Comfy play shorts",
     priceSample: 599,
-    imgSrc: BASE_PHOTOS.denim,
-    alt: "Toddler comfy play shorts",
-    sizes: ["1-2Y", "2-3Y", "4-5Y"],
     colours: ["Sand", "Cocoa"],
     category: "toddler",
     ageGroups: ["1-5y"],
@@ -533,9 +526,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-toddler-ethnic-boy",
     name: "Little Krishna dhoti kurta",
     priceSample: 1399,
-    imgSrc: BASE_PHOTOS.boyKurta,
-    alt: "Toddler festive dhoti kurta",
-    sizes: ["1-2Y", "2-3Y", "4-5Y"],
+    imgSrc: CHILD_PHOTOS.boyKurta,
+    alt: "Toddler boy in a festive kurta",
     colours: ["Sunshine yellow", "Cream"],
     category: "toddler",
     ageGroups: ["1-5y"],
@@ -550,9 +542,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-toddler-ethnic-girl",
     name: "Festive pattu pavadai set",
     priceSample: 1399,
-    imgSrc: BASE_PHOTOS.lehenga,
-    alt: "Toddler festive ethnic set",
-    sizes: ["1-2Y", "2-3Y", "4-5Y"],
+    imgSrc: CHILD_PHOTOS.girlFestive,
+    alt: "Child in festive Indian ethnic wear",
     colours: ["Rose", "Sunshine yellow"],
     category: "toddler",
     ageGroups: ["1-5y"],
@@ -567,9 +558,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-toddler-nightwear",
     name: "Dreamy cotton nightsuit",
     priceSample: 899,
-    imgSrc: BASE_PHOTOS.bodyLong,
-    alt: "Toddler cotton nightwear set",
-    sizes: ["1-2Y", "2-3Y", "4-5Y"],
+    imgSrc: CHILD_PHOTOS.toddlerCozy,
+    alt: "Toddler resting cosily in soft cotton nightwear",
     colours: ["Cream", "Sage"],
     category: "toddler",
     ageGroups: ["1-5y"],
@@ -581,14 +571,11 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     inStock: true,
   }),
 
-  // 30..40: Girls (5-12Y)
+  // Girls (5-12Y)
   item({
     slug: "sample-girls-tee",
     name: "Breezy cotton t-shirt",
     priceSample: 749,
-    imgSrc: BASE_PHOTOS.frockWhite,
-    alt: "Girls soft cotton t-shirt",
-    sizes: ["5-6Y", "7-8Y", "9-10Y", "11-12Y"],
     colours: ["Cream", "Rose"],
     category: "girls",
     ageGroups: ["5-12y"],
@@ -603,9 +590,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-girls-shirt",
     name: "Button-down linen shirt",
     priceSample: 1099,
-    imgSrc: BASE_PHOTOS.frockWhite,
-    alt: "Girls button-down shirt",
-    sizes: ["5-6Y", "7-8Y", "9-10Y"],
     colours: ["Cream", "Sand"],
     category: "girls",
     ageGroups: ["5-12y"],
@@ -620,9 +604,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-girls-coord",
     name: "Summer bloom co-ord set",
     priceSample: 1349,
-    imgSrc: BASE_PHOTOS.frockOrange,
-    alt: "Girls summer co-ord set",
-    sizes: ["5-6Y", "7-8Y", "9-10Y"],
+    imgSrc: CHILD_PHOTOS.toddlerPlay,
+    alt: "Child in a summer co-ord set",
     colours: ["Rose", "Caramel"],
     category: "girls",
     ageGroups: ["5-12y"],
@@ -637,9 +620,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-girls-shorts",
     name: "Relaxed cotton shorts",
     priceSample: 699,
-    imgSrc: BASE_PHOTOS.denim,
-    alt: "Girls relaxed cotton shorts",
-    sizes: ["5-6Y", "7-8Y", "9-10Y"],
     colours: ["Sand", "Sage"],
     category: "girls",
     ageGroups: ["5-12y"],
@@ -654,9 +634,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-girls-jeans",
     name: "Soft-waist cotton jeans",
     priceSample: 1249,
-    imgSrc: BASE_PHOTOS.denim,
-    alt: "Girls soft-waist jeans",
-    sizes: ["5-6Y", "7-8Y", "9-10Y", "11-12Y"],
     colours: ["Cocoa", "Sand"],
     category: "girls",
     ageGroups: ["5-12y"],
@@ -671,10 +648,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-girls-dress",
     name: "Tiered cotton dress",
     priceSample: 1299,
-    imgSrc: BASE_PHOTOS.frockYellow,
-    alt: "Girls tiered cotton dress",
-    hoverSrc: BASE_PHOTOS.frockTwirl,
-    sizes: ["5-6Y", "7-8Y", "9-10Y"],
+    imgSrc: CHILD_PHOTOS.girlCelebration,
+    alt: "Girl in a celebration dress",
     colours: ["Sunshine yellow", "Rose"],
     category: "girls",
     ageGroups: ["5-12y"],
@@ -689,9 +664,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-girls-skirt",
     name: "Gathered twirl skirt",
     priceSample: 899,
-    imgSrc: BASE_PHOTOS.frockTwirl,
-    alt: "Girls gathered twirl skirt",
-    sizes: ["5-6Y", "7-8Y", "9-10Y"],
     colours: ["Rose", "Cream"],
     category: "girls",
     ageGroups: ["5-12y"],
@@ -706,9 +678,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-girls-jumpsuit",
     name: "Easy breezy jumpsuit",
     priceSample: 1399,
-    imgSrc: BASE_PHOTOS.frockOrange,
-    alt: "Girls cotton jumpsuit",
-    sizes: ["5-6Y", "7-8Y", "9-10Y"],
     colours: ["Caramel", "Sage"],
     category: "girls",
     ageGroups: ["5-12y"],
@@ -723,9 +692,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-girls-nightwear",
     name: "Starry malmal nightsuit",
     priceSample: 999,
-    imgSrc: BASE_PHOTOS.bodyLong,
-    alt: "Girls malmal nightwear",
-    sizes: ["5-6Y", "7-8Y", "9-10Y", "11-12Y"],
     colours: ["Cream", "Rose"],
     category: "girls",
     ageGroups: ["5-12y"],
@@ -737,14 +703,11 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     inStock: false,
   }),
 
-  // 41..48: Boys (5-12Y)
+  // Boys (5-12Y)
   item({
     slug: "sample-boys-tee",
     name: "Soft crew t-shirt",
     priceSample: 749,
-    imgSrc: BASE_PHOTOS.boyKurta,
-    alt: "Boys soft crew t-shirt",
-    sizes: ["5-6Y", "7-8Y", "9-10Y", "11-12Y"],
     colours: ["Sage", "Cream"],
     category: "boys",
     ageGroups: ["5-12y"],
@@ -759,9 +722,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-boys-shirt",
     name: "Mandarin collar shirt",
     priceSample: 1099,
-    imgSrc: BASE_PHOTOS.kurta,
-    alt: "Boys mandarin collar shirt",
-    sizes: ["5-6Y", "7-8Y", "9-10Y"],
     colours: ["Cream", "Caramel"],
     category: "boys",
     ageGroups: ["5-12y"],
@@ -776,9 +736,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-boys-coord",
     name: "Weekend co-ord set",
     priceSample: 1299,
-    imgSrc: BASE_PHOTOS.dungaree,
-    alt: "Boys weekend co-ord set",
-    sizes: ["5-6Y", "7-8Y", "9-10Y"],
+    imgSrc: CHILD_PHOTOS.toddlerBoy,
+    alt: "Boy in a weekend co-ord set",
     colours: ["Sage", "Sand"],
     category: "boys",
     ageGroups: ["5-12y"],
@@ -793,9 +752,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-boys-shorts",
     name: "Drawstring play shorts",
     priceSample: 699,
-    imgSrc: BASE_PHOTOS.denim,
-    alt: "Boys drawstring play shorts",
-    sizes: ["5-6Y", "7-8Y", "9-10Y"],
     colours: ["Sand", "Cocoa"],
     category: "boys",
     ageGroups: ["5-12y"],
@@ -810,9 +766,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-boys-jeans",
     name: "Comfy knit jeans",
     priceSample: 1249,
-    imgSrc: BASE_PHOTOS.denim,
-    alt: "Boys comfy knit jeans",
-    sizes: ["5-6Y", "7-8Y", "9-10Y", "11-12Y"],
     colours: ["Cocoa", "Sand"],
     category: "boys",
     ageGroups: ["5-12y"],
@@ -827,9 +780,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-boys-jumpsuit",
     name: "Woven dungaree jumpsuit",
     priceSample: 1349,
-    imgSrc: BASE_PHOTOS.dungaree,
-    alt: "Boys woven jumpsuit",
-    sizes: ["5-6Y", "7-8Y", "9-10Y"],
     colours: ["Caramel", "Sage"],
     category: "boys",
     ageGroups: ["5-12y"],
@@ -844,9 +794,8 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-boys-festive-kurta",
     name: "Festive kurta pajama set",
     priceSample: 1449,
-    imgSrc: BASE_PHOTOS.boyKurta,
-    alt: "Boys festive kurta pajama set",
-    sizes: ["5-6Y", "7-8Y", "9-10Y", "11-12Y"],
+    imgSrc: CHILD_PHOTOS.girlFestive,
+    alt: "Child in festive Indian ethnic wear",
     colours: ["Caramel", "Cream", "Sunshine yellow"],
     category: "boys",
     ageGroups: ["5-12y"],
@@ -861,9 +810,6 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     slug: "sample-boys-nightwear",
     name: "Breezy cotton nightsuit",
     priceSample: 999,
-    imgSrc: BASE_PHOTOS.bodyLong,
-    alt: "Boys cotton nightwear set",
-    sizes: ["5-6Y", "7-8Y", "9-10Y"],
     colours: ["Sage", "Cream"],
     category: "boys",
     ageGroups: ["5-12y"],
@@ -875,17 +821,14 @@ const ALL_SAMPLE_PRODUCTS: readonly SampleProduct[] = [
     inStock: true,
   }),
 
-  // 49: Gift card item (no price → "Choose an amount", links to /gifting#gift-card)
+  // Gift card item (no price → "Choose an amount", links to /gifting#gift-card, placeholder image)
   item({
     slug: "cocomishri-gift-card",
     name: "Cocomishri gift card",
     priceSample: undefined,
-    imgSrc: BASE_PHOTOS.babyBed,
-    alt: "Cocomishri digital and boxed gift card",
-    sizes: ["Digital"],
     colours: ["Cream", "Blush", "Sand"],
     category: "baby",
-    ageGroups: ["preemie", "0-3m", "3-6m", "6-12m", "1-5y", "5-12y"],
+    ageGroups: [],
     gender: "unisex",
     type: "Gift card",
     occasions: ["naming-ceremony", "first-birthday", "diwali", "raksha-bandhan"],

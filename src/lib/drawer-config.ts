@@ -216,7 +216,6 @@ export const MENU_DRAWER_TAB_CONTENT: Record<
       {
         label: "Dresses",
         href: "/collections/girls?type=dresses",
-        imageKey: "drawer-girls-dresses",
       },
       {
         label: "Ethnic wear",
@@ -277,7 +276,7 @@ export const MENU_DRAWER_TAB_CONTENT: Record<
       {
         label: OCCASION_BY_SLUG["diwali"].title,
         href: "/collections/diwali",
-        imageKey: "drawer-boys-ethnic",
+        imageKey: "drawer-girls-ethnic",
       },
       {
         label: OCCASION_BY_SLUG["family-matching"].title,

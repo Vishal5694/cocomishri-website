@@ -215,6 +215,10 @@ export function MenuDrawer({
     setTabFading(true);
     setActiveTab(id);
     setDepartment(toDepartmentId(id));
+    tabRefs.current[id]?.scrollIntoView({
+      inline: "nearest",
+      block: "nearest",
+    });
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => setTabFading(false));
     });
@@ -536,7 +540,7 @@ export function MenuDrawer({
         {/* Panels wrapper below TOP ROW */}
         <div className="relative flex-1 overflow-hidden flex flex-col">
         {/* Scrollable body */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden">
           {/* 2. SEARCH BAR */}
           <div className="mx-[20px] mt-[16px]">
             <button

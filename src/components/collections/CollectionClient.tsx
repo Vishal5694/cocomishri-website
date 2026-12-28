@@ -64,12 +64,22 @@ export function CollectionClient({
     return collection ? [...collection.defaults.ages] : [];
   }, [searchParams, collection]);
 
+  const rawGenderParam = searchParams.get("gender");
   const selectedGender = React.useMemo<GenderFilter | null>(() => {
-    const raw = searchParams.get("gender");
-    if (raw === "girl" || raw === "boy") return raw;
-    if (raw === "all") return null;
+    if (rawGenderParam === "girl" || rawGenderParam === "boy") {
+      return rawGenderParam;
+    }
+    if (rawGenderParam === "all") return null;
+    if (collection?.kind === "category" && collection.category?.defaultGender) {
+      // Only show as a selected filter if it came from an old-slug redirect, not on /collections/girls or /collections/boys
+      if (collection.requestedSlug === collection.canonicalSlug) {
+        return null;
+      }
+    }
     return collection?.defaults.gender ?? null;
-  }, [searchParams, collection]);
+  }, [rawGenderParam, collection]);
+
+  const isForEveryoneSelected = rawGenderParam === "all";
 
   const selectedType = React.useMemo<string | null>(() => {
     const raw = searchParams.get("type");
@@ -89,18 +99,22 @@ export function CollectionClient({
     return searchParams.get("colour") || null;
   }, [searchParams]);
 
+  const rawSortParam = searchParams.get("sort");
   const sortBy = React.useMemo<SortOption>(() => {
-    const raw = searchParams.get("sort");
     if (
-      raw === "featured" ||
-      raw === "newest" ||
-      raw === "price-asc" ||
-      raw === "price-desc"
+      rawSortParam === "featured" ||
+      rawSortParam === "newest" ||
+      rawSortParam === "price-asc" ||
+      rawSortParam === "price-desc"
     ) {
-      return raw;
+      return rawSortParam;
     }
     return collection?.defaults.sort ?? "featured";
-  }, [searchParams, collection]);
+  }, [rawSortParam, collection]);
+
+  const hasExplicitSort =
+    rawSortParam !== null ||
+    (collection ? collection.defaults.sort !== "featured" : false);
 
   const updateParams = React.useCallback(
     (patch: Record<string, string | null>) => {
@@ -129,11 +143,14 @@ export function CollectionClient({
     if (!collection) return allProducts;
     if (collection.kind === "category" && collection.category) {
       const catAges = new Set(collection.category.ages);
-      return allProducts.filter(
-        (p) =>
-          p.category === collection.category!.slug ||
-          p.ageGroups.some((a) => catAges.has(a)),
-      );
+      const defGender = collection.category.defaultGender;
+      return allProducts.filter((p) => {
+        if (!p.ageGroups.some((a) => catAges.has(a))) return false;
+        if (defGender && p.gender !== "unisex" && p.gender !== defGender) {
+          return false;
+        }
+        return true;
+      });
     }
     if (collection.kind === "occasion" && collection.occasion) {
       return allProducts.filter((p) =>
@@ -326,13 +343,15 @@ export function CollectionClient({
             {collectionsPageContent.genderOptions.map((opt) => {
               const active =
                 opt.id === "all"
-                  ? selectedGender === null
+                  ? isForEveryoneSelected
                   : selectedGender === opt.id;
               return (
                 <button
                   key={opt.id}
                   type="button"
-                  onClick={() => updateParams({ gender: opt.id })}
+                  onClick={() =>
+                    updateParams({ gender: active ? null : opt.id })
+                  }
                   className={cn(
                     "font-body font-bold text-[11px] tracking-[0.1em] uppercase leading-[2.1] inline-flex items-center gap-1.5 cursor-pointer transition-colors",
                     active
@@ -462,12 +481,12 @@ export function CollectionClient({
         </p>
         <div className="flex flex-col items-start">
           {collectionsPageContent.sortOptions.map((opt) => {
-            const active = sortBy === opt.id;
+            const active = hasExplicitSort && sortBy === opt.id;
             return (
               <button
                 key={opt.id}
                 type="button"
-                onClick={() => updateParams({ sort: opt.id })}
+                onClick={() => updateParams({ sort: active ? null : opt.id })}
                 className={cn(
                   "font-body font-bold text-[11px] tracking-[0.1em] uppercase leading-[2.1] inline-flex items-center gap-1.5 cursor-pointer transition-colors",
                   active
@@ -792,7 +811,7 @@ export function CollectionClient({
                     {visibleProducts.map((product, index) => (
                       <React.Fragment key={product.slug}>
                         {index === 2 && showLifestyleTile ? (
-                          <div className="relative rounded-[14px] overflow-hidden bg-sand-100 aspect-[4/5] lg:aspect-auto lg:row-span-2 min-h-[260px]">
+                          <div className="relative rounded-[14px] overflow-hidden bg-sand-100 aspect-[4/5] lg:aspect-auto lg:row-span-2 lg:min-h-[260px]">
                             <Image
                               src={shopPageContent.lifestyleTile.photo}
                               alt={shopPageContent.lifestyleTile.alt}

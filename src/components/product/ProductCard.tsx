@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, Heart, Plus, X } from "lucide-react";
+import { Check, Heart, Plus, Shirt, X } from "lucide-react";
 import { collectionsPageContent } from "@/content/pages/collections";
 import { cropStyle } from "@/lib/catalog/image-crop";
 import type { ProductDetail } from "@/lib/catalog/product-detail";
@@ -98,7 +98,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
           href={href}
           className="block w-full h-full focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-[-2px]"
         >
-          {primaryImage ? (
+          {primaryImage?.src ? (
             <Image
               src={primaryImage.src}
               alt={primaryImage.alt || product.name}
@@ -113,9 +113,17 @@ export function ProductCard({ product, className }: ProductCardProps) {
                   : undefined,
               )}
             />
-          ) : null}
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-sand-100">
+              <Shirt
+                className="w-10 h-10 text-cocoa-500/60"
+                strokeWidth={1.25}
+                aria-hidden="true"
+              />
+            </div>
+          )}
 
-          {hoverImage ? (
+          {hoverImage?.src ? (
             <Image
               src={hoverImage.src}
               alt={hoverImage.alt || product.name}
