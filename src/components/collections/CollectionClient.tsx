@@ -511,7 +511,10 @@ export function CollectionClient({
   return (
     <div className="bg-cream-50">
       {/* 1) TITLE BAND */}
-      <section className="bg-[#2E1603] text-cream-50 pt-[26px] px-[16px] pb-[30px] lg:pt-[44px] lg:px-[48px] lg:pb-[46px]">
+      <section
+        data-transparent-header="dark"
+        className="bg-[#2E1603] text-cream-50 -mt-16 lg:-mt-[72px] pt-[calc(64px+26px)] px-[16px] pb-[30px] lg:pt-[calc(72px+44px)] lg:px-[48px] lg:pb-[46px]"
+      >
         <div className="max-w-[1440px] mx-auto">
           <nav
             aria-label="Breadcrumb"
