@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Container } from "@/components/layout/Container";
 import { GiftGuidesTabs } from "@/components/shop/GiftGuidesTabs";
 import { OccasionIcon } from "@/components/shop/OccasionIcon";
+import { SizeWall } from "@/components/shop/SizeWall";
 import { shopPageContent } from "@/content/pages/shop";
 import { OCCASIONS } from "@/lib/catalog/taxonomy";
 import type { SampleProduct } from "@/lib/mock/sample-products";
@@ -25,55 +26,12 @@ export function ShopLowerSections({
   showGiftGuides,
   initialGuideSlug,
 }: ShopLowerSectionsProps) {
-  const { helpBanner, allOccasionsCard, occasionPhotos } = shopPageContent;
+  const { allOccasionsCard, occasionPhotos } = shopPageContent;
 
   return (
     <>
-      {/* 7) HELP SPLIT BANNER */}
-      <section aria-labelledby="shop-help-heading" className="pt-4 lg:pt-8">
-        <div className="lg:mx-[48px] lg:mt-[44px] bg-[#2E1603] text-cream-50 overflow-hidden grid grid-cols-1 lg:grid-cols-2">
-          <div className="relative aspect-[4/3] lg:aspect-auto lg:min-h-[420px]">
-            <Image
-              src={helpBanner.photo}
-              alt={helpBanner.alt}
-              fill
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover"
-            />
-          </div>
-          <div className="px-6 py-10 lg:px-14 lg:py-16 flex flex-col justify-center">
-            <p className="font-body font-bold text-[11px] tracking-[0.18em] uppercase text-blush-500">
-              {helpBanner.eyebrow}
-            </p>
-            <h2
-              id="shop-help-heading"
-              className="mt-2 font-heading font-normal text-[32px] lg:text-[56px] leading-[1.06] text-cream-50"
-            >
-              {helpBanner.headingPrefix}
-              <em className="italic text-blush-500">
-                {helpBanner.headingItalic}
-              </em>
-            </h2>
-            <p className="mt-4 font-body text-[15px] lg:text-[16px] leading-[1.6] text-cream-50/85 max-w-[440px]">
-              {helpBanner.body}
-            </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link
-                href={helpBanner.primaryCta.href}
-                className="min-h-[44px] px-6 rounded-full bg-blush-500 text-[#2E1603] font-body font-bold text-[11px] tracking-[0.12em] uppercase inline-flex items-center justify-center hover:bg-blush-100 transition-colors"
-              >
-                {helpBanner.primaryCta.label}
-              </Link>
-              <a
-                href={helpBanner.secondaryCta.href}
-                className="min-h-[44px] px-6 rounded-full border border-cream-50/60 text-cream-50 font-body font-bold text-[11px] tracking-[0.12em] uppercase inline-flex items-center justify-center hover:bg-cream-50/10 transition-colors"
-              >
-                {helpBanner.secondaryCta.label}
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* 7) SIZE WALL */}
+      <SizeWall />
 
       {/* 9) GIFT GUIDES AS TABS */}
       {showGiftGuides ? (

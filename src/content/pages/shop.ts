@@ -221,15 +221,33 @@ export const shopPageContent = {
     quote: "“Would we put this on our Mishri?”",
   },
 
-  helpBanner: {
-    photo: asset("/images/home/hero/hero-dreams.webp"),
-    alt: "Child sleeping peacefully in soft cotton",
+  sizeWall: {
     eyebrow: "Little help",
-    headingPrefix: "Not sure where ",
-    headingItalic: "to start?",
-    body: "Tell us their age and we'll suggest a size. Buying a gift? Our gift guides make it easy.",
-    primaryCta: { label: "Find their size", href: "/size-finder" },
+    headingPrefix: "Mark their height ",
+    headingItalic: "on our wall.",
+    bodyAge: "Pick their age and we'll show you the size to choose.",
+    bodyHeight: "Drag the line to their height. We'll show the size that fits.",
+    modeHeightLabel: "By height",
+    modeAgeLabel: "By age",
+    girlLabel: "Girl",
+    boyLabel: "Boy",
+    babyNote: "Babies are measured lying down",
+    resultPrefix: "Try size",
+    resultApproxPrefix: "≈",
+    noMatchLabel: "Talk to us",
+    noMatchHref: "/contact",
+    primaryCtaLabel: "Shop size {size}",
     secondaryCta: { label: "Gift guides", href: "#gift-guides" },
+    footnote:
+      "The child drawing shows an average height. Always check the size guide.",
+    sizeGuideHref: "/size-guide",
+    markLabels: [
+      { label: "Birth", cm: 50 },
+      { label: "12M", cm: 75 },
+      { label: "5Y", cm: 110 },
+      { label: "12Y", cm: 150 },
+    ],
+    sliderAriaLabel: "Child's height in centimetres",
   },
 
   trustRow: [
