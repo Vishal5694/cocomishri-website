@@ -32,6 +32,10 @@ function isSampleItem(p: ProductDetail | SampleProduct): p is SampleProduct {
 export function ProductCard({ product, className }: ProductCardProps) {
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const [justAdded, setJustAdded] = React.useState(false);
+  const [swipedPhoto, setSwipedPhoto] = React.useState<0 | 1>(0);
+  const touchStartRef = React.useRef<{ x: number; y: number } | null>(null);
+  const lastTouchRef = React.useRef<{ x: number; y: number } | null>(null);
+  const preventNextClickRef = React.useRef(false);
   const { isFavourite, toggleFavourite } = useFavourites();
   const saved = isFavourite(product.slug);
 
@@ -64,6 +68,9 @@ export function ProductCard({ product, className }: ProductCardProps) {
 
   const activePrimaryImage =
     (sample && product.colourImages?.[selectedColour]) || primaryImage;
+  const hasSecondPhoto = Boolean(
+    hoverImage?.src && hoverImage.src !== activePrimaryImage?.src,
+  );
 
   const soldOutSet = new Set(
     sample && product.soldOutSizes ? product.soldOutSizes : [],
@@ -112,9 +119,53 @@ export function ProductCard({ product, className }: ProductCardProps) {
 
   return (
     <article className={cn("group relative min-w-0", className)}>
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] bg-sand-100">
+      <div
+        className="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] bg-sand-100 touch-pan-y"
+        onTouchStart={(e) => {
+          const t = e.touches[0];
+          if (!t) return;
+          const pt = { x: t.clientX, y: t.clientY };
+          touchStartRef.current = pt;
+          lastTouchRef.current = pt;
+          preventNextClickRef.current = false;
+        }}
+        onTouchMove={(e) => {
+          const start = touchStartRef.current;
+          const t = e.touches[0];
+          if (!start || !t || !hasSecondPhoto) return;
+          lastTouchRef.current = { x: t.clientX, y: t.clientY };
+          const dx = t.clientX - start.x;
+          const dy = t.clientY - start.y;
+          if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+            preventNextClickRef.current = true;
+          }
+        }}
+        onTouchEnd={(e) => {
+          const start = touchStartRef.current;
+          const last = lastTouchRef.current;
+          touchStartRef.current = null;
+          lastTouchRef.current = null;
+          if (!start || !hasSecondPhoto) return;
+          const t = e.changedTouches[0];
+          const endX = t ? t.clientX : last?.x;
+          const endY = t ? t.clientY : last?.y;
+          if (endX === undefined || endY === undefined) return;
+          const dx = endX - start.x;
+          const dy = endY - start.y;
+          if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) {
+            preventNextClickRef.current = true;
+            setSwipedPhoto((cur) => (cur === 0 ? 1 : 0));
+          }
+        }}
+      >
         <Link
           href={href}
+          onClick={(e) => {
+            if (preventNextClickRef.current) {
+              e.preventDefault();
+              preventNextClickRef.current = false;
+            }
+          }}
           className="block w-full h-full focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-[-2px]"
         >
           {activePrimaryImage?.src ? (
@@ -124,7 +175,12 @@ export function ProductCard({ product, className }: ProductCardProps) {
               fill
               loading="lazy"
               sizes="(min-width:1024px) 260px, 45vw"
-              className="object-cover transition-opacity duration-300 group-hover:opacity-0 motion-reduce:transition-none motion-reduce:group-hover:opacity-100"
+              className={cn(
+                "object-cover transition-opacity duration-300 motion-reduce:transition-none",
+                swipedPhoto === 1
+                  ? "opacity-0"
+                  : "lg:group-hover:opacity-0 lg:motion-reduce:group-hover:opacity-100",
+              )}
               style={cropStyle(
                 activePrimaryImage.focus,
                 "zoom" in activePrimaryImage
@@ -149,7 +205,12 @@ export function ProductCard({ product, className }: ProductCardProps) {
               fill
               loading="lazy"
               sizes="(min-width:1024px) 260px, 45vw"
-              className="object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100 motion-reduce:hidden"
+              className={cn(
+                "object-cover transition-opacity duration-300 motion-reduce:transition-none",
+                swipedPhoto === 1
+                  ? "opacity-100"
+                  : "opacity-0 lg:group-hover:opacity-100 lg:motion-reduce:group-hover:opacity-0",
+              )}
               style={cropStyle(
                 hoverImage.focus,
                 "zoom" in hoverImage
@@ -159,6 +220,24 @@ export function ProductCard({ product, className }: ProductCardProps) {
             />
           ) : null}
         </Link>
+
+        {/* Touch-only 2-dot photo indicator */}
+        {hasSecondPhoto ? (
+          <div
+            aria-hidden="true"
+            className="hidden [@media(pointer:coarse)]:flex pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 items-center gap-[6px]"
+          >
+            {[0, 1].map((idx) => (
+              <span
+                key={idx}
+                className={cn(
+                  "w-[6px] h-[6px] rounded-full shadow-[0_1px_3px_rgba(46,22,3,0.35)] transition-opacity",
+                  swipedPhoto === idx ? "bg-cream-50" : "bg-cream-50/50",
+                )}
+              />
+            ))}
+          </div>
+        ) : null}
 
         {/* Heart top-LEFT */}
         <button

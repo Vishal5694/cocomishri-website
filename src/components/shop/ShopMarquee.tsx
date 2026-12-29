@@ -1,3 +1,6 @@
+"use client";
+
+import * as React from "react";
 import { Banknote, Gift, RotateCcw, Truck } from "lucide-react";
 import { shopPageContent } from "@/content/pages/shop";
 
@@ -82,6 +85,28 @@ function LinesRun({ ariaHidden = false }: { ariaHidden?: boolean }) {
 }
 
 export function ShopMarquee() {
+  const row1Ref = React.useRef<HTMLDivElement>(null);
+  const row2Ref = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const rows = [row1Ref.current, row2Ref.current].filter(
+      (el): el is HTMLDivElement => Boolean(el),
+    );
+    const cleanups = rows.map((row) => {
+      const onStart = () => row.classList.add("cm-paused");
+      const onEnd = () => row.classList.remove("cm-paused");
+      row.addEventListener("touchstart", onStart, { passive: true });
+      row.addEventListener("touchend", onEnd, { passive: true });
+      row.addEventListener("touchcancel", onEnd, { passive: true });
+      return () => {
+        row.removeEventListener("touchstart", onStart);
+        row.removeEventListener("touchend", onEnd);
+        row.removeEventListener("touchcancel", onEnd);
+      };
+    });
+    return () => cleanups.forEach((fn) => fn());
+  }, []);
+
   return (
     <div className="w-full overflow-hidden select-none">
       <style>{`
@@ -106,7 +131,9 @@ export function ShopMarquee() {
         .cm-marquee-row:hover .cm-track-rtl,
         .cm-marquee-row:hover .cm-track-ltr,
         .cm-marquee-row:active .cm-track-rtl,
-        .cm-marquee-row:active .cm-track-ltr {
+        .cm-marquee-row:active .cm-track-ltr,
+        .cm-marquee-row.cm-paused .cm-track-rtl,
+        .cm-marquee-row.cm-paused .cm-track-ltr {
           animation-play-state: paused;
         }
         @media (prefers-reduced-motion: reduce) {
@@ -130,6 +157,7 @@ export function ShopMarquee() {
 
       {/* ROW 1 — PROMISES (RIGHT -> LEFT, 45s) */}
       <div
+        ref={row1Ref}
         aria-label={shopPageContent.strip.promisesAria}
         className="cm-marquee-row w-full overflow-hidden bg-[#2E1603] text-cream-50 py-[12px] font-body font-bold text-[11px] tracking-[0.14em] uppercase"
       >
@@ -141,6 +169,7 @@ export function ShopMarquee() {
 
       {/* ROW 2 — BRAND LINES (LEFT -> RIGHT, 60s) */}
       <div
+        ref={row2Ref}
         aria-label={shopPageContent.strip.linesAria}
         className="cm-marquee-row w-full overflow-hidden bg-cream-50 text-cocoa-900 py-[10px] border-b border-sand-300 font-heading font-medium text-[26px] md:text-[40px] leading-[1.15]"
         style={{ fontVariationSettings: '"SOFT" 75' }}
