@@ -105,6 +105,7 @@ export function MixMood({ products }: MixMoodProps) {
 
   const [selectedSize, setSelectedSize] = React.useState<string | null>(null);
   const [isPlaying, setIsPlaying] = React.useState(false);
+  const [hasTapped, setHasTapped] = React.useState(false);
   const [preloaded, setPreloaded] = React.useState(false);
   const [liveAnnouncement, setLiveAnnouncement] = React.useState("");
 
@@ -404,6 +405,7 @@ export function MixMood({ products }: MixMoodProps) {
   }, [preloaded]);
 
   const handleCyclePart = async (part: MixMoodPart) => {
+    setHasTapped(true);
     pauseAutoplay(true);
     const cur = currentIdsRef.current[part];
     let nextId = cur;
@@ -425,6 +427,7 @@ export function MixMood({ products }: MixMoodProps) {
   };
 
   const handleJumpStep = async (stepNumber: number) => {
+    setHasTapped(true);
     pauseAutoplay(true);
     const firstIdx = MIX_MOOD.story.findIndex((e) => e.step === stepNumber);
     if (firstIdx < 0) return;
@@ -442,6 +445,7 @@ export function MixMood({ products }: MixMoodProps) {
   };
 
   const handleSwipeStory = async (delta: 1 | -1) => {
+    setHasTapped(true);
     pauseAutoplay(true);
     const cur =
       (storyIndexRef.current - 1 + MIX_MOOD.story.length) %
@@ -531,233 +535,394 @@ export function MixMood({ products }: MixMoodProps) {
     );
   };
 
+  const renderBrandItem = (
+    name: string,
+    price?: number,
+    className?: string,
+  ) => (
+    <div className={className}>
+      <p className="font-body font-extrabold text-[10.5px] lg:text-[12.5px] uppercase leading-[1.2] text-cocoa-900">
+        {mixMood.brandLine}
+      </p>
+      <p className="font-body font-extrabold text-[10.5px] lg:text-[12.5px] uppercase leading-[1.2] text-cocoa-900">
+        {name}
+      </p>
+      {price !== undefined ? (
+        <p className="mt-0.5 font-body font-bold text-[10.5px] lg:text-[12.5px] leading-[1.2] text-cocoa-900 tabular-nums">
+          {formatPriceSpaced(price)}
+        </p>
+      ) : null}
+    </div>
+  );
+
   return (
     <section
       id="mix-match"
       ref={sectionRef}
       aria-labelledby="shop-mood-heading"
-      className="bg-sand-100 py-10 lg:py-14"
+      className="bg-sand-100 py-5 lg:py-8"
     >
       <Container className="max-w-[1200px]">
-        {/* Top bar */}
-        <div className="flex items-center justify-between gap-4 font-body font-extrabold text-[11px] tracking-[0.14em] uppercase text-cocoa-700">
-          <span>{mixMood.brandLabel}</span>
-          <span>{mixMood.seriesLabel}</span>
-        </div>
-
-        {/* Title + Round Sticker */}
-        <div className="mt-3 flex flex-wrap items-center gap-3 lg:gap-4">
-          <h2
-            id="shop-mood-heading"
-            className="font-heading font-semibold text-[40px] lg:text-[72px] leading-[0.95] uppercase text-cocoa-900"
-            style={{
-              fontVariationSettings: '"SOFT" 75, "opsz" 72',
-              fontOpticalSizing: "none",
-            }}
-          >
-            {mixMood.headingPrefix}
-            <span className="text-blush-700">{mixMood.headingItalic}</span>
-          </h2>
-
-          <div
-            aria-hidden="true"
-            className="relative w-[38px] h-[38px] lg:w-[48px] lg:h-[48px] rounded-full bg-blush-700 shrink-0 inline-flex items-center justify-center"
-          >
-            <svg
-              viewBox="0 0 100 100"
-              className="w-full h-full animate-[spin_20s_linear_infinite] motion-reduce:animate-none"
-            >
-              <defs>
-                <path
-                  id="mixmood-sticker-ring"
-                  d="M 50,50 m -37,0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
-                />
-              </defs>
-              <text
-                fill="#FCF8F2"
-                fontSize="13.5"
-                fontWeight="700"
-                letterSpacing="1.1"
-              >
-                <textPath href="#mixmood-sticker-ring">
-                  {mixMood.stickerText}
-                </textPath>
-              </text>
-            </svg>
-            <img
-              src={asset("/brand/mascot.svg")}
-              alt=""
-              className="pointer-events-none absolute w-[15px] h-[15px] lg:w-[20px] lg:h-[20px] object-contain brightness-0 invert"
-            />
+        {/* One-screen poster box */}
+        <div className="relative flex flex-col h-[clamp(560px,calc(100svh-64px),860px)] lg:h-[clamp(600px,calc(100svh-72px),860px)] overflow-hidden">
+          {/* Top bar */}
+          <div className="shrink-0 flex items-center justify-between gap-4 font-body font-extrabold text-[9.5px] lg:text-[11px] tracking-[0.12em] lg:tracking-[0.14em] uppercase text-cocoa-700">
+            <span>{mixMood.brandLabel}</span>
+            <span>{mixMood.seriesLabel}</span>
           </div>
-        </div>
 
-        {/* Sub line */}
-        <p className="mt-2.5 font-body font-bold text-[13px] uppercase tracking-[0.06em] text-cocoa-700">
-          {mixMood.sub}
-        </p>
-
-        {/* Poster area */}
-        <div className="mt-6 lg:mt-10 grid grid-cols-1 lg:grid-cols-[300px_1fr] lg:gap-x-10 lg:min-h-[600px] items-stretch">
-          {/* Child figure box (overflow-hidden so slides clip cleanly) */}
-          <div className="lg:col-start-2 lg:row-start-1 flex items-center justify-center">
-            <div
-              role="img"
-              aria-label={buildSummaryFor(listIds)}
-              className="relative mx-auto w-full max-w-[380px] lg:max-w-[480px] h-[460px] lg:h-[600px] overflow-hidden select-none touch-pan-y [-webkit-touch-callout:none]"
-              onTouchStart={(e) => {
-                const t = e.touches[0];
-                if (!t) return;
-                const pt = { x: t.clientX, y: t.clientY };
-                touchStartRef.current = pt;
-                lastTouchRef.current = pt;
-                preventZoneClickRef.current = false;
-              }}
-              onTouchMove={(e) => {
-                const start = touchStartRef.current;
-                const t = e.touches[0];
-                if (!start || !t) return;
-                lastTouchRef.current = { x: t.clientX, y: t.clientY };
-                const dx = t.clientX - start.x;
-                const dy = t.clientY - start.y;
-                if (Math.hypot(dx, dy) > 10) {
-                  preventZoneClickRef.current = true;
-                }
-              }}
-              onTouchEnd={(e) => {
-                const start = touchStartRef.current;
-                const last = lastTouchRef.current;
-                touchStartRef.current = null;
-                lastTouchRef.current = null;
-                if (!start) return;
-                const t = e.changedTouches[0];
-                const endX = t ? t.clientX : last?.x;
-                const endY = t ? t.clientY : last?.y;
-                if (endX === undefined || endY === undefined) return;
-                const dx = endX - start.x;
-                const dy = endY - start.y;
-                if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
-                  preventZoneClickRef.current = true;
-                  void handleSwipeStory(dx < 0 ? 1 : -1);
-                  window.setTimeout(() => {
-                    preventZoneClickRef.current = false;
-                  }, 300);
-                }
+          {/* Title + Round Sticker */}
+          <div className="shrink-0 mt-1.5 lg:mt-2 flex items-center gap-2 lg:gap-4 flex-nowrap">
+            <h2
+              id="shop-mood-heading"
+              className="whitespace-nowrap font-heading font-semibold text-[28px] min-[390px]:text-[30px] lg:text-[72px] leading-[0.95] uppercase text-cocoa-900"
+              style={{
+                fontVariationSettings: '"SOFT" 75, "opsz" 72',
+                fontOpticalSizing: "none",
               }}
             >
-              {/* Soft oval floor shadow under feet */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-[14px] lg:bottom-[18px] left-1/2 -translate-x-1/2 w-[50%] h-[18px] rounded-full"
-                style={{
-                  background:
-                    "radial-gradient(closest-side, rgba(46,22,3,0.12), transparent)",
-                }}
+              {mixMood.headingPrefix}
+              <span className="text-blush-700">{mixMood.headingItalic}</span>
+            </h2>
+
+            <div
+              aria-hidden="true"
+              className="relative w-[30px] h-[30px] lg:w-[48px] lg:h-[48px] rounded-full bg-blush-700 shrink-0 inline-flex items-center justify-center"
+            >
+              <svg
+                viewBox="0 0 100 100"
+                className="w-full h-full animate-[spin_20s_linear_infinite] motion-reduce:animate-none"
+              >
+                <defs>
+                  <path
+                    id="mixmood-sticker-ring"
+                    d="M 50,50 m -37,0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0"
+                  />
+                </defs>
+                <text
+                  fill="#FCF8F2"
+                  fontSize="13.5"
+                  fontWeight="700"
+                  letterSpacing="1.1"
+                >
+                  <textPath href="#mixmood-sticker-ring">
+                    {mixMood.stickerText}
+                  </textPath>
+                </text>
+              </svg>
+              <img
+                src={asset("/brand/mascot.svg")}
+                alt=""
+                className="pointer-events-none absolute w-[12px] h-[12px] lg:w-[20px] lg:h-[20px] object-contain brightness-0 invert"
               />
+            </div>
+          </div>
 
-              {/* Stacked slots: bottom z-0, top z-10, head z-20 */}
-              {renderSlideSlot("bottom", "z-0")}
-              {renderSlideSlot("top", "z-10")}
-              {renderSlideSlot("head", "z-20")}
+          {/* Sub line */}
+          <p className="shrink-0 mt-1 lg:mt-2 font-body font-bold text-[10px] lg:text-[13px] uppercase tracking-[0.05em] lg:tracking-[0.06em] text-cocoa-700">
+            {mixMood.sub}
+          </p>
 
-              {/* HEAD tap zone: 0 to 29% */}
-              <button
-                type="button"
-                aria-label={`${mixMood.nextHead}, now ${headProd?.name ?? mixMood.noHeadwear}`}
-                onClick={() => {
-                  if (preventZoneClickRef.current) {
-                    preventZoneClickRef.current = false;
-                    return;
-                  }
-                  void handleCyclePart("head");
-                }}
-                className="group/zone absolute top-0 left-0 right-0 h-[29%] z-30 cursor-pointer focus-visible:outline-none"
-              >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-1.5 rounded-[14px] border-[1.5px] border-dashed border-[rgba(69,33,4,0.2)] opacity-0 group-hover/zone:opacity-100 group-active/zone:opacity-100 group-focus-visible/zone:opacity-100 transition-opacity motion-reduce:transition-none"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-cocoa-900 text-cream-50 font-body text-[10.5px] font-bold px-3 py-1 shadow-sm opacity-85 lg:opacity-0 lg:group-hover/zone:opacity-100 lg:group-focus-visible/zone:opacity-100 transition-opacity motion-reduce:transition-none"
+          {/* Phone tap hint (hidden after first tap) */}
+          {!hasTapped ? (
+            <p className="lg:hidden shrink-0 mt-0.5 font-body text-[10px] text-cocoa-500">
+              {mixMood.tapHint}
+            </p>
+          ) : null}
+
+          {/* Poster body: phone 2-col [44%_56%], desktop left col + centered right figure */}
+          <div className="relative flex-1 min-h-0 mt-2 lg:mt-5 grid grid-cols-[44%_56%] lg:block">
+            {/* LEFT column: 3 parts list + pinned bottom-left step line & 01–06 */}
+            <div className="h-full min-h-0 flex flex-col justify-between lg:w-[300px] lg:relative lg:z-10">
+              {/* 3 parts list */}
+              <div className="flex flex-col gap-[14px] lg:gap-[20px] min-h-0">
+                {/* 01 / HEAD */}
+                <div>
+                  <p className="font-body font-extrabold text-[10px] uppercase tracking-[0.14em] text-cocoa-500">
+                    {mixMood.headLabel}
+                  </p>
+                  <div
+                    className={cn(
+                      "mt-1 transition-opacity duration-200 motion-reduce:transition-none",
+                      textFading.head ? "opacity-0" : "opacity-100",
+                    )}
+                  >
+                    {headProd ? (
+                      renderBrandItem(
+                        headProd.name,
+                        headProd.priceSample ?? headProd.price,
+                      )
+                    ) : (
+                      <p className="font-body font-extrabold text-[10.5px] lg:text-[12.5px] uppercase leading-[1.2] text-cocoa-900">
+                        {mixMood.noHeadwear}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                {/* 02 / TOP + LAYER */}
+                <div>
+                  <p className="font-body font-extrabold text-[10px] uppercase tracking-[0.14em] text-cocoa-500">
+                    {mixMood.topLabel}
+                  </p>
+                  <div
+                    className={cn(
+                      "mt-1 transition-opacity duration-200 motion-reduce:transition-none",
+                      textFading.top ? "opacity-0" : "opacity-100",
+                    )}
+                  >
+                    {topProd
+                      ? renderBrandItem(
+                          topProd.name,
+                          topProd.priceSample ?? topProd.price,
+                        )
+                      : null}
+
+                    {layerProd ? (
+                      <div className="mt-1.5 lg:mt-2">
+                        <p className="font-body font-extrabold text-[9.5px] uppercase tracking-[0.12em] text-cocoa-500">
+                          {mixMood.layerLabel}
+                        </p>
+                        {renderBrandItem(
+                          layerProd.name,
+                          layerProd.priceSample ?? layerProd.price,
+                          "mt-0.5",
+                        )}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+
+                {/* 03 / BOTTOM + SOCKS + SHOES */}
+                <div>
+                  <p className="font-body font-extrabold text-[10px] uppercase tracking-[0.14em] text-cocoa-500">
+                    {mixMood.bottomLabel}
+                  </p>
+                  <div
+                    className={cn(
+                      "mt-1 transition-opacity duration-200 motion-reduce:transition-none",
+                      textFading.bottom ? "opacity-0" : "opacity-100",
+                    )}
+                  >
+                    {bottomProd
+                      ? renderBrandItem(
+                          bottomProd.name,
+                          bottomProd.priceSample ?? bottomProd.price,
+                        )
+                      : null}
+
+                    {socksProd ? (
+                      <div className="mt-1.5 lg:mt-2">
+                        <p className="font-body font-extrabold text-[9.5px] uppercase tracking-[0.12em] text-cocoa-500">
+                          {mixMood.socksLabel}
+                        </p>
+                        {renderBrandItem(
+                          socksProd.name,
+                          socksProd.priceSample ?? socksProd.price,
+                          "mt-0.5",
+                        )}
+                      </div>
+                    ) : null}
+
+                    <div className="mt-1.5 lg:mt-2">
+                      <p className="font-body font-extrabold text-[9.5px] uppercase tracking-[0.12em] text-cocoa-500">
+                        {mixMood.shoesLabel}
+                      </p>
+                      <p className="mt-0.5 font-body font-extrabold text-[10.5px] lg:text-[12.5px] uppercase leading-[1.2] text-cocoa-900">
+                        {mixMood.styledWithPrefix} {bottomOpt.shoes.styledWith}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Step line + 01–06 pinned to bottom-left */}
+              <div className="shrink-0 pt-2">
+                <p
+                  className={cn(
+                    "font-heading font-semibold text-[14px] lg:text-[20px] uppercase text-cocoa-900 transition-opacity duration-200 motion-reduce:transition-none",
+                    lineFading ? "opacity-0" : "opacity-100",
+                  )}
                 >
-                  {mixMood.nextHead} ↻
-                </span>
-              </button>
+                  {displayLine}
+                </p>
 
-              {/* TOP tap zone: 29% to 62% */}
-              <button
-                type="button"
-                aria-label={`${mixMood.nextTop}, now ${topProd?.name ?? ""}`}
-                onClick={() => {
-                  if (preventZoneClickRef.current) {
-                    preventZoneClickRef.current = false;
-                    return;
-                  }
-                  void handleCyclePart("top");
-                }}
-                className="group/zone absolute top-[29%] left-0 right-0 h-[33%] z-30 cursor-pointer focus-visible:outline-none"
-              >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-1.5 rounded-[14px] border-[1.5px] border-dashed border-[rgba(69,33,4,0.2)] opacity-0 group-hover/zone:opacity-100 group-active/zone:opacity-100 group-focus-visible/zone:opacity-100 transition-opacity motion-reduce:transition-none"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-cocoa-900 text-cream-50 font-body text-[10.5px] font-bold px-3 py-1 shadow-sm opacity-85 lg:opacity-0 lg:group-hover/zone:opacity-100 lg:group-focus-visible/zone:opacity-100 transition-opacity motion-reduce:transition-none"
+                <div
+                  role="radiogroup"
+                  aria-label="Outfit looks"
+                  className="mt-1.5 lg:mt-2.5 flex flex-wrap items-center gap-[8px] lg:gap-[14px]"
                 >
-                  {mixMood.nextTop} ↻
-                </span>
-              </button>
+                  {MIX_MOOD.steps.map((stepNum, idx) => {
+                    const isActive = activeStep === stepNum;
+                    const label = String(stepNum).padStart(2, "0");
+                    return (
+                      <button
+                        key={stepNum}
+                        type="button"
+                        role="radio"
+                        aria-checked={isActive}
+                        aria-label={`Step ${stepNum}`}
+                        onClick={() => void handleJumpStep(stepNum)}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+                            e.preventDefault();
+                            const next =
+                              MIX_MOOD.steps[(idx + 1) % MIX_MOOD.steps.length];
+                            void handleJumpStep(next);
+                          } else if (
+                            e.key === "ArrowLeft" ||
+                            e.key === "ArrowUp"
+                          ) {
+                            e.preventDefault();
+                            const prev =
+                              MIX_MOOD.steps[
+                                (idx - 1 + MIX_MOOD.steps.length) %
+                                  MIX_MOOD.steps.length
+                              ];
+                            void handleJumpStep(prev);
+                          }
+                        }}
+                        className={cn(
+                          "font-body font-extrabold text-[10px] lg:text-[11px] px-1.5 py-0.5 rounded-[4px] tabular-nums transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700",
+                          isActive
+                            ? "bg-cocoa-900 text-cream-50"
+                            : "text-cocoa-500 hover:text-cocoa-900",
+                        )}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
 
-              {/* BOTTOM tap zone: 62% to 100% */}
-              <button
-                type="button"
-                aria-label={`${mixMood.nextBottom}, now ${bottomProd?.name ?? ""}`}
-                onClick={() => {
-                  if (preventZoneClickRef.current) {
-                    preventZoneClickRef.current = false;
-                    return;
-                  }
-                  void handleCyclePart("bottom");
-                }}
-                className="group/zone absolute top-[62%] left-0 right-0 bottom-0 z-30 cursor-pointer focus-visible:outline-none"
-              >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-1.5 rounded-[14px] border-[1.5px] border-dashed border-[rgba(69,33,4,0.2)] opacity-0 group-hover/zone:opacity-100 group-active/zone:opacity-100 group-focus-visible/zone:opacity-100 transition-opacity motion-reduce:transition-none"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-cocoa-900 text-cream-50 font-body text-[10.5px] font-bold px-3 py-1 shadow-sm opacity-85 lg:opacity-0 lg:group-hover/zone:opacity-100 lg:group-focus-visible/zone:opacity-100 transition-opacity motion-reduce:transition-none"
-                >
-                  {mixMood.nextBottom} ↻
-                </span>
-              </button>
-
-              {/* Sample photo tag bottom-left */}
+            {/* RIGHT column (phone) / Centered figure area (desktop) */}
+            <div className="relative h-full flex items-end justify-center lg:static">
+              {/* Sample photo tag: top-right on phone, bottom-left of figure on desktop */}
               {MIX_MOOD.isSample ? (
-                <span className="pointer-events-none absolute bottom-3 left-2 z-40 rounded-full bg-cream-50/85 px-2.5 py-1 font-body text-[10px] font-bold uppercase tracking-[0.06em] text-cocoa-900">
+                <span className="lg:hidden pointer-events-none absolute top-0 right-0 z-40 rounded-full bg-cream-50/85 px-2 py-0.5 font-body text-[9px] font-bold uppercase tracking-[0.06em] text-cocoa-900">
                   {mixMood.sampleTag}
                 </span>
               ) : null}
 
-              {/* Play/Pause button bottom-right */}
+              {/* Child figure wrapper: 88% height on phone, 80% of poster bottom-24px centered to right of list on desktop */}
+              <div className="relative h-[88%] w-full flex items-end justify-center lg:block lg:h-auto lg:w-auto lg:static">
+                <div
+                  role="img"
+                  aria-label={buildSummaryFor(listIds)}
+                  className="relative h-full max-w-full aspect-[4/5] overflow-hidden select-none touch-pan-y [-webkit-touch-callout:none] lg:hidden"
+                  onTouchStart={(e) => {
+                    const t = e.touches[0];
+                    if (!t) return;
+                    const pt = { x: t.clientX, y: t.clientY };
+                    touchStartRef.current = pt;
+                    lastTouchRef.current = pt;
+                    preventZoneClickRef.current = false;
+                  }}
+                  onTouchMove={(e) => {
+                    const start = touchStartRef.current;
+                    const t = e.touches[0];
+                    if (!start || !t) return;
+                    lastTouchRef.current = { x: t.clientX, y: t.clientY };
+                    const dx = t.clientX - start.x;
+                    const dy = t.clientY - start.y;
+                    if (Math.hypot(dx, dy) > 10) {
+                      preventZoneClickRef.current = true;
+                    }
+                  }}
+                  onTouchEnd={(e) => {
+                    const start = touchStartRef.current;
+                    const last = lastTouchRef.current;
+                    touchStartRef.current = null;
+                    lastTouchRef.current = null;
+                    if (!start) return;
+                    const t = e.changedTouches[0];
+                    const endX = t ? t.clientX : last?.x;
+                    const endY = t ? t.clientY : last?.y;
+                    if (endX === undefined || endY === undefined) return;
+                    const dx = endX - start.x;
+                    const dy = endY - start.y;
+                    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+                      preventZoneClickRef.current = true;
+                      void handleSwipeStory(dx < 0 ? 1 : -1);
+                      window.setTimeout(() => {
+                        preventZoneClickRef.current = false;
+                      }, 300);
+                    }
+                  }}
+                >
+                  {/* Soft oval floor shadow */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-[6px] left-1/2 -translate-x-1/2 w-[52%] h-[14px] rounded-full"
+                    style={{
+                      background:
+                        "radial-gradient(closest-side, rgba(46,22,3,0.12), transparent)",
+                    }}
+                  />
+
+                  {renderSlideSlot("bottom", "z-0")}
+                  {renderSlideSlot("top", "z-10")}
+                  {renderSlideSlot("head", "z-20")}
+
+                  {/* Invisible tap zones on phone (pills hidden) */}
+                  <button
+                    type="button"
+                    aria-label={`${mixMood.nextHead}, now ${headProd?.name ?? mixMood.noHeadwear}`}
+                    onClick={() => {
+                      if (preventZoneClickRef.current) {
+                        preventZoneClickRef.current = false;
+                        return;
+                      }
+                      void handleCyclePart("head");
+                    }}
+                    className="absolute top-0 left-0 right-0 h-[29%] z-30 cursor-pointer focus-visible:outline-none"
+                  />
+                  <button
+                    type="button"
+                    aria-label={`${mixMood.nextTop}, now ${topProd?.name ?? ""}`}
+                    onClick={() => {
+                      if (preventZoneClickRef.current) {
+                        preventZoneClickRef.current = false;
+                        return;
+                      }
+                      void handleCyclePart("top");
+                    }}
+                    className="absolute top-[29%] left-0 right-0 h-[33%] z-30 cursor-pointer focus-visible:outline-none"
+                  />
+                  <button
+                    type="button"
+                    aria-label={`${mixMood.nextBottom}, now ${bottomProd?.name ?? ""}`}
+                    onClick={() => {
+                      if (preventZoneClickRef.current) {
+                        preventZoneClickRef.current = false;
+                        return;
+                      }
+                      void handleCyclePart("bottom");
+                    }}
+                    className="absolute top-[62%] left-0 right-0 bottom-0 z-30 cursor-pointer focus-visible:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Phone Play button bottom-right of column */}
               <button
                 type="button"
                 aria-label={isPlaying ? mixMood.pauseLabel : mixMood.playLabel}
                 aria-pressed={isPlaying}
                 onClick={(e) => {
                   e.stopPropagation();
+                  setHasTapped(true);
                   handleTogglePlay();
                 }}
-                className="absolute bottom-3 right-2 z-40 w-[46px] h-[46px] rounded-full bg-blush-700 text-cream-50 flex items-center justify-center shadow-md cursor-pointer hover:bg-blush-800 transition-colors focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2"
+                className="lg:hidden absolute bottom-1 right-0 z-40 w-[40px] h-[40px] rounded-full bg-blush-700 text-cream-50 flex items-center justify-center shadow-md cursor-pointer hover:bg-blush-800 transition-colors focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2"
               >
                 {isPlaying ? (
-                  <Pause size={18} fill="currentColor" aria-hidden="true" />
+                  <Pause size={16} fill="currentColor" aria-hidden="true" />
                 ) : (
                   <Play
-                    size={18}
+                    size={16}
                     fill="currentColor"
                     className="translate-x-[1px]"
                     aria-hidden="true"
@@ -767,198 +932,120 @@ export function MixMood({ products }: MixMoodProps) {
             </div>
           </div>
 
-          {/* Left column on desktop: 3 parts list + step line + 01–06 */}
-          <div className="lg:col-start-1 lg:row-start-1 flex flex-col justify-between">
-            {/* 3 parts list (all 100%, only changing part fades out/in 200ms) */}
-            <div className="order-2 lg:order-1 mt-5 lg:mt-0 grid grid-cols-3 gap-2.5 lg:grid-cols-1 lg:gap-[26px]">
-              {/* 01 / HEAD */}
-              <div>
-                <p className="font-body font-extrabold text-[10px] uppercase tracking-[0.14em] text-cocoa-500">
-                  {mixMood.headLabel}
-                </p>
-                <div
-                  className={cn(
-                    "mt-1.5 transition-opacity duration-200 motion-reduce:transition-none",
-                    textFading.head ? "opacity-0" : "opacity-100",
-                  )}
-                >
-                  {headProd ? (
-                    <>
-                      <p className="font-body font-extrabold text-[10.5px] lg:text-[12.5px] uppercase leading-[1.25] text-cocoa-900">
-                        {mixMood.brandLine} {headProd.name}
-                      </p>
-                      <p className="mt-0.5 font-body font-bold text-[10.5px] lg:text-[12.5px] text-cocoa-900 tabular-nums">
-                        {formatPriceSpaced(
-                          headProd.priceSample ?? headProd.price,
-                        )}
-                      </p>
-                    </>
-                  ) : (
-                    <p className="font-body font-extrabold text-[10.5px] lg:text-[12.5px] uppercase leading-[1.25] text-cocoa-900">
-                      {mixMood.noHeadwear}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {/* 02 / TOP + LAYER */}
-              <div>
-                <p className="font-body font-extrabold text-[10px] uppercase tracking-[0.14em] text-cocoa-500">
-                  {mixMood.topLabel}
-                </p>
-                <div
-                  className={cn(
-                    "mt-1.5 transition-opacity duration-200 motion-reduce:transition-none",
-                    textFading.top ? "opacity-0" : "opacity-100",
-                  )}
-                >
-                  {topProd ? (
-                    <div>
-                      <p className="font-body font-extrabold text-[10.5px] lg:text-[12.5px] uppercase leading-[1.25] text-cocoa-900">
-                        {mixMood.brandLine} {topProd.name}
-                      </p>
-                      <p className="mt-0.5 font-body font-bold text-[10.5px] lg:text-[12.5px] text-cocoa-900 tabular-nums">
-                        {formatPriceSpaced(
-                          topProd.priceSample ?? topProd.price,
-                        )}
-                      </p>
-                    </div>
-                  ) : null}
-
-                  {layerProd ? (
-                    <div className="mt-2">
-                      <p className="font-body font-extrabold text-[9.5px] uppercase tracking-[0.12em] text-cocoa-500">
-                        {mixMood.layerLabel}
-                      </p>
-                      <p className="mt-0.5 font-body font-extrabold text-[10.5px] lg:text-[12.5px] uppercase leading-[1.25] text-cocoa-900">
-                        {mixMood.brandLine} {layerProd.name}
-                      </p>
-                      <p className="mt-0.5 font-body font-bold text-[10.5px] lg:text-[12.5px] text-cocoa-900 tabular-nums">
-                        {formatPriceSpaced(
-                          layerProd.priceSample ?? layerProd.price,
-                        )}
-                      </p>
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-
-              {/* 03 / BOTTOM + SOCKS + SHOES */}
-              <div>
-                <p className="font-body font-extrabold text-[10px] uppercase tracking-[0.14em] text-cocoa-500">
-                  {mixMood.bottomLabel}
-                </p>
-                <div
-                  className={cn(
-                    "mt-1.5 transition-opacity duration-200 motion-reduce:transition-none",
-                    textFading.bottom ? "opacity-0" : "opacity-100",
-                  )}
-                >
-                  {bottomProd ? (
-                    <div>
-                      <p className="font-body font-extrabold text-[10.5px] lg:text-[12.5px] uppercase leading-[1.25] text-cocoa-900">
-                        {mixMood.brandLine} {bottomProd.name}
-                      </p>
-                      <p className="mt-0.5 font-body font-bold text-[10.5px] lg:text-[12.5px] text-cocoa-900 tabular-nums">
-                        {formatPriceSpaced(
-                          bottomProd.priceSample ?? bottomProd.price,
-                        )}
-                      </p>
-                    </div>
-                  ) : null}
-
-                  {socksProd ? (
-                    <div className="mt-2">
-                      <p className="font-body font-extrabold text-[9.5px] uppercase tracking-[0.12em] text-cocoa-500">
-                        {mixMood.socksLabel}
-                      </p>
-                      <p className="mt-0.5 font-body font-extrabold text-[10.5px] lg:text-[12.5px] uppercase leading-[1.25] text-cocoa-900">
-                        {mixMood.brandLine} {socksProd.name}
-                      </p>
-                      <p className="mt-0.5 font-body font-bold text-[10.5px] lg:text-[12.5px] text-cocoa-900 tabular-nums">
-                        {formatPriceSpaced(
-                          socksProd.priceSample ?? socksProd.price,
-                        )}
-                      </p>
-                    </div>
-                  ) : null}
-
-                  <div className="mt-2">
-                    <p className="font-body font-extrabold text-[9.5px] uppercase tracking-[0.12em] text-cocoa-500">
-                      {mixMood.shoesLabel}
-                    </p>
-                    <p className="mt-0.5 font-body font-extrabold text-[10.5px] lg:text-[12.5px] uppercase leading-[1.25] text-cocoa-900">
-                      {mixMood.styledWithPrefix} {bottomOpt.shoes.styledWith}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Step line + 01–06 */}
-            <div className="order-1 lg:order-2 mt-4 lg:mt-8 flex flex-col">
-              <p
-                className={cn(
-                  "order-2 lg:order-1 mt-2.5 lg:mt-0 font-heading font-semibold text-[18px] lg:text-[20px] uppercase text-cocoa-900 transition-opacity duration-200 motion-reduce:transition-none",
-                  lineFading ? "opacity-0" : "opacity-100",
-                )}
-              >
-                {displayLine}
-              </p>
-
+          {/* Desktop-only figure (80% of poster height, bottom 24px, centered right of 300px list) */}
+          <div className="hidden lg:flex pointer-events-none absolute bottom-6 left-[300px] right-0 h-[80%] items-end justify-center z-20">
+            <div
+              role="img"
+              aria-label={buildSummaryFor(listIds)}
+              className="pointer-events-auto relative h-full aspect-[4/5] overflow-hidden select-none"
+            >
+              {/* Soft oval floor shadow */}
               <div
-                role="radiogroup"
-                aria-label="Outfit looks"
-                className="order-1 lg:order-2 lg:mt-3 flex flex-wrap items-center gap-[14px]"
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-[12px] left-1/2 -translate-x-1/2 w-[50%] h-[18px] rounded-full"
+                style={{
+                  background:
+                    "radial-gradient(closest-side, rgba(46,22,3,0.12), transparent)",
+                }}
+              />
+
+              {renderSlideSlot("bottom", "z-0")}
+              {renderSlideSlot("top", "z-10")}
+              {renderSlideSlot("head", "z-20")}
+
+              {/* HEAD tap zone */}
+              <button
+                type="button"
+                aria-label={`${mixMood.nextHead}, now ${headProd?.name ?? mixMood.noHeadwear}`}
+                onClick={() => void handleCyclePart("head")}
+                className="group/zone absolute top-0 left-0 right-0 h-[29%] z-30 cursor-pointer focus-visible:outline-none"
               >
-                {MIX_MOOD.steps.map((stepNum, idx) => {
-                  const isActive = activeStep === stepNum;
-                  const label = String(stepNum).padStart(2, "0");
-                  return (
-                    <button
-                      key={stepNum}
-                      type="button"
-                      role="radio"
-                      aria-checked={isActive}
-                      aria-label={`Step ${stepNum}`}
-                      onClick={() => void handleJumpStep(stepNum)}
-                      onKeyDown={(e) => {
-                        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
-                          e.preventDefault();
-                          const next =
-                            MIX_MOOD.steps[(idx + 1) % MIX_MOOD.steps.length];
-                          void handleJumpStep(next);
-                        } else if (
-                          e.key === "ArrowLeft" ||
-                          e.key === "ArrowUp"
-                        ) {
-                          e.preventDefault();
-                          const prev =
-                            MIX_MOOD.steps[
-                              (idx - 1 + MIX_MOOD.steps.length) %
-                                MIX_MOOD.steps.length
-                            ];
-                          void handleJumpStep(prev);
-                        }
-                      }}
-                      className={cn(
-                        "font-body font-extrabold text-[11px] px-1.5 py-0.5 rounded-[4px] tabular-nums transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700",
-                        isActive
-                          ? "bg-cocoa-900 text-cream-50"
-                          : "text-cocoa-500 hover:text-cocoa-900",
-                      )}
-                    >
-                      {label}
-                    </button>
-                  );
-                })}
-              </div>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-1.5 rounded-[14px] border-[1.5px] border-dashed border-[rgba(69,33,4,0.2)] opacity-0 group-hover/zone:opacity-100 group-active/zone:opacity-100 group-focus-visible/zone:opacity-100 transition-opacity motion-reduce:transition-none"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-cocoa-900 text-cream-50 font-body text-[10.5px] font-bold px-3 py-1 shadow-sm opacity-0 group-hover/zone:opacity-100 group-focus-visible/zone:opacity-100 transition-opacity motion-reduce:transition-none"
+                >
+                  {mixMood.nextHead} ↻
+                </span>
+              </button>
+
+              {/* TOP tap zone */}
+              <button
+                type="button"
+                aria-label={`${mixMood.nextTop}, now ${topProd?.name ?? ""}`}
+                onClick={() => void handleCyclePart("top")}
+                className="group/zone absolute top-[29%] left-0 right-0 h-[33%] z-30 cursor-pointer focus-visible:outline-none"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-1.5 rounded-[14px] border-[1.5px] border-dashed border-[rgba(69,33,4,0.2)] opacity-0 group-hover/zone:opacity-100 group-active/zone:opacity-100 group-focus-visible/zone:opacity-100 transition-opacity motion-reduce:transition-none"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-cocoa-900 text-cream-50 font-body text-[10.5px] font-bold px-3 py-1 shadow-sm opacity-0 group-hover/zone:opacity-100 group-focus-visible/zone:opacity-100 transition-opacity motion-reduce:transition-none"
+                >
+                  {mixMood.nextTop} ↻
+                </span>
+              </button>
+
+              {/* BOTTOM tap zone */}
+              <button
+                type="button"
+                aria-label={`${mixMood.nextBottom}, now ${bottomProd?.name ?? ""}`}
+                onClick={() => void handleCyclePart("bottom")}
+                className="group/zone absolute top-[62%] left-0 right-0 bottom-0 z-30 cursor-pointer focus-visible:outline-none"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-1.5 rounded-[14px] border-[1.5px] border-dashed border-[rgba(69,33,4,0.2)] opacity-0 group-hover/zone:opacity-100 group-active/zone:opacity-100 group-focus-visible/zone:opacity-100 transition-opacity motion-reduce:transition-none"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-cocoa-900 text-cream-50 font-body text-[10.5px] font-bold px-3 py-1 shadow-sm opacity-0 group-hover/zone:opacity-100 group-focus-visible/zone:opacity-100 transition-opacity motion-reduce:transition-none"
+                >
+                  {mixMood.nextBottom} ↻
+                </span>
+              </button>
+
+              {/* Sample photo tag bottom-left of figure */}
+              {MIX_MOOD.isSample ? (
+                <span className="pointer-events-none absolute bottom-2 left-2 z-40 rounded-full bg-cream-50/85 px-2.5 py-1 font-body text-[10px] font-bold uppercase tracking-[0.06em] text-cocoa-900">
+                  {mixMood.sampleTag}
+                </span>
+              ) : null}
             </div>
           </div>
+
+          {/* Desktop Play/Pause pinned bottom-right of poster */}
+          <button
+            type="button"
+            aria-label={isPlaying ? mixMood.pauseLabel : mixMood.playLabel}
+            aria-pressed={isPlaying}
+            onClick={(e) => {
+              e.stopPropagation();
+              setHasTapped(true);
+              handleTogglePlay();
+            }}
+            className="hidden lg:flex absolute bottom-6 right-0 z-40 w-[46px] h-[46px] rounded-full bg-blush-700 text-cream-50 items-center justify-center shadow-md cursor-pointer hover:bg-blush-800 transition-colors focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2"
+          >
+            {isPlaying ? (
+              <Pause size={18} fill="currentColor" aria-hidden="true" />
+            ) : (
+              <Play
+                size={18}
+                fill="currentColor"
+                className="translate-x-[1px]"
+                aria-hidden="true"
+              />
+            )}
+          </button>
         </div>
 
         {/* Bottom bar under poster */}
-        <div className="mt-8 pt-6 border-t border-sand-300 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="mt-4 lg:mt-6 pt-5 border-t border-sand-300 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-body font-extrabold text-[10px] uppercase tracking-[0.14em] text-cocoa-500">
               {mixMood.sizeLabel}

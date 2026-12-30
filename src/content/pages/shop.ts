@@ -278,6 +278,7 @@ export const shopPageContent = {
     addDisabledLabel: "Pick a size",
     stickerText: "SOFT LIKE A HUG · SWEET LIKE MISHRI · ",
     ownMixLine: "Your own mix.",
+    tapHint: "Tap the outfit to switch a part.",
   },
 
   mixMatch: {
