@@ -28,10 +28,7 @@ export function ProductTop({ product }: ProductTopProps) {
   }>({ open: false, index: 0, target: null });
 
   const panelColRef = React.useRef<HTMLDivElement>(null);
-  const [stickyMetrics, setStickyMetrics] = React.useState<{
-    top: number;
-    taller: boolean;
-  }>({ top: 96, taller: false });
+  const [stickyTop, setStickyTop] = React.useState(96);
 
   React.useEffect(() => {
     const el = panelColRef.current;
@@ -39,9 +36,7 @@ export function ProductTop({ product }: ProductTopProps) {
     const measure = () => {
       const h = el.scrollHeight;
       const vh = window.innerHeight;
-      const taller = h > vh - 108;
-      const top = Math.max(96, Math.round(vh - h - 12));
-      setStickyMetrics({ top, taller });
+      setStickyTop(Math.max(96, Math.round(vh - h - 12)));
     };
     measure();
     window.addEventListener("resize", measure);
@@ -80,12 +75,8 @@ export function ProductTop({ product }: ProductTopProps) {
               />
               <div
                 ref={panelColRef}
-                style={{ top: `${stickyMetrics.top}px` }}
-                className={cn(
-                  "lg:sticky",
-                  stickyMetrics.taller &&
-                    "lg:max-h-[calc(100vh-108px)] lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-                )}
+                style={{ top: `${stickyTop}px` }}
+                className="lg:sticky"
               >
                 <BuyPanel product={product} />
               </div>

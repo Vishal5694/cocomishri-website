@@ -68,7 +68,8 @@ export function BuyPanel({ product }: BuyPanelProps) {
   const [sizeError, setSizeError] = React.useState(false);
   const [shaking, setShaking] = React.useState(false);
   const [addedFeedback, setAddedFeedback] = React.useState(false);
-  const [activeTab, setActiveTab] = React.useState<InfoTabKey>("details");
+  const [activeTab, setActiveTab] = React.useState<InfoTabKey>("shipping");
+  const [pinCheckedHere, setPinCheckedHere] = React.useState(false);
   const [showMiniBar, setShowMiniBar] = React.useState(false);
   const [lookDialogState, setLookDialogState] = React.useState<{
     open: boolean;
@@ -405,7 +406,13 @@ export function BuyPanel({ product }: BuyPanelProps) {
 
         {/* CARD 2 — Delivery */}
         <div className={cardClass}>
-          <div className="[&>div>div:first-child]:rounded-[10px] [&>div>div:first-child]:h-[42px] [&>div>div:first-child]:border-sand-300 [&>div>div:first-child]:bg-cream-50 [&>div>div:first-child]:py-0 [&>div>div:first-child]:px-3 [&>div>div:first-child]:flex [&>div>div:first-child]:items-center [&>div>div:first-child>form]:w-full [&_input]:text-[12px] [&_button]:text-[12px] [&_button]:font-semibold [&_button]:lowercase [&_button]:first-letter:uppercase [&_button]:tracking-normal [&_button]:no-underline [&>div>div:last-child:empty]:hidden [&>div>div:last-child]:min-h-0">
+          <div
+            onSubmitCapture={() => setPinCheckedHere(true)}
+            className={cn(
+              "[&>div>div:first-child]:rounded-[10px] [&>div>div:first-child]:h-[42px] [&>div>div:first-child]:border-sand-300 [&>div>div:first-child]:bg-cream-50 [&>div>div:first-child]:py-0 [&>div>div:first-child]:px-3 [&>div>div:first-child]:flex [&>div>div:first-child]:items-center [&>div>div:first-child>form]:w-full [&_input]:text-[12px] [&_button]:text-[12px] [&_button]:font-semibold [&_button]:lowercase [&_button]:first-letter:uppercase [&_button]:tracking-normal [&_button]:no-underline [&>div>div:last-child:empty]:hidden [&>div>div:last-child]:min-h-0",
+              !pinCheckedHere && "[&>div>div:last-child]:hidden",
+            )}
+          >
             <PinDeliveryCheck variant="inline" />
           </div>
 

@@ -351,15 +351,15 @@ export function ProductCard({
                 <Link
                   key={`${img.src}-${i}`}
                   href={href}
-                  className="relative w-full h-full shrink-0 snap-start block focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-[-2px]"
+                  className="relative flex-[0_0_100%] min-w-full h-full overflow-hidden snap-start block focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-[-2px]"
                 >
                   <Image
                     src={img.src}
                     alt={img.alt || product.name}
                     fill
                     loading="lazy"
-                    sizes="(min-width:1024px) 25vw, 48vw"
-                    className="object-cover"
+                    sizes="(min-width:1024px) 25vw, 50vw"
+                    className="absolute inset-0 w-full h-full object-cover"
                     style={cropStyle(
                       img.focus,
                       "zoom" in img ? (img.zoom as number | undefined) : undefined,
@@ -381,9 +381,9 @@ export function ProductCard({
                       (railPhotoIdx - 1 + railPhotos.length) % railPhotos.length,
                     );
                   }}
-                  className="hidden lg:inline-flex items-center justify-center absolute left-2 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-cream-50/85 text-cocoa-900 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                  className="hidden lg:inline-flex items-center justify-center absolute left-2 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-cream-50/90 text-cocoa-900 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                 >
-                  <ChevronLeft size={14} aria-hidden="true" />
+                  <ChevronLeft size={15} aria-hidden="true" />
                 </button>
                 <button
                   type="button"
@@ -393,13 +393,13 @@ export function ProductCard({
                     e.stopPropagation();
                     scrollRailPhoto((railPhotoIdx + 1) % railPhotos.length);
                   }}
-                  className="hidden lg:inline-flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-cream-50/85 text-cocoa-900 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                  className="hidden lg:inline-flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-cream-50/90 text-cocoa-900 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                 >
-                  <ChevronRight size={14} aria-hidden="true" />
+                  <ChevronRight size={15} aria-hidden="true" />
                 </button>
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-[4px]"
+                  className="pointer-events-none absolute bottom-[10px] left-1/2 -translate-x-1/2 z-10 flex items-center gap-[4px]"
                 >
                   {railPhotos.map((_, idx) => (
                     <span
