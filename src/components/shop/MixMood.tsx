@@ -511,7 +511,7 @@ export function MixMood({ products }: MixMoodProps) {
           src={slot.currentSrc}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-contain object-bottom"
+          className="absolute inset-0 w-full h-full object-cover lg:object-contain object-bottom"
           style={{
             transform: slot.sliding ? "translateX(-100%)" : "translateX(0%)",
             transition: slot.incomingSrc
@@ -524,7 +524,7 @@ export function MixMood({ products }: MixMoodProps) {
             src={slot.incomingSrc}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-contain object-bottom"
+            className="absolute inset-0 w-full h-full object-cover lg:object-contain object-bottom"
             style={{
               transform: slot.sliding ? "translateX(0%)" : "translateX(100%)",
               transition: `transform ${SLIDE_MS}ms cubic-bezier(0.65, 0, 0.35, 1)`,
@@ -750,7 +750,7 @@ export function MixMood({ products }: MixMoodProps) {
                 <div
                   role="radiogroup"
                   aria-label="Outfit looks"
-                  className="mt-1.5 lg:mt-2.5 flex flex-wrap items-center gap-[8px] lg:gap-[14px]"
+                  className="mt-1.5 lg:mt-2.5 flex flex-nowrap lg:flex-wrap items-center gap-[3px] min-[390px]:gap-[6px] lg:gap-[14px]"
                 >
                   {MIX_MOOD.steps.map((stepNum, idx) => {
                     const isActive = activeStep === stepNum;
@@ -811,7 +811,7 @@ export function MixMood({ products }: MixMoodProps) {
                 <div
                   role="img"
                   aria-label={buildSummaryFor(listIds)}
-                  className="relative h-full max-w-full aspect-[4/5] overflow-hidden select-none touch-pan-y [-webkit-touch-callout:none] lg:hidden"
+                  className="relative h-full w-full overflow-hidden select-none touch-pan-y [-webkit-touch-callout:none] lg:hidden"
                   onTouchStart={(e) => {
                     const t = e.touches[0];
                     if (!t) return;
