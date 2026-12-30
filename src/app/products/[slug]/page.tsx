@@ -54,7 +54,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <ProductTop product={detail} />
         <MoreToLove product={detail} band={band} mode="like" />
         <RecentlyViewed currentSlug={detail.slug} />
-        <MoreToLove product={detail} band={band} mode="collection" />
         <CustomStory />
         <ShopByCategory />
       </>
