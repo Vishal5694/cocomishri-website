@@ -153,7 +153,6 @@ if (!fs.existsSync(productPagePath)) {
     "<ProductTop",
     "<MoreToLove",
     "<CustomStory",
-    "<ShopByCategory",
   ];
   let prevProductIdx = -1;
   for (const tag of expectedProductOrder) {

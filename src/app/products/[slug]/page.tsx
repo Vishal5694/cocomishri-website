@@ -5,7 +5,6 @@ import { ProductTop } from "@/components/product/ProductTop";
 import { MoreToLove } from "@/components/product/MoreToLove";
 import { RecentlyViewed } from "@/components/product/RecentlyViewed";
 import { CustomStory } from "@/components/product/CustomStory";
-import { ShopByCategory } from "@/components/product/ShopByCategory";
 import { mockProducts } from "@/lib/mock/products";
 import { getCollectionBand } from "@/lib/catalog/collection-bands";
 import {
@@ -55,7 +54,6 @@ export default async function ProductPage({ params }: ProductPageProps) {
         <MoreToLove product={detail} band={band} mode="like" />
         <RecentlyViewed currentSlug={detail.slug} />
         <CustomStory />
-        <ShopByCategory />
       </>
     );
   }
