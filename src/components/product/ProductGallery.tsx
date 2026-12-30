@@ -18,6 +18,7 @@ export function ProductGallery({
   onOpenViewer,
 }: ProductGalleryProps) {
   const carouselRef = React.useRef<HTMLDivElement>(null);
+  const scrollLeftAtDownRef = React.useRef<number | null>(null);
   const [activeIdx, setActiveIdx] = React.useState(0);
 
   const mainImage = images[0];
@@ -53,16 +54,29 @@ export function ProductGallery({
           <div
             ref={carouselRef}
             onScroll={handleScroll}
+            onPointerDown={() => {
+              scrollLeftAtDownRef.current = carouselRef.current?.scrollLeft ?? 0;
+            }}
             role="region"
             aria-label={`${productName} photos`}
-            className="flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-[14px] bg-cream-50 touch-pan-y"
+            className="flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-[14px] bg-cream-50 touch-pan-x touch-pan-y overscroll-x-contain"
           >
             {images.map((img, i) => (
               <button
                 key={`${img.src}-${i}`}
                 type="button"
                 aria-label={`View ${productName} photo ${i + 1} of ${images.length}`}
-                onClick={(e) => onOpenViewer(i, e.currentTarget)}
+                onClick={(e) => {
+                  const downScroll = scrollLeftAtDownRef.current;
+                  scrollLeftAtDownRef.current = null;
+                  if (
+                    downScroll !== null &&
+                    Math.abs((carouselRef.current?.scrollLeft ?? 0) - downScroll) > 8
+                  ) {
+                    return;
+                  }
+                  onOpenViewer(i, e.currentTarget);
+                }}
                 className="relative w-full shrink-0 snap-start aspect-[4/5] overflow-hidden bg-cream-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700"
               >
                 <Image
