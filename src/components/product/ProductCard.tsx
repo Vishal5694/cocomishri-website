@@ -651,7 +651,14 @@ export function ProductCard({
           </Link>
 
           {productColours.length > 0 ? (
-            <div className="mt-[3px] p-[3px] -mx-[3px] -mb-[3px] flex items-center gap-1.5">
+            <div
+              className={cn(
+                "mt-[3px] p-[3px] -mx-[3px] -mb-[3px] flex items-center gap-1.5",
+                isRailLarge
+                  ? "[@media(pointer:coarse)]:gap-[16px]"
+                  : "[@media(pointer:coarse)]:gap-[12px]",
+              )}
+            >
               {productColours.slice(0, 4).map((colour) => {
                 const hex =
                   SWATCH_HEX_BY_NAME[colour.toLowerCase()] ?? "#E3CFB6";
@@ -662,10 +669,15 @@ export function ProductCard({
                     type="button"
                     aria-label={colour}
                     aria-pressed={isSelected}
-                    onClick={() => setSelectedColour(colour)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedColour(colour);
+                    }}
                     className={cn(
-                      "rounded-full border border-cocoa-900/20 cursor-pointer transition-transform focus-visible:outline-2 focus-visible:outline-blush-700",
-                      isRailLarge ? "w-[10px] h-[10px]" : "w-4 h-4",
+                      "relative rounded-full border border-cocoa-900/20 cursor-pointer transition-transform focus-visible:outline-2 focus-visible:outline-blush-700 after:content-[''] after:absolute",
+                      isRailLarge
+                        ? "w-[10px] h-[10px] after:-inset-y-[17px] after:-inset-x-[3px] [@media(pointer:coarse)]:after:-inset-x-[8px]"
+                        : "w-4 h-4 after:-inset-y-[14px] after:-inset-x-[3px] [@media(pointer:coarse)]:after:-inset-x-[6px]",
                       isSelected &&
                         "ring-[1.5px] ring-cocoa-900 ring-offset-1 ring-offset-cream-50",
                     )}
