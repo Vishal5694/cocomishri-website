@@ -131,7 +131,7 @@ export function GiftGuidesTabs({
         <div className="relative mt-6">
           <div
             ref={railRef}
-            className="flex gap-3 lg:gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-1"
+            className="flex gap-3 lg:gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-1 scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden px-1 -mx-1 py-1 pb-2 -my-1"
           >
             {activeProducts.map((product) => (
               <div

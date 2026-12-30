@@ -468,7 +468,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
       </div>
 
       {/* Info + Quick-add "+" */}
-      <div className="mt-2.5 flex items-start justify-between gap-2">
+      <div className="mt-[8px] p-[2px] -mx-[2px] -mb-[2px] flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <Link
             href={href}
@@ -492,7 +492,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
           </Link>
 
           {productColours.length > 0 ? (
-            <div className="mt-1.5 flex items-center gap-1.5">
+            <div className="mt-[3px] p-[3px] -mx-[3px] -mb-[3px] flex items-center gap-1.5">
               {productColours.slice(0, 4).map((colour) => {
                 const hex =
                   SWATCH_HEX_BY_NAME[colour.toLowerCase()] ?? "#E3CFB6";

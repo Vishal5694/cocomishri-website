@@ -235,7 +235,7 @@ export function FirstsTimeline({ products }: FirstsTimelineProps) {
               className="min-w-0 animate-[fadeIn_200ms_ease-out] motion-reduce:animate-none"
             >
               {matchingProducts.length > 0 ? (
-                <div className="flex gap-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory -mx-2 px-2 lg:mx-0 lg:px-0 lg:grid lg:grid-cols-4 lg:gap-[14px]">
+                <div className="flex gap-3 overflow-x-auto lg:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory scroll-px-2 lg:scroll-px-0 -mx-2 px-2 py-1 pb-2 -my-1 lg:my-0 lg:py-0 lg:pb-0 lg:mx-0 lg:px-0 lg:grid lg:grid-cols-4 lg:gap-[14px]">
                   {matchingProducts.map((product) => (
                     <div
                       key={product.slug}

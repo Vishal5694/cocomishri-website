@@ -85,7 +85,7 @@ function ProductSlider({ items }: { items: readonly ProductDetail[] }) {
       <div
         ref={trackRef}
         onScroll={updateButtons}
-        className="flex gap-[14px] lg:gap-[18px] overflow-x-auto snap-x snap-mandatory pb-2"
+        className="flex gap-[14px] lg:gap-[18px] overflow-x-auto snap-x snap-mandatory scroll-px-1 px-1 -mx-1 py-1 pb-2 -my-1"
       >
         {items.map((item) => (
           <div
