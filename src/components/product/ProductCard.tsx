@@ -31,13 +31,20 @@ function isSampleItem(p: ProductDetail | SampleProduct): p is SampleProduct {
 
 export function ProductCard({ product, className }: ProductCardProps) {
   const [pickerOpen, setPickerOpen] = React.useState(false);
+  const [quickOpen, setQuickOpen] = React.useState(false);
   const [justAdded, setJustAdded] = React.useState(false);
   const [swipedPhoto, setSwipedPhoto] = React.useState<0 | 1>(0);
+  const articleRef = React.useRef<HTMLElement>(null);
+  const plusBtnRef = React.useRef<HTMLButtonElement>(null);
+  const firstChipRef = React.useRef<HTMLButtonElement>(null);
+  const openedByBtnRef = React.useRef(false);
   const touchStartRef = React.useRef<{ x: number; y: number } | null>(null);
   const lastTouchRef = React.useRef<{ x: number; y: number } | null>(null);
+  const longPressTimerRef = React.useRef<number | null>(null);
   const preventNextClickRef = React.useRef(false);
   const { isFavourite, toggleFavourite } = useFavourites();
   const saved = isFavourite(product.slug);
+  const panelId = `quickadd-${product.slug}`;
 
   const sample = isSampleItem(product);
   const href =
@@ -85,6 +92,74 @@ export function ProductCard({ product, className }: ProductCardProps) {
           soldOut: false,
         }));
 
+  const openQuickPanel = React.useCallback(
+    (byButton: boolean) => {
+      openedByBtnRef.current = byButton;
+      setQuickOpen(true);
+      window.dispatchEvent(
+        new CustomEvent("cm-quickadd-open", { detail: product.slug }),
+      );
+    },
+    [product.slug],
+  );
+
+  React.useEffect(() => {
+    const onOtherOpen = (e: Event) => {
+      const slug = (e as CustomEvent<string>).detail;
+      if (slug !== product.slug) {
+        setQuickOpen(false);
+      }
+    };
+    window.addEventListener("cm-quickadd-open", onOtherOpen);
+    return () => window.removeEventListener("cm-quickadd-open", onOtherOpen);
+  }, [product.slug]);
+
+  React.useEffect(() => {
+    if (!quickOpen) return;
+    if (openedByBtnRef.current) {
+      openedByBtnRef.current = false;
+      window.requestAnimationFrame(() => {
+        firstChipRef.current?.focus();
+      });
+    }
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (!articleRef.current?.contains(e.target as Node)) {
+        setQuickOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setQuickOpen(false);
+        plusBtnRef.current?.focus();
+      }
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0] && !entries[0].isIntersecting) {
+          setQuickOpen(false);
+        }
+      },
+      { threshold: 0.05 },
+    );
+    if (articleRef.current) io.observe(articleRef.current);
+
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      io.disconnect();
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [quickOpen]);
+
+  const clearLongPressTimer = () => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  };
+
   const handleAddSize = (sizeLabel: string) => {
     cartActions.addItem(
       {
@@ -99,6 +174,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
       1,
     );
     setPickerOpen(false);
+    setQuickOpen(false);
     setJustAdded(true);
     showToast({
       message: collectionsPageContent.addedToBagLabel,
@@ -109,6 +185,19 @@ export function ProductCard({ product, className }: ProductCardProps) {
   };
 
   const handleQuickAddClick = () => {
+    const isPhoneOrCoarse =
+      typeof window !== "undefined" &&
+      (window.innerWidth < 1024 ||
+        window.matchMedia("(pointer: coarse)").matches);
+    if (isPhoneOrCoarse) {
+      if (quickOpen) {
+        setQuickOpen(false);
+        plusBtnRef.current?.focus();
+      } else {
+        openQuickPanel(true);
+      }
+      return;
+    }
     const available = sizes.filter((s) => !s.soldOut);
     if (available.length === 1) {
       handleAddSize(available[0].label);
@@ -118,9 +207,9 @@ export function ProductCard({ product, className }: ProductCardProps) {
   };
 
   return (
-    <article className={cn("group relative min-w-0", className)}>
+    <article ref={articleRef} className={cn("group relative min-w-0", className)}>
       <div
-        className="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] bg-sand-100 touch-pan-y"
+        className="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] bg-sand-100 touch-pan-y select-none [-webkit-touch-callout:none]"
         onTouchStart={(e) => {
           const t = e.touches[0];
           if (!t) return;
@@ -128,19 +217,36 @@ export function ProductCard({ product, className }: ProductCardProps) {
           touchStartRef.current = pt;
           lastTouchRef.current = pt;
           preventNextClickRef.current = false;
+          clearLongPressTimer();
+          if (!isGiftCard && sizes.length > 0) {
+            longPressTimerRef.current = window.setTimeout(() => {
+              longPressTimerRef.current = null;
+              preventNextClickRef.current = true;
+              openQuickPanel(false);
+              try {
+                navigator.vibrate?.(8);
+              } catch {
+                // Ignore if vibrate is unavailable
+              }
+            }, 450);
+          }
         }}
         onTouchMove={(e) => {
           const start = touchStartRef.current;
           const t = e.touches[0];
-          if (!start || !t || !hasSecondPhoto) return;
+          if (!start || !t) return;
           lastTouchRef.current = { x: t.clientX, y: t.clientY };
           const dx = t.clientX - start.x;
           const dy = t.clientY - start.y;
-          if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+          if (Math.hypot(dx, dy) > 10) {
+            clearLongPressTimer();
+          }
+          if (hasSecondPhoto && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
             preventNextClickRef.current = true;
           }
         }}
         onTouchEnd={(e) => {
+          clearLongPressTimer();
           const start = touchStartRef.current;
           const last = lastTouchRef.current;
           touchStartRef.current = null;
@@ -157,16 +263,22 @@ export function ProductCard({ product, className }: ProductCardProps) {
             setSwipedPhoto((cur) => (cur === 0 ? 1 : 0));
           }
         }}
+        onTouchCancel={() => {
+          clearLongPressTimer();
+          touchStartRef.current = null;
+          lastTouchRef.current = null;
+        }}
       >
         <Link
           href={href}
-          onClick={(e) => {
+          onClickCapture={(e) => {
             if (preventNextClickRef.current) {
               e.preventDefault();
+              e.stopPropagation();
               preventNextClickRef.current = false;
             }
           }}
-          className="block w-full h-full focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-[-2px]"
+          className="block w-full h-full select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-[-2px]"
         >
           {activePrimaryImage?.src ? (
             <Image
@@ -272,9 +384,20 @@ export function ProductCard({ product, className }: ProductCardProps) {
           </span>
         ) : null}
 
-        {/* Desktop hover slide-up size picker */}
+        {/* Slide-up size picker (desktop hover/focus-within OR quickOpen on any screen) */}
         {!isGiftCard && sizes.length > 0 ? (
-          <div className="hidden lg:block absolute inset-x-2.5 bottom-2.5 z-20 rounded-[14px] bg-cream-50/95 backdrop-blur-[4px] p-[10px] shadow-sm opacity-0 translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:translate-y-0 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:translate-y-0 group-focus-within:pointer-events-auto transition-all duration-200 motion-reduce:transition-none">
+          <div
+            id={panelId}
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => e.stopPropagation()}
+            className={cn(
+              "absolute inset-x-2.5 bottom-2.5 z-20 max-h-[75%] overflow-y-auto rounded-[14px] bg-cream-50/95 backdrop-blur-[4px] p-[10px] shadow-sm transition-all duration-200 motion-reduce:transition-none",
+              quickOpen
+                ? "opacity-100 translate-y-0 pointer-events-auto"
+                : "opacity-0 translate-y-2 pointer-events-none lg:group-hover:opacity-100 lg:group-hover:translate-y-0 lg:group-hover:pointer-events-auto lg:group-focus-within:opacity-100 lg:group-focus-within:translate-y-0 lg:group-focus-within:pointer-events-auto",
+            )}
+          >
             <p className="font-body font-bold text-[10px] tracking-[0.1em] uppercase text-cocoa-500">
               {collectionsPageContent.quickAddPickSizeLabel}
             </p>
@@ -284,9 +407,11 @@ export function ProductCard({ product, className }: ProductCardProps) {
                   sizes.length === 1 && /free|one size/i.test(s.label)
                     ? collectionsPageContent.oneSizeLabel
                     : s.label;
+                const firstAvailable = sizes.find((x) => !x.soldOut)?.label;
                 return (
                   <button
                     key={s.label}
+                    ref={s.label === firstAvailable ? firstChipRef : undefined}
                     type="button"
                     disabled={Boolean(s.soldOut)}
                     onClick={(e) => {
@@ -295,7 +420,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
                       handleAddSize(s.label);
                     }}
                     className={cn(
-                      "min-h-[28px] px-2.5 rounded-full border font-body font-semibold text-[11px] transition-colors",
+                      "min-h-[36px] lg:min-h-[28px] px-3 lg:px-2.5 rounded-full border font-body font-semibold text-[12px] lg:text-[11px] transition-colors",
                       s.soldOut
                         ? "line-through text-cocoa-500/50 border-sand-300/70 cursor-not-allowed"
                         : "border-sand-300 bg-cream-50 text-cocoa-900 hover:bg-cocoa-900 hover:text-cream-50 hover:border-cocoa-900 cursor-pointer",
@@ -367,18 +492,29 @@ export function ProductCard({ product, className }: ProductCardProps) {
 
         {!isGiftCard ? (
           <button
+            ref={plusBtnRef}
             type="button"
             onClick={handleQuickAddClick}
-            aria-label={`${collectionsPageContent.quickAddLabel} ${product.name}`}
+            aria-controls={panelId}
+            aria-expanded={quickOpen}
+            aria-label={
+              quickOpen
+                ? "Close quick add"
+                : `${collectionsPageContent.quickAddLabel} ${product.name}`
+            }
             className={cn(
               "shrink-0 w-[28px] h-[28px] rounded-full border flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700",
               justAdded
                 ? "bg-sage-700 border-sage-700 text-cream-50"
-                : "border-sand-300 bg-cream-50 text-cocoa-900 hover:bg-cocoa-900 hover:text-cream-50 hover:border-cocoa-900",
+                : quickOpen
+                  ? "bg-cocoa-900 border-cocoa-900 text-cream-50"
+                  : "border-sand-300 bg-cream-50 text-cocoa-900 hover:bg-cocoa-900 hover:text-cream-50 hover:border-cocoa-900",
             )}
           >
             {justAdded ? (
               <Check size={14} aria-hidden="true" />
+            ) : quickOpen ? (
+              <X size={14} aria-hidden="true" />
             ) : (
               <Plus size={14} aria-hidden="true" />
             )}
