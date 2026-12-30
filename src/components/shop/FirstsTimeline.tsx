@@ -3,6 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { ProductCard } from "@/components/product/ProductCard";
 import { OccasionIcon } from "@/components/shop/OccasionIcon";
@@ -30,6 +31,20 @@ export function FirstsTimeline({ products }: FirstsTimelineProps) {
   const [selectedId, setSelectedId] = React.useState<string>(firsts.defaultId);
   const rowRef = React.useRef<HTMLDivElement>(null);
   const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+  const carouselRef = React.useRef<HTMLDivElement>(null);
+
+  const [canPrev, setCanPrev] = React.useState(false);
+  const [canNext, setCanNext] = React.useState(false);
+  const [isScrollable, setIsScrollable] = React.useState(false);
+  const [activeDot, setActiveDot] = React.useState(0);
+
+  const dragRef = React.useRef<{
+    active: boolean;
+    startX: number;
+    startScrollLeft: number;
+    moved: boolean;
+  }>({ active: false, startX: 0, startScrollLeft: 0, moved: false });
+  const preventDragClickRef = React.useRef(false);
 
   const activeItem =
     firsts.items.find((item) => item.id === selectedId) ?? firsts.items[0];
@@ -62,8 +77,80 @@ export function FirstsTimeline({ products }: FirstsTimelineProps) {
         if (match.types && match.types.includes(p.type)) return true;
         return false;
       })
-      .slice(0, 4);
+      .slice(0, 12);
   }, [products, activeItem]);
+
+  const totalCards = matchingProducts.length + (matchingProducts.length > 0 ? 1 : 0);
+  const phoneDotCount = Math.ceil(totalCards / 2);
+
+  const getCardStepPx = React.useCallback(() => {
+    const track = carouselRef.current;
+    if (!track) return 260;
+    const firstCard = track.firstElementChild as HTMLElement | null;
+    if (!firstCard) return 260;
+    const gap = parseFloat(getComputedStyle(track).columnGap || "14") || 14;
+    return firstCard.getBoundingClientRect().width + gap;
+  }, []);
+
+  const updateCarouselMetrics = React.useCallback(() => {
+    const track = carouselRef.current;
+    if (!track) {
+      setCanPrev(false);
+      setCanNext(false);
+      setIsScrollable(false);
+      setActiveDot(0);
+      return;
+    }
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    const scrollable = maxScroll > 4;
+    setIsScrollable(scrollable);
+    setCanPrev(track.scrollLeft > 4);
+    setCanNext(scrollable && track.scrollLeft < maxScroll - 4);
+
+    const step = getCardStepPx();
+    if (step > 0 && phoneDotCount > 1) {
+      const page = Math.round(track.scrollLeft / (step * 2));
+      setActiveDot(Math.max(0, Math.min(phoneDotCount - 1, page)));
+    } else {
+      setActiveDot(0);
+    }
+  }, [getCardStepPx, phoneDotCount]);
+
+  // Reset carousel to start (no animation) when selected first changes
+  React.useEffect(() => {
+    const track = carouselRef.current;
+    if (track) {
+      track.scrollTo({ left: 0, behavior: "auto" });
+    }
+    const raf = window.requestAnimationFrame(updateCarouselMetrics);
+    return () => window.cancelAnimationFrame(raf);
+  }, [activeItem.id, totalCards, updateCarouselMetrics]);
+
+  React.useEffect(() => {
+    const onResize = () => updateCarouselMetrics();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [updateCarouselMetrics]);
+
+  const scrollBehavior = (): ScrollBehavior =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "auto"
+      : "smooth";
+
+  const scrollByCards = (deltaCards: number) => {
+    const track = carouselRef.current;
+    if (!track) return;
+    const step = getCardStepPx();
+    track.scrollBy({ left: deltaCards * step, behavior: scrollBehavior() });
+  };
+
+  const scrollToDot = (dotIdx: number) => {
+    const track = carouselRef.current;
+    if (!track) return;
+    const step = getCardStepPx();
+    track.scrollTo({ left: dotIdx * step * 2, behavior: scrollBehavior() });
+  };
 
   const handleTabKeyDown = (
     e: React.KeyboardEvent<HTMLButtonElement>,
@@ -235,16 +322,171 @@ export function FirstsTimeline({ products }: FirstsTimelineProps) {
               className="min-w-0 animate-[fadeIn_200ms_ease-out] motion-reduce:animate-none"
             >
               {matchingProducts.length > 0 ? (
-                <div className="flex gap-3 overflow-x-auto lg:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory scroll-px-2 lg:scroll-px-0 -mx-2 px-2 py-1 pb-2 -my-1 lg:my-0 lg:py-0 lg:pb-0 lg:mx-0 lg:px-0 lg:grid lg:grid-cols-4 lg:gap-[14px]">
-                  {matchingProducts.map((product) => (
-                    <div
-                      key={product.slug}
-                      className="w-[46%] shrink-0 snap-start lg:w-auto"
-                    >
-                      <ProductCard product={product} />
+                <>
+                  {/* Desktop arrows (hidden on phone and when nothing to scroll) */}
+                  {isScrollable ? (
+                    <div className="hidden lg:flex items-center justify-end gap-2 mb-3">
+                      <button
+                        type="button"
+                        aria-label={firsts.prevAria}
+                        disabled={!canPrev}
+                        onClick={() => scrollByCards(-1)}
+                        className={cn(
+                          "w-[40px] h-[40px] rounded-full bg-cream-50 border-[1.5px] border-sand-300 text-cocoa-900 flex items-center justify-center transition-opacity focus-visible:outline-2 focus-visible:outline-blush-700",
+                          canPrev
+                            ? "cursor-pointer hover:border-cocoa-900"
+                            : "opacity-40 cursor-not-allowed",
+                        )}
+                      >
+                        <ChevronLeft size={18} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={firsts.nextAria}
+                        disabled={!canNext}
+                        onClick={() => scrollByCards(1)}
+                        className={cn(
+                          "w-[40px] h-[40px] rounded-full bg-cream-50 border-[1.5px] border-sand-300 text-cocoa-900 flex items-center justify-center transition-opacity focus-visible:outline-2 focus-visible:outline-blush-700",
+                          canNext
+                            ? "cursor-pointer hover:border-cocoa-900"
+                            : "opacity-40 cursor-not-allowed",
+                        )}
+                      >
+                        <ChevronRight size={18} aria-hidden="true" />
+                      </button>
                     </div>
-                  ))}
-                </div>
+                  ) : null}
+
+                  <div className="-my-1">
+                    <div
+                      ref={carouselRef}
+                      role="region"
+                      aria-label={`Products for ${activeItem.title}`}
+                      onScroll={updateCarouselMetrics}
+                      onPointerDown={(e) => {
+                        if (e.pointerType !== "mouse" || e.button !== 0) return;
+                        const track = carouselRef.current;
+                        if (!track) return;
+                        dragRef.current = {
+                          active: true,
+                          startX: e.clientX,
+                          startScrollLeft: track.scrollLeft,
+                          moved: false,
+                        };
+                        preventDragClickRef.current = false;
+                      }}
+                      onPointerMove={(e) => {
+                        const drag = dragRef.current;
+                        const track = carouselRef.current;
+                        if (!drag.active || !track) return;
+                        const dx = e.clientX - drag.startX;
+                        if (Math.abs(dx) > 6) {
+                          drag.moved = true;
+                          preventDragClickRef.current = true;
+                        }
+                        if (drag.moved) {
+                          track.scrollLeft = drag.startScrollLeft - dx;
+                        }
+                      }}
+                      onPointerUp={() => {
+                        const drag = dragRef.current;
+                        const track = carouselRef.current;
+                        if (!drag.active) return;
+                        drag.active = false;
+                        if (drag.moved && track) {
+                          const step = getCardStepPx();
+                          if (step > 0) {
+                            const snapped = Math.round(track.scrollLeft / step) * step;
+                            track.scrollTo({
+                              left: snapped,
+                              behavior: scrollBehavior(),
+                            });
+                          }
+                          window.setTimeout(() => {
+                            preventDragClickRef.current = false;
+                          }, 50);
+                        }
+                      }}
+                      onPointerLeave={() => {
+                        const drag = dragRef.current;
+                        const track = carouselRef.current;
+                        if (!drag.active) return;
+                        drag.active = false;
+                        if (drag.moved && track) {
+                          const step = getCardStepPx();
+                          if (step > 0) {
+                            const snapped = Math.round(track.scrollLeft / step) * step;
+                            track.scrollTo({
+                              left: snapped,
+                              behavior: scrollBehavior(),
+                            });
+                          }
+                          window.setTimeout(() => {
+                            preventDragClickRef.current = false;
+                          }, 50);
+                        }
+                      }}
+                      onClickCapture={(e) => {
+                        if (preventDragClickRef.current) {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          preventDragClickRef.current = false;
+                        }
+                      }}
+                      className="flex items-stretch gap-[12px] lg:gap-[14px] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory scroll-smooth scroll-px-2 lg:scroll-px-1 -mx-2 px-2 lg:-mx-1 lg:px-1 py-1 pb-2"
+                    >
+                      {matchingProducts.map((product) => (
+                        <div
+                          key={product.slug}
+                          className="w-[46%] sm:w-[calc((100%-24px)/3)] lg:w-[calc((100%-42px)/4)] shrink-0 snap-start"
+                        >
+                          <ProductCard product={product} />
+                        </div>
+                      ))}
+
+                      {/* "Shop all" card after the last product */}
+                      <Link
+                        href={activeItem.href}
+                        className="w-[46%] sm:w-[calc((100%-24px)/3)] lg:w-[calc((100%-42px)/4)] shrink-0 snap-start rounded-2xl bg-cream-50 border-[1.5px] border-sand-300 flex flex-col items-center justify-center text-center p-5 min-h-[260px] hover:border-cocoa-900 hover:no-underline transition-colors focus-visible:outline-2 focus-visible:outline-blush-700"
+                      >
+                        <span className="font-heading font-normal text-[20px] text-cocoa-900">
+                          {firsts.shopAllLabel}
+                        </span>
+                        <span className="mt-1 font-body text-[13px] text-cocoa-700">
+                          {activeItem.title}
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="mt-4 w-[40px] h-[40px] rounded-full bg-cocoa-900 text-cream-50 inline-flex items-center justify-center"
+                        >
+                          <ArrowRight size={18} />
+                        </span>
+                      </Link>
+                    </div>
+                  </div>
+
+                  {/* Phone page dots (one dot per page of 2 cards) */}
+                  {phoneDotCount > 1 ? (
+                    <div className="lg:hidden mt-3 flex items-center justify-center gap-[6px]">
+                      {Array.from({ length: phoneDotCount }).map((_, idx) => {
+                        const isDotActive = idx === activeDot;
+                        return (
+                          <button
+                            key={idx}
+                            type="button"
+                            aria-label={`Page ${idx + 1} of ${phoneDotCount}`}
+                            aria-pressed={isDotActive}
+                            onClick={() => scrollToDot(idx)}
+                            className={cn(
+                              "w-[6px] h-[6px] rounded-full transition-colors cursor-pointer",
+                              isDotActive ? "bg-cocoa-900" : "bg-sand-300",
+                            )}
+                          />
+                        );
+                      })}
+                    </div>
+                  ) : null}
+                </>
               ) : (
                 <p className="font-body text-[14px] text-cocoa-700 py-4">
                   {firsts.emptyLine}

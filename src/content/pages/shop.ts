@@ -385,6 +385,9 @@ export const shopPageContent = {
     allLabel: "All occasions",
     allHref: "/collections/occasions",
     shopPrefix: "Shop",
+    shopAllLabel: "Shop all",
+    prevAria: "Previous products",
+    nextAria: "Next products",
     emptyLine: "New pieces for this are on the way.",
     defaultId: "first-birthday",
     items: [
