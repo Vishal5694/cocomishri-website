@@ -7,16 +7,21 @@ import { useRouter } from "next/navigation";
 import {
   Banknote,
   Heart,
+  Package,
   RotateCcw,
   Ruler,
   Share2,
   Sparkles,
+  Tag,
   Truck,
 } from "lucide-react";
 import { PinDeliveryCheck } from "@/components/bag/PinDeliveryCheck";
+import {
+  CARE_SYMBOL_LABELS,
+  CareIcon,
+} from "@/components/product/CareIcon";
 import { LookDialog } from "@/components/product/LookDialog";
 import { productTopContent } from "@/content/pages/product";
-import { productPageContent } from "@/content/product-page";
 import { cartActions } from "@/lib/cart/cart-store";
 import { cropStyle } from "@/lib/catalog/image-crop";
 import {
@@ -43,7 +48,7 @@ function fillTokens(
   );
 }
 
-type InfoTabKey = "details" | "fabric" | "shipping";
+type InfoTabKey = "details" | "washcare" | "shipping";
 
 interface BuyPanelProps {
   product: ProductDetail;
@@ -75,6 +80,8 @@ export function BuyPanel({ product }: BuyPanelProps) {
   const sizeGridRef = React.useRef<HTMLDivElement>(null);
   const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const sizeRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+  const panelInnerRef = React.useRef<HTMLDivElement>(null);
+  const [panelHeight, setPanelHeight] = React.useState<number | null>(null);
 
   const { isFavourite, toggleFavourite } = useFavourites();
   const saved = isFavourite(product.slug);
@@ -175,9 +182,24 @@ export function BuyPanel({ product }: BuyPanelProps) {
 
   const tabItems: Array<{ id: InfoTabKey; label: string }> = [
     { id: "details", label: productTopContent.tabs.details },
-    { id: "fabric", label: productTopContent.tabs.fabric },
+    { id: "washcare", label: productTopContent.tabs.washcare },
     { id: "shipping", label: productTopContent.tabs.shipping },
   ];
+  const activeTabIndex = Math.max(
+    0,
+    tabItems.findIndex((t) => t.id === activeTab),
+  );
+
+  React.useLayoutEffect(() => {
+    const el = panelInnerRef.current;
+    if (!el) return;
+    const measure = () => setPanelHeight(el.offsetHeight);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [activeTab, product.slug]);
 
   const cardClass =
     "bg-cream-50 rounded-[18px] border border-sand-300 p-4 lg:p-[18px]";
@@ -424,7 +446,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
           <div
             role="tablist"
             aria-label="Product information"
-            className="flex items-center gap-4 border-b border-sand-300 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="relative grid grid-cols-3 border-b border-sand-300"
           >
             {tabItems.map((tab, idx) => {
               const isActive = activeTab === tab.id;
@@ -439,78 +461,218 @@ export function BuyPanel({ product }: BuyPanelProps) {
                   id={`pdp-tab-${tab.id}`}
                   aria-selected={isActive}
                   aria-controls={`pdp-tabpanel-${tab.id}`}
+                  tabIndex={isActive ? 0 : -1}
                   onClick={() => setActiveTab(tab.id)}
                   onKeyDown={(e) => {
+                    let targetIdx: number | null = null;
                     if (e.key === "ArrowRight") {
-                      e.preventDefault();
-                      const next = (idx + 1) % tabItems.length;
-                      setActiveTab(tabItems[next].id);
-                      tabRefs.current[next]?.focus();
+                      targetIdx = (idx + 1) % tabItems.length;
                     } else if (e.key === "ArrowLeft") {
-                      e.preventDefault();
-                      const prev =
+                      targetIdx =
                         (idx - 1 + tabItems.length) % tabItems.length;
-                      setActiveTab(tabItems[prev].id);
-                      tabRefs.current[prev]?.focus();
+                    } else if (e.key === "Home") {
+                      targetIdx = 0;
+                    } else if (e.key === "End") {
+                      targetIdx = tabItems.length - 1;
+                    }
+                    if (targetIdx !== null) {
+                      e.preventDefault();
+                      setActiveTab(tabItems[targetIdx].id);
+                      tabRefs.current[targetIdx]?.focus();
                     }
                   }}
                   className={cn(
-                    "shrink-0 min-h-[44px] pb-2 border-b-2 font-body font-bold text-[12.5px] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700",
+                    "min-h-[44px] px-1 pb-2 text-center font-body font-bold text-[13px] leading-tight transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700",
                     isActive
-                      ? "border-cocoa-900 text-cocoa-900"
-                      : "border-transparent text-cocoa-500 hover:text-cocoa-900",
+                      ? "text-cocoa-900"
+                      : "text-cocoa-500 hover:text-cocoa-900",
                   )}
                 >
                   {tab.label}
                 </button>
               );
             })}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0 left-0 h-[2px] w-1/3 bg-cocoa-900 transition-transform duration-[250ms] ease-out motion-reduce:transition-none"
+              style={{ transform: `translateX(${activeTabIndex * 100}%)` }}
+            />
           </div>
 
           <div
             role="tabpanel"
             id={`pdp-tabpanel-${activeTab}`}
             aria-labelledby={`pdp-tab-${activeTab}`}
-            className="mt-3 font-body text-[13px] leading-[1.6] text-cocoa-700"
+            className="mt-3.5 overflow-hidden transition-[height] duration-[250ms] ease-out motion-reduce:transition-none"
+            style={
+              panelHeight !== null ? { height: `${panelHeight}px` } : undefined
+            }
           >
-            {activeTab === "details" ? (
-              <p>{product.description || product.shortDescription}</p>
-            ) : activeTab === "fabric" ? (
-              <div className="space-y-1.5">
-                <p className="font-semibold text-cocoa-900">{product.fabric}</p>
-                {product.care && product.care.length > 0 ? (
-                  <ul className="list-disc pl-5 space-y-1">
-                    {product.care.map((line) => (
-                      <li key={line}>{line}</li>
+            <div ref={panelInnerRef}>
+              {activeTab === "details" ? (
+                <div>
+                  {product.specs && product.specs.length > 0 ? (
+                    <dl className="grid grid-cols-2 gap-x-6 gap-y-3.5">
+                      {product.specs.map((spec) => (
+                        <div key={spec.label}>
+                          <dt className="font-body font-bold text-[11px] text-cocoa-500">
+                            {spec.label}
+                          </dt>
+                          <dd className="mt-0.5 font-body font-extrabold text-[13px] text-cocoa-900 flex items-center flex-wrap gap-1.5">
+                            <span>{spec.value}</span>
+                            {spec.isSample ? (
+                              <span className="inline-block rounded bg-sand-100 px-1.5 py-0.5 font-body font-bold text-[9px] leading-none text-cocoa-700">
+                                {productTopContent.sampleTagLabel}
+                              </span>
+                            ) : null}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
+
+                  <h3
+                    className={cn(
+                      "font-body font-extrabold text-[13px] text-cocoa-900",
+                      product.specs && product.specs.length > 0
+                        ? "mt-[18px]"
+                        : "mt-0",
+                    )}
+                  >
+                    {productTopContent.productDetailsHeading}
+                  </h3>
+                  <div className="mt-1.5 space-y-[10px] font-body text-[13px] leading-[1.65] text-cocoa-700">
+                    {(product.longDescription &&
+                    product.longDescription.length > 0
+                      ? product.longDescription
+                      : [product.description || product.shortDescription]
+                    ).map((para, i) => (
+                      <p key={i}>{para}</p>
                     ))}
-                  </ul>
-                ) : (
-                  <p>{productTopContent.careComingSoon}</p>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <p>
-                  {siteConfig.shipping.prepaidFree
-                    ? productPageContent.accordions.shipping.prepaidFreeText
-                    : productPageContent.accordions.shipping
-                        .prepaidStandardText}{" "}
-                  {fillTokens(
-                    productPageContent.accordions.shipping.codTemplate,
-                    {
-                      codFee: formatINR(siteConfig.shipping.codFee),
-                      codLimit: formatINR(siteConfig.shipping.codMaxOrderValue),
-                    },
-                  )}
-                </p>
-                <p>
-                  {fillTokens(
-                    productPageContent.accordions.returns.line1Template,
-                    { windowDays: siteConfig.returns.windowDays },
-                  )}
-                </p>
-              </div>
-            )}
+                  </div>
+                </div>
+              ) : activeTab === "washcare" ? (
+                <div>
+                  {product.careSymbols && product.careSymbols.length > 0 ? (
+                    <>
+                      <div className="flex items-start gap-[14px] overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-1">
+                        {product.careSymbols.map((sym) => (
+                          <div
+                            key={sym}
+                            className="w-16 shrink-0 snap-start flex flex-col items-center text-center gap-1.5"
+                          >
+                            <CareIcon id={sym} className="text-cocoa-900" />
+                            <span className="font-body font-semibold text-[10.5px] leading-tight text-cocoa-700 line-clamp-2">
+                              {CARE_SYMBOL_LABELS[sym]}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                      {product.careIsSample ? (
+                        <p className="mt-2 font-body text-[10.5px] text-cocoa-500">
+                          {productTopContent.careSampleNote}
+                        </p>
+                      ) : null}
+                    </>
+                  ) : null}
+
+                  {product.care && product.care.length > 0 ? (
+                    <ul
+                      className={cn(
+                        "list-disc pl-4 space-y-1 font-body text-[12px] leading-relaxed text-cocoa-700",
+                        product.careSymbols && product.careSymbols.length > 0
+                          ? "mt-3"
+                          : "mt-0",
+                      )}
+                    >
+                      {product.care.map((line) => (
+                        <li key={line}>{line}</li>
+                      ))}
+                    </ul>
+                  ) : !product.careSymbols ||
+                    product.careSymbols.length === 0 ? (
+                    <p className="font-body text-[13px] leading-[1.6] text-cocoa-700">
+                      {productTopContent.careComingSoon}
+                    </p>
+                  ) : null}
+                </div>
+              ) : (
+                <div>
+                  <ol className="space-y-0">
+                    {[
+                      {
+                        Icon: Package,
+                        title: fillTokens(
+                          productTopContent.shippingSteps.dispatchTitleTemplate,
+                          { dispatchDays: siteConfig.shipping.dispatchDays },
+                        ),
+                        sub: productTopContent.shippingSteps.dispatchSub,
+                      },
+                      {
+                        Icon: Truck,
+                        title: fillTokens(
+                          productTopContent.shippingSteps.deliveryTitleTemplate,
+                          { deliveryDays: siteConfig.shipping.deliveryDays },
+                        ),
+                        sub: productTopContent.shippingSteps.deliverySub,
+                      },
+                      {
+                        Icon: Tag,
+                        title: productTopContent.shippingSteps.prepaidTitle,
+                        sub: fillTokens(
+                          productTopContent.shippingSteps.codSubTemplate,
+                          {
+                            codLimit: formatINR(
+                              siteConfig.shipping.codMaxOrderValue,
+                            ),
+                            codFee: formatINR(siteConfig.shipping.codFee),
+                          },
+                        ),
+                      },
+                    ].map((step, idx, arr) => {
+                      const StepIcon = step.Icon;
+                      const isLast = idx === arr.length - 1;
+                      return (
+                        <li key={step.title} className="flex gap-3">
+                          <div className="flex flex-col items-center shrink-0">
+                            <span className="flex h-6 w-6 items-center justify-center text-cocoa-900">
+                              <StepIcon size={20} aria-hidden="true" />
+                            </span>
+                            {!isLast ? (
+                              <span
+                                aria-hidden="true"
+                                className="my-1 w-px flex-1 border-l border-dotted border-sand-300 min-h-[16px]"
+                              />
+                            ) : null}
+                          </div>
+                          <div className={cn("min-w-0", !isLast ? "pb-3" : "")}>
+                            <p className="font-body font-bold text-[13px] leading-snug text-cocoa-900">
+                              {step.title}
+                            </p>
+                            <p className="mt-0.5 font-body text-[11.5px] leading-snug text-cocoa-500">
+                              {step.sub}
+                            </p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ol>
+
+                  <p className="mt-3 pt-2.5 border-t border-sand-300/70 font-body text-[12px] text-cocoa-700">
+                    {fillTokens(
+                      productTopContent.shippingSteps.returnsTemplate,
+                      { windowDays: siteConfig.returns.windowDays },
+                    )}{" "}
+                    <Link
+                      href="/returns"
+                      className="font-bold text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
+                    >
+                      {productTopContent.shippingSteps.seePolicyLabel}
+                    </Link>
+                  </p>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="mt-3 pt-3 border-t border-sand-300 flex items-center justify-between gap-3">

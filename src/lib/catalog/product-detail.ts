@@ -1,4 +1,5 @@
 // SAMPLE ONLY — replace with real catalogue data (Supabase) before launch. No real facts here.
+import type { CareSymbolId } from "@/components/product/CareIcon";
 import { siteConfig } from "@/lib/site-config";
 
 export type AgeGroup = "newborn" | "infant" | "toddler" | "kids"; // 0–3M, 3–12M, 1–3Y, 4–12Y
@@ -42,6 +43,12 @@ export interface ProductDetailFeature {
   image: ProductImage;
 }
 
+export interface ProductSpec {
+  label: string;
+  value: string;
+  isSample?: boolean;
+}
+
 export interface ProductDetail {
   slug: string;
   name: string;
@@ -62,7 +69,11 @@ export interface ProductDetail {
   sizes?: ProductSizeOption[];
   loveIt?: string[];
   description?: string;
+  longDescription?: string[];
+  specs?: ProductSpec[];
   care?: string[];
+  careSymbols?: CareSymbolId[];
+  careIsSample?: boolean;
   colourSiblings?: ColourSibling[];
   looks?: ProductLook[];
   wearItFor?: WearItForItem[];
@@ -90,6 +101,30 @@ const SAMPLE_CARE: string[] = [
   "Sample care text — replace: Dry in shade; warm iron on reverse if needed.",
   "Sample care text — replace: Do not bleach or wring.",
 ];
+
+const SAMPLE_CARE_SYMBOLS: CareSymbolId[] = [
+  "machine-wash-cold",
+  "gentle-cycle",
+  "dry-in-shade",
+  "iron-low-reverse",
+  "do-not-bleach",
+  "do-not-wring",
+];
+
+function sampleSpecs(
+  fabric: string,
+  ageLabel: string,
+  closure = "Front ties",
+): ProductSpec[] {
+  return [
+    { label: "Fabric", value: fabric },
+    { label: "Fit", value: "Relaxed fit", isSample: true },
+    { label: "Fabric weight", value: "140 GSM", isSample: true },
+    { label: "Closure", value: closure, isSample: true },
+    { label: "Finish", value: "Soft-washed, no print", isSample: true },
+    { label: "Age", value: ageLabel },
+  ];
+}
 
 function ownGallery(base: ProductImage): ProductImage[] {
   return [
@@ -293,7 +328,14 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
     ],
     description:
       "SAMPLE ONLY: An airy cotton jhabla set with gentle front ties, made for warm afternoons, naming ceremonies, and easy changes.",
+    longDescription: [
+      "SAMPLE ONLY: An airy cotton jhabla set with gentle front ties, made for warm afternoons, naming ceremonies, and easy changes.",
+      "SAMPLE ONLY: Cut with a relaxed silhouette and soft enclosed seams so little ones stay comfortable through naps and family visits.",
+    ],
+    specs: sampleSpecs("100% cotton", "3–12 months", "Front ties"),
     care: SAMPLE_CARE,
+    careSymbols: SAMPLE_CARE_SYMBOLS,
+    careIsSample: true,
     // SAMPLE looks — replace with real styled shoots
     looks: [
       {
@@ -927,9 +969,25 @@ const SAMPLE_PRODUCT_DETAILS: readonly ProductDetail[] = [
   },
 ];
 
+const ENRICHED_SAMPLE_DETAILS: readonly ProductDetail[] =
+  SAMPLE_PRODUCT_DETAILS.map((item) => ({
+    ...item,
+    specs: item.specs ?? sampleSpecs(item.fabric, item.ageLabel, "Easy-wear"),
+    longDescription:
+      item.longDescription ??
+      [
+        item.description ?? item.shortDescription,
+        item.loveIt && item.loveIt.length > 0
+          ? `SAMPLE ONLY: ${item.loveIt.join(" ")}`
+          : "",
+      ].filter(Boolean),
+    careSymbols: item.careSymbols ?? SAMPLE_CARE_SYMBOLS,
+    careIsSample: item.careIsSample ?? true,
+  }));
+
 const ACTIVE_DETAILS: readonly ProductDetail[] =
   process.env.NEXT_PUBLIC_SHOW_SAMPLE_PRODUCTS === "true"
-    ? SAMPLE_PRODUCT_DETAILS
+    ? ENRICHED_SAMPLE_DETAILS
     : [];
 
 export function getProductDetail(slug: string): ProductDetail | null {
