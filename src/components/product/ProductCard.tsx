@@ -45,6 +45,12 @@ export function ProductCard({ product, className }: ProductCardProps) {
   const { isFavourite, toggleFavourite } = useFavourites();
   const saved = isFavourite(product.slug);
   const panelId = `quickadd-${product.slug}`;
+  const touchHintId = `quickadd-hint-${product.slug}`;
+
+  const isTouchOrPhone = () =>
+    typeof window !== "undefined" &&
+    (window.innerWidth < 1024 ||
+      window.matchMedia("(pointer: coarse)").matches);
 
   const sample = isSampleItem(product);
   const href =
@@ -185,11 +191,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
   };
 
   const handleQuickAddClick = () => {
-    const isPhoneOrCoarse =
-      typeof window !== "undefined" &&
-      (window.innerWidth < 1024 ||
-        window.matchMedia("(pointer: coarse)").matches);
-    if (isPhoneOrCoarse) {
+    if (isTouchOrPhone()) {
       if (quickOpen) {
         setQuickOpen(false);
         plusBtnRef.current?.focus();
@@ -240,13 +242,16 @@ export function ProductCard({ product, className }: ProductCardProps) {
           const dy = t.clientY - start.y;
           if (Math.hypot(dx, dy) > 10) {
             clearLongPressTimer();
-          }
-          if (hasSecondPhoto && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
             preventNextClickRef.current = true;
           }
         }}
         onTouchEnd={(e) => {
           clearLongPressTimer();
+          if (preventNextClickRef.current) {
+            window.setTimeout(() => {
+              preventNextClickRef.current = false;
+            }, 300);
+          }
           const start = touchStartRef.current;
           const last = lastTouchRef.current;
           touchStartRef.current = null;
@@ -261,6 +266,9 @@ export function ProductCard({ product, className }: ProductCardProps) {
           if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) {
             preventNextClickRef.current = true;
             setSwipedPhoto((cur) => (cur === 0 ? 1 : 0));
+            window.setTimeout(() => {
+              preventNextClickRef.current = false;
+            }, 300);
           }
         }}
         onTouchCancel={() => {
@@ -271,15 +279,39 @@ export function ProductCard({ product, className }: ProductCardProps) {
       >
         <Link
           href={href}
+          aria-describedby={
+            !isGiftCard && sizes.length > 0 ? touchHintId : undefined
+          }
           onClickCapture={(e) => {
             if (preventNextClickRef.current) {
               e.preventDefault();
               e.stopPropagation();
               preventNextClickRef.current = false;
+              return;
+            }
+            if (
+              isTouchOrPhone() &&
+              !quickOpen &&
+              !isGiftCard &&
+              sizes.length > 0
+            ) {
+              e.preventDefault();
+              e.stopPropagation();
+              openQuickPanel(false);
+              try {
+                navigator.vibrate?.(8);
+              } catch {
+                // Ignore if vibrate is unavailable
+              }
             }
           }}
           className="block w-full h-full select-none [-webkit-touch-callout:none] focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-[-2px]"
         >
+          {!isGiftCard && sizes.length > 0 ? (
+            <span id={touchHintId} className="sr-only">
+              {collectionsPageContent.quickAddTouchHint}
+            </span>
+          ) : null}
           {activePrimaryImage?.src ? (
             <Image
               src={activePrimaryImage.src}

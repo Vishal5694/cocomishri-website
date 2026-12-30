@@ -31,6 +31,7 @@ export const collectionsPageContent = {
   giftPickBadgeLabel: "Gift pick",
   quickAddLabel: "Quick add",
   quickAddPickSizeLabel: "Quick add · pick a size",
+  quickAddTouchHint: "Tap once for sizes, twice to open",
   oneSizeLabel: "One size",
   chooseSizeLabel: "Choose a size",
   addedToBagLabel: "Added to bag",
