@@ -202,31 +202,31 @@ export function BuyPanel({ product }: BuyPanelProps) {
   }, [activeTab, product.slug]);
 
   const cardClass =
-    "bg-cream-50 rounded-[18px] border border-sand-300 p-4 lg:p-[18px]";
+    "bg-cream-50 rounded-[14px] border border-sand-300 pt-[14px] px-[10px] pb-[10px]";
 
   return (
     <>
-      <div className="flex flex-col gap-[10px]">
+      <div className="flex flex-col gap-[8px]">
         {/* CARD 1 — Buy */}
         <div className={cardClass}>
           {/* Title + Colour dots */}
           <div className="flex items-start justify-between gap-3">
-            <h1 className="font-body font-extrabold text-[17px] leading-snug text-cocoa-900">
+            <h1 className="font-body font-semibold text-[13.5px] leading-snug tracking-normal text-cocoa-900">
               {product.name}
             </h1>
 
             <div className="shrink-0 flex flex-col items-end">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-[6px]">
                 {/* Current colour */}
                 <div className="flex flex-col items-center">
                   <span
                     aria-label={`Selected colour: ${product.colour.name}`}
-                    className="w-4 h-4 rounded-full border border-cocoa-900/20 ring-[1.5px] ring-cocoa-900 ring-offset-2 ring-offset-cream-50"
+                    className="w-[14px] h-[14px] rounded-full border border-cocoa-900/20"
                     style={{ backgroundColor: product.colour.hex }}
                   />
                   <span
                     aria-hidden="true"
-                    className="mt-1.5 w-4 h-[2px] bg-cocoa-900 rounded-full"
+                    className="mt-[3px] w-[14px] h-[2px] bg-cocoa-900 rounded-full"
                   />
                 </div>
 
@@ -240,40 +240,40 @@ export function BuyPanel({ product }: BuyPanelProps) {
                         href={`/products/${sib.slug}`}
                         aria-label={`Switch colour to ${sib.name}`}
                         title={sib.name}
-                        className="w-4 h-4 rounded-full border border-cocoa-900/20 hover:ring-1 hover:ring-cocoa-900 transition-shadow focus-visible:outline-2 focus-visible:outline-blush-700"
+                        className="w-[14px] h-[14px] rounded-full border border-cocoa-900/20 hover:opacity-80 transition-opacity focus-visible:outline-2 focus-visible:outline-blush-700"
                         style={{ backgroundColor: hex }}
                       />
                       <span
                         aria-hidden="true"
-                        className="mt-1.5 w-4 h-[2px] bg-transparent"
+                        className="mt-[3px] w-[14px] h-[2px] bg-transparent"
                       />
                     </div>
                   );
                 })}
               </div>
-              <p className="mt-1 font-body text-[12px] text-cocoa-700 text-right">
+              <p className="mt-1 font-body text-[10px] text-cocoa-700 text-right">
                 {product.colour.name}
               </p>
             </div>
           </div>
 
           {/* Price */}
-          <div className="mt-1.5 flex items-baseline gap-2">
-            <span className="font-body font-bold text-[15px] text-cocoa-900 tabular-nums">
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="font-body font-normal text-[12px] text-cocoa-900 tabular-nums">
               {formatINR(product.price)}
             </span>
-            <span className="font-body text-[11px] text-cocoa-500">
+            <span className="font-body text-[10px] text-cocoa-500">
               {productTopContent.inclTaxesLabel}
             </span>
           </div>
 
           {/* Spec tags */}
           {specTags.length > 0 ? (
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-[10px] flex flex-wrap gap-[6px]">
               {specTags.map((tag) => (
                 <span
                   key={tag}
-                  className="bg-sand-100 rounded-full font-body font-bold text-[11px] text-cocoa-700 px-2.5 py-1"
+                  className="bg-sand-100 rounded-[14px] font-body font-semibold text-[10px] leading-none text-cocoa-700 px-[10px] py-[5px]"
                 >
                   {tag}
                 </span>
@@ -282,12 +282,12 @@ export function BuyPanel({ product }: BuyPanelProps) {
           ) : null}
 
           {/* Size guide link */}
-          <div className="mt-3 flex justify-end">
+          <div className="mt-[10px] mb-[14px] flex justify-end">
             <Link
               href="/size-guide"
-              className="inline-flex items-center gap-1.5 bg-sand-100 rounded-md px-2 py-1 font-body font-bold text-[11px] text-cocoa-900 hover:bg-sand-200 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700"
+              className="inline-flex items-center gap-1 bg-sand-300 rounded-[2px] px-[6px] py-[2px] font-body font-semibold text-[10px] text-cocoa-900 hover:bg-sand-300/80 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700"
             >
-              <Ruler size={13} aria-hidden="true" />
+              <Ruler size={11} aria-hidden="true" />
               <span>{productTopContent.sizeGuideLabel}</span>
             </Link>
           </div>
@@ -298,7 +298,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
             role="radiogroup"
             aria-label="Choose a size"
             className={cn(
-              "mt-2 grid grid-cols-4 lg:grid-cols-5 gap-2",
+              "grid grid-cols-5 gap-[8px]",
               shaking && "animate-soft-shake",
             )}
           >
@@ -330,7 +330,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
                     }
                   }}
                   className={cn(
-                    "relative h-[42px] rounded-[12px] border-[1.5px] font-body font-bold text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-blush-700",
+                    "relative h-[34px] rounded-[10px] border font-body font-medium text-[12px] transition-colors focus-visible:outline-2 focus-visible:outline-blush-700",
                     s.soldOut
                       ? "border-sand-300 bg-cream-50 text-cocoa-900 opacity-40 cursor-not-allowed overflow-hidden"
                       : isSelected
@@ -364,7 +364,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
             ref={mainAddBtnRef}
             type="button"
             onClick={handleAddToBag}
-            className="mt-3 w-full h-[52px] rounded-[14px] bg-cocoa-900 text-cream-50 font-body font-extrabold text-[15px] hover:bg-cocoa-800 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
+            className="mt-[10px] w-full h-[48px] rounded-[14px] bg-cocoa-900/[0.92] text-cream-50 font-body font-medium text-[14px] hover:bg-cocoa-900 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
           >
             {addedFeedback
               ? productTopContent.addedToBagLabel
@@ -372,11 +372,11 @@ export function BuyPanel({ product }: BuyPanelProps) {
           </button>
 
           {/* Secondary Buy now + Wishlist */}
-          <div className="mt-2 grid grid-cols-2 gap-2">
+          <div className="mt-[8px] grid grid-cols-2 gap-[8px]">
             <button
               type="button"
               onClick={handleBuyNow}
-              className="h-[48px] rounded-[14px] border-[1.5px] border-sand-300 bg-cream-50 font-body font-bold text-[13px] text-cocoa-900 hover:border-cocoa-900 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700"
+              className="h-[46px] rounded-[14px] border border-sand-300 bg-cream-50 font-body font-medium text-[14px] text-cocoa-900 hover:border-cocoa-900 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700"
             >
               {productTopContent.buyNowLabel}
             </button>
@@ -385,7 +385,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
               type="button"
               aria-pressed={saved}
               onClick={() => toggleFavourite(product.slug)}
-              className="h-[48px] rounded-[14px] border-[1.5px] border-sand-300 bg-cream-50 font-body font-bold text-[13px] text-cocoa-900 hover:border-cocoa-900 transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700"
+              className="h-[46px] rounded-[14px] border border-sand-300 bg-cream-50 font-body font-medium text-[14px] text-cocoa-900 hover:border-cocoa-900 transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700"
             >
               <Heart
                 size={15}
@@ -405,18 +405,18 @@ export function BuyPanel({ product }: BuyPanelProps) {
 
         {/* CARD 2 — Delivery */}
         <div className={cardClass}>
-          <div className="[&>div>div:first-child]:rounded-[12px] [&>div>div:first-child]:h-[46px] [&>div>div:first-child]:py-0 [&>div>div:first-child]:flex [&>div>div:first-child]:items-center [&>div>div:first-child>form]:w-full">
+          <div className="[&>div>div:first-child]:rounded-[10px] [&>div>div:first-child]:h-[42px] [&>div>div:first-child]:border-sand-300 [&>div>div:first-child]:bg-cream-50 [&>div>div:first-child]:py-0 [&>div>div:first-child]:px-3 [&>div>div:first-child]:flex [&>div>div:first-child]:items-center [&>div>div:first-child>form]:w-full [&_input]:text-[12px] [&_button]:text-[12px] [&_button]:font-semibold [&_button]:lowercase [&_button]:first-letter:uppercase [&_button]:tracking-normal [&_button]:no-underline [&>div>div:last-child:empty]:hidden [&>div>div:last-child]:min-h-0">
             <PinDeliveryCheck variant="inline" />
           </div>
 
-          <div className="mt-3 grid grid-cols-3 gap-2 text-center font-body font-semibold text-[12px] leading-snug text-cocoa-700">
+          <div className="mt-[12px] grid grid-cols-3 gap-2 text-center font-body font-medium text-[11px] leading-snug text-cocoa-900">
             <div className="flex flex-col items-center gap-1.5">
-              <Truck size={22} className="text-cocoa-900" aria-hidden="true" />
+              <Truck size={20} className="text-cocoa-900" aria-hidden="true" />
               <span>{productTopContent.deliveryPrepaidLabel}</span>
             </div>
             <div className="flex flex-col items-center gap-1.5">
               <RotateCcw
-                size={22}
+                size={20}
                 className="text-cocoa-900"
                 aria-hidden="true"
               />
@@ -428,7 +428,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
             </div>
             <div className="flex flex-col items-center gap-1.5">
               <Banknote
-                size={22}
+                size={20}
                 className="text-cocoa-900"
                 aria-hidden="true"
               />
@@ -482,10 +482,10 @@ export function BuyPanel({ product }: BuyPanelProps) {
                     }
                   }}
                   className={cn(
-                    "min-h-[44px] px-1 pb-2 text-center font-body font-bold text-[13px] leading-tight transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700",
+                    "min-h-[40px] px-1 pb-2 text-center font-body text-[12.5px] leading-tight transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700",
                     isActive
-                      ? "text-cocoa-900"
-                      : "text-cocoa-500 hover:text-cocoa-900",
+                      ? "font-semibold text-cocoa-900"
+                      : "font-medium text-cocoa-500 hover:text-cocoa-900",
                   )}
                 >
                   {tab.label}
@@ -515,10 +515,10 @@ export function BuyPanel({ product }: BuyPanelProps) {
                     <dl className="grid grid-cols-2 gap-x-6 gap-y-3.5">
                       {product.specs.map((spec) => (
                         <div key={spec.label}>
-                          <dt className="font-body font-bold text-[11px] text-cocoa-500">
+                          <dt className="font-body font-medium text-[11px] text-cocoa-500">
                             {spec.label}
                           </dt>
-                          <dd className="mt-0.5 font-body font-extrabold text-[13px] text-cocoa-900 flex items-center flex-wrap gap-1.5">
+                          <dd className="mt-0.5 font-body font-semibold text-[12px] text-cocoa-900 flex items-center flex-wrap gap-1.5">
                             <span>{spec.value}</span>
                             {spec.isSample ? (
                               <span className="inline-block rounded bg-sand-100 px-1.5 py-0.5 font-body font-bold text-[9px] leading-none text-cocoa-700">
@@ -533,7 +533,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
 
                   <h3
                     className={cn(
-                      "font-body font-extrabold text-[13px] text-cocoa-900",
+                      "font-body font-semibold text-[12px] text-cocoa-900",
                       product.specs && product.specs.length > 0
                         ? "mt-[18px]"
                         : "mt-0",
@@ -541,7 +541,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
                   >
                     {productTopContent.productDetailsHeading}
                   </h3>
-                  <div className="mt-1.5 space-y-[10px] font-body text-[13px] leading-[1.65] text-cocoa-700">
+                  <div className="mt-1.5 space-y-[10px] font-body text-[12px] leading-[1.6] text-cocoa-700">
                     {(product.longDescription &&
                     product.longDescription.length > 0
                       ? product.longDescription

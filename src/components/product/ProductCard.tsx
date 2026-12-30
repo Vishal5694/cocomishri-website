@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Check, Heart, Plus, Shirt, X } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Heart, Plus, Shirt, X } from "lucide-react";
 import { collectionsPageContent } from "@/content/pages/collections";
 import { cropStyle } from "@/lib/catalog/image-crop";
 import type { ProductDetail } from "@/lib/catalog/product-detail";
@@ -23,17 +23,25 @@ const SWATCH_HEX_BY_NAME: Record<string, string> = Object.fromEntries(
 export interface ProductCardProps {
   product: ProductDetail | SampleProduct;
   className?: string;
+  variant?: "default" | "rail-large";
 }
 
 function isSampleItem(p: ProductDetail | SampleProduct): p is SampleProduct {
   return "isSample" in p && p.isSample === true;
 }
 
-export function ProductCard({ product, className }: ProductCardProps) {
+export function ProductCard({
+  product,
+  className,
+  variant = "default",
+}: ProductCardProps) {
+  const isRailLarge = variant === "rail-large";
   const [pickerOpen, setPickerOpen] = React.useState(false);
   const [quickOpen, setQuickOpen] = React.useState(false);
   const [justAdded, setJustAdded] = React.useState(false);
   const [swipedPhoto, setSwipedPhoto] = React.useState<0 | 1>(0);
+  const [railPhotoIdx, setRailPhotoIdx] = React.useState(0);
+  const railScrollerRef = React.useRef<HTMLDivElement>(null);
   const articleRef = React.useRef<HTMLElement>(null);
   const plusBtnRef = React.useRef<HTMLButtonElement>(null);
   const firstChipRef = React.useRef<HTMLButtonElement>(null);
@@ -84,6 +92,35 @@ export function ProductCard({ product, className }: ProductCardProps) {
   const hasSecondPhoto = Boolean(
     hoverImage?.src && hoverImage.src !== activePrimaryImage?.src,
   );
+  const railPhotos = React.useMemo(() => {
+    if (sample) {
+      const list = [activePrimaryImage, hoverImage].filter(
+        (x): x is NonNullable<typeof activePrimaryImage> => Boolean(x?.src),
+      );
+      return list.filter((img, idx) =>
+        list.findIndex((o) => o.src === img.src) === idx,
+      );
+    }
+    const imgs =
+      product.gallery && product.gallery.length > 0
+        ? product.gallery
+        : product.images;
+    return imgs.slice(0, 6);
+  }, [sample, activePrimaryImage, hoverImage, product]);
+
+  const scrollRailPhoto = (targetIdx: number) => {
+    const el = railScrollerRef.current;
+    if (!el || railPhotos.length === 0) return;
+    const clamped = Math.max(0, Math.min(railPhotos.length - 1, targetIdx));
+    const reduced = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    el.scrollTo({
+      left: clamped * el.clientWidth,
+      behavior: reduced ? "auto" : "smooth",
+    });
+    setRailPhotoIdx(clamped);
+  };
 
   const soldOutSet = new Set(
     sample && product.soldOutSizes ? product.soldOutSizes : [],
@@ -211,72 +248,173 @@ export function ProductCard({ product, className }: ProductCardProps) {
   return (
     <article ref={articleRef} className={cn("group relative min-w-0", className)}>
       <div
-        className="relative aspect-[4/5] w-full overflow-hidden rounded-[14px] bg-sand-100 touch-pan-y select-none [-webkit-touch-callout:none]"
-        onTouchStart={(e) => {
-          const t = e.touches[0];
-          if (!t) return;
-          const pt = { x: t.clientX, y: t.clientY };
-          touchStartRef.current = pt;
-          lastTouchRef.current = pt;
-          preventNextClickRef.current = false;
-          clearLongPressTimer();
-          if (!isGiftCard && sizes.length > 0) {
-            longPressTimerRef.current = window.setTimeout(() => {
-              longPressTimerRef.current = null;
-              preventNextClickRef.current = true;
-              openQuickPanel(false);
-              try {
-                navigator.vibrate?.(8);
-              } catch {
-                // Ignore if vibrate is unavailable
+        className={cn(
+          "relative w-full overflow-hidden rounded-[14px] bg-sand-100 select-none [-webkit-touch-callout:none]",
+          isRailLarge ? "aspect-[3/4]" : "aspect-[4/5] touch-pan-y",
+        )}
+        onTouchStart={
+          isRailLarge
+            ? undefined
+            : (e) => {
+                const t = e.touches[0];
+                if (!t) return;
+                const pt = { x: t.clientX, y: t.clientY };
+                touchStartRef.current = pt;
+                lastTouchRef.current = pt;
+                preventNextClickRef.current = false;
+                clearLongPressTimer();
+                if (!isGiftCard && sizes.length > 0) {
+                  longPressTimerRef.current = window.setTimeout(() => {
+                    longPressTimerRef.current = null;
+                    preventNextClickRef.current = true;
+                    openQuickPanel(false);
+                    try {
+                      navigator.vibrate?.(8);
+                    } catch {
+                      // Ignore if vibrate is unavailable
+                    }
+                  }, 450);
+                }
               }
-            }, 450);
-          }
-        }}
-        onTouchMove={(e) => {
-          const start = touchStartRef.current;
-          const t = e.touches[0];
-          if (!start || !t) return;
-          lastTouchRef.current = { x: t.clientX, y: t.clientY };
-          const dx = t.clientX - start.x;
-          const dy = t.clientY - start.y;
-          if (Math.hypot(dx, dy) > 10) {
-            clearLongPressTimer();
-            preventNextClickRef.current = true;
-          }
-        }}
-        onTouchEnd={(e) => {
-          clearLongPressTimer();
-          if (preventNextClickRef.current) {
-            window.setTimeout(() => {
-              preventNextClickRef.current = false;
-            }, 300);
-          }
-          const start = touchStartRef.current;
-          const last = lastTouchRef.current;
-          touchStartRef.current = null;
-          lastTouchRef.current = null;
-          if (!start || !hasSecondPhoto) return;
-          const t = e.changedTouches[0];
-          const endX = t ? t.clientX : last?.x;
-          const endY = t ? t.clientY : last?.y;
-          if (endX === undefined || endY === undefined) return;
-          const dx = endX - start.x;
-          const dy = endY - start.y;
-          if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) {
-            preventNextClickRef.current = true;
-            setSwipedPhoto((cur) => (cur === 0 ? 1 : 0));
-            window.setTimeout(() => {
-              preventNextClickRef.current = false;
-            }, 300);
-          }
-        }}
-        onTouchCancel={() => {
-          clearLongPressTimer();
-          touchStartRef.current = null;
-          lastTouchRef.current = null;
-        }}
+        }
+        onTouchMove={
+          isRailLarge
+            ? undefined
+            : (e) => {
+                const start = touchStartRef.current;
+                const t = e.touches[0];
+                if (!start || !t) return;
+                lastTouchRef.current = { x: t.clientX, y: t.clientY };
+                const dx = t.clientX - start.x;
+                const dy = t.clientY - start.y;
+                if (Math.hypot(dx, dy) > 10) {
+                  clearLongPressTimer();
+                  preventNextClickRef.current = true;
+                }
+              }
+        }
+        onTouchEnd={
+          isRailLarge
+            ? undefined
+            : (e) => {
+                clearLongPressTimer();
+                if (preventNextClickRef.current) {
+                  window.setTimeout(() => {
+                    preventNextClickRef.current = false;
+                  }, 300);
+                }
+                const start = touchStartRef.current;
+                const last = lastTouchRef.current;
+                touchStartRef.current = null;
+                lastTouchRef.current = null;
+                if (!start || !hasSecondPhoto) return;
+                const t = e.changedTouches[0];
+                const endX = t ? t.clientX : last?.x;
+                const endY = t ? t.clientY : last?.y;
+                if (endX === undefined || endY === undefined) return;
+                const dx = endX - start.x;
+                const dy = endY - start.y;
+                if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy)) {
+                  preventNextClickRef.current = true;
+                  setSwipedPhoto((cur) => (cur === 0 ? 1 : 0));
+                  window.setTimeout(() => {
+                    preventNextClickRef.current = false;
+                  }, 300);
+                }
+              }
+        }
+        onTouchCancel={
+          isRailLarge
+            ? undefined
+            : () => {
+                clearLongPressTimer();
+                touchStartRef.current = null;
+                lastTouchRef.current = null;
+              }
+        }
       >
+        {isRailLarge ? (
+          <>
+            <div
+              ref={railScrollerRef}
+              onScroll={() => {
+                const el = railScrollerRef.current;
+                if (!el || el.clientWidth === 0) return;
+                const idx = Math.round(el.scrollLeft / el.clientWidth);
+                if (idx >= 0 && idx < railPhotos.length && idx !== railPhotoIdx) {
+                  setRailPhotoIdx(idx);
+                }
+              }}
+              className="flex w-full h-full overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {railPhotos.map((img, i) => (
+                <Link
+                  key={`${img.src}-${i}`}
+                  href={href}
+                  className="relative w-full h-full shrink-0 snap-start block focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-[-2px]"
+                >
+                  <Image
+                    src={img.src}
+                    alt={img.alt || product.name}
+                    fill
+                    loading="lazy"
+                    sizes="(min-width:1024px) 25vw, 48vw"
+                    className="object-cover"
+                    style={cropStyle(
+                      img.focus,
+                      "zoom" in img ? (img.zoom as number | undefined) : undefined,
+                    )}
+                  />
+                </Link>
+              ))}
+            </div>
+
+            {railPhotos.length > 1 ? (
+              <>
+                <button
+                  type="button"
+                  aria-label="Previous photo"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    scrollRailPhoto(
+                      (railPhotoIdx - 1 + railPhotos.length) % railPhotos.length,
+                    );
+                  }}
+                  className="hidden lg:inline-flex items-center justify-center absolute left-2 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-cream-50/85 text-cocoa-900 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                >
+                  <ChevronLeft size={14} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next photo"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    scrollRailPhoto((railPhotoIdx + 1) % railPhotos.length);
+                  }}
+                  className="hidden lg:inline-flex items-center justify-center absolute right-2 top-1/2 -translate-y-1/2 z-10 w-6 h-6 rounded-full bg-cream-50/85 text-cocoa-900 shadow-sm opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                >
+                  <ChevronRight size={14} aria-hidden="true" />
+                </button>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-[4px]"
+                >
+                  {railPhotos.map((_, idx) => (
+                    <span
+                      key={idx}
+                      className={cn(
+                        "w-[4px] h-[4px] rounded-full shadow-[0_1px_2px_rgba(46,22,3,0.4)] transition-opacity",
+                        railPhotoIdx === idx ? "bg-cream-50" : "bg-cream-50/50",
+                      )}
+                    />
+                  ))}
+                </div>
+              </>
+            ) : null}
+          </>
+        ) : (
         <Link
           href={href}
           aria-describedby={
@@ -364,9 +502,10 @@ export function ProductCard({ product, className }: ProductCardProps) {
             />
           ) : null}
         </Link>
+        )}
 
         {/* Touch-only 2-dot photo indicator */}
-        {hasSecondPhoto ? (
+        {!isRailLarge && hasSecondPhoto ? (
           <div
             aria-hidden="true"
             className="hidden [@media(pointer:coarse)]:flex pointer-events-none absolute bottom-2.5 left-1/2 -translate-x-1/2 z-10 items-center gap-[6px]"
@@ -383,7 +522,7 @@ export function ProductCard({ product, className }: ProductCardProps) {
           </div>
         ) : null}
 
-        {/* Heart top-LEFT */}
+        {/* Heart */}
         <button
           type="button"
           aria-label={
@@ -393,7 +532,10 @@ export function ProductCard({ product, className }: ProductCardProps) {
           }
           aria-pressed={saved}
           onClick={() => toggleFavourite(product.slug)}
-          className="absolute top-2.5 left-2.5 z-10 w-[28px] h-[28px] rounded-full bg-cream-50/80 flex items-center justify-center text-blush-700 hover:bg-cream-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700"
+          className={cn(
+            "absolute top-2.5 z-10 w-[28px] h-[28px] rounded-full bg-cream-50/80 flex items-center justify-center text-blush-700 hover:bg-cream-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700",
+            isRailLarge ? "right-2.5" : "left-2.5",
+          )}
         >
           <Heart
             size={14}
@@ -404,11 +546,12 @@ export function ProductCard({ product, className }: ProductCardProps) {
           />
         </button>
 
-        {/* Badge top-RIGHT */}
+        {/* Badge */}
         {badgeText ? (
           <span
             className={cn(
-              "absolute top-2.5 right-2.5 z-10 pointer-events-none rounded-full text-cream-50 text-[9.5px] font-bold tracking-[0.08em] uppercase px-[8px] py-[4px] leading-none",
+              "absolute top-2.5 z-10 pointer-events-none rounded-full text-cream-50 text-[9.5px] font-bold tracking-[0.08em] uppercase px-[8px] py-[4px] leading-none",
+              isRailLarge ? "left-2.5" : "right-2.5",
               badgeTone,
             )}
           >
@@ -474,15 +617,29 @@ export function ProductCard({ product, className }: ProductCardProps) {
             href={href}
             className="block hover:no-underline focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2 rounded-[4px]"
           >
-            <h3 className="font-body font-bold text-[11px] tracking-[0.1em] uppercase text-cocoa-900 truncate group-hover:underline">
+            <h3
+              className={cn(
+                "text-cocoa-900 truncate group-hover:underline",
+                isRailLarge
+                  ? "font-body font-medium text-[12px] tracking-normal normal-case"
+                  : "font-body font-bold text-[11px] tracking-[0.1em] uppercase",
+              )}
+            >
               {product.name}
             </h3>
-            {shortLine ? (
+            {shortLine && !isRailLarge ? (
               <p className="mt-0.5 font-body text-[12px] text-cocoa-500 truncate">
                 {shortLine}
               </p>
             ) : null}
-            <p className="mt-1 font-body font-bold text-[13.5px] text-cocoa-900 tabular-nums">
+            <p
+              className={cn(
+                "font-body text-cocoa-900 tabular-nums",
+                isRailLarge
+                  ? "mt-0.5 font-normal text-[12px]"
+                  : "mt-1 font-bold text-[13.5px]",
+              )}
+            >
               {isGiftCard || displayPrice === undefined
                 ? collectionsPageContent.chooseAmountLabel
                 : !sample || SHOW_SAMPLE_PRICE
@@ -505,7 +662,8 @@ export function ProductCard({ product, className }: ProductCardProps) {
                     aria-pressed={isSelected}
                     onClick={() => setSelectedColour(colour)}
                     className={cn(
-                      "w-4 h-4 rounded-full border border-cocoa-900/20 cursor-pointer transition-transform focus-visible:outline-2 focus-visible:outline-blush-700",
+                      "rounded-full border border-cocoa-900/20 cursor-pointer transition-transform focus-visible:outline-2 focus-visible:outline-blush-700",
+                      isRailLarge ? "w-[10px] h-[10px]" : "w-4 h-4",
                       isSelected &&
                         "ring-[1.5px] ring-cocoa-900 ring-offset-1 ring-offset-cream-50",
                     )}

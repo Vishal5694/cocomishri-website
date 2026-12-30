@@ -5,6 +5,7 @@ import { BuyPanel } from "@/components/product/BuyPanel";
 import { GalleryViewer } from "@/components/product/GalleryViewer";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import type { ProductDetail } from "@/lib/catalog/product-detail";
+import { cn } from "@/lib/utils";
 
 interface ProductTopProps {
   product: ProductDetail;
@@ -26,11 +27,32 @@ export function ProductTop({ product }: ProductTopProps) {
     target: HTMLElement | null;
   }>({ open: false, index: 0, target: null });
 
+  const panelColRef = React.useRef<HTMLDivElement>(null);
+  const [fitsViewport, setFitsViewport] = React.useState(true);
+
+  React.useEffect(() => {
+    const el = panelColRef.current;
+    if (!el) return;
+    const check = () => {
+      // Reserve 80px top header clearance + 12px bottom margin
+      setFitsViewport(el.scrollHeight <= window.innerHeight - 92);
+    };
+    check();
+    window.addEventListener("resize", check);
+    const ro =
+      typeof ResizeObserver !== "undefined" ? new ResizeObserver(check) : null;
+    ro?.observe(el);
+    return () => {
+      window.removeEventListener("resize", check);
+      ro?.disconnect();
+    };
+  }, [product.slug]);
+
   return (
     <>
       <section aria-label={product.name} className="w-full bg-sand-100">
-        <div className="px-3 py-4 lg:p-[20px]">
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_440px] xl:grid-cols-[1fr_1fr_480px] gap-[10px]">
+        <div className="p-3">
+          <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_496px] gap-[8px]">
             <ProductGallery
               images={gallery}
               productName={product.name}
@@ -39,7 +61,15 @@ export function ProductTop({ product }: ProductTopProps) {
               }
             />
 
-            <div className="lg:sticky lg:top-[88px] lg:self-start lg:max-h-[calc(100vh-108px)] lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div
+              ref={panelColRef}
+              className={cn(
+                "lg:sticky",
+                fitsViewport
+                  ? "lg:bottom-[12px] lg:top-auto lg:self-end"
+                  : "lg:top-[80px] lg:self-start lg:max-h-[calc(100vh-92px)] lg:overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+              )}
+            >
               <BuyPanel product={product} />
             </div>
           </div>

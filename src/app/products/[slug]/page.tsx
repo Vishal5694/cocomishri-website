@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ComingSoon } from "@/components/layout/ComingSoon";
 import { ProductTop } from "@/components/product/ProductTop";
 import { MoreToLove } from "@/components/product/MoreToLove";
+import { RecentlyViewed } from "@/components/product/RecentlyViewed";
 import { CustomStory } from "@/components/product/CustomStory";
 import { ShopByCategory } from "@/components/product/ShopByCategory";
 import { mockProducts } from "@/lib/mock/products";
@@ -51,7 +52,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
     return (
       <>
         <ProductTop product={detail} />
-        <MoreToLove product={detail} band={band} />
+        <MoreToLove product={detail} band={band} mode="like" />
+        <RecentlyViewed currentSlug={detail.slug} />
+        <MoreToLove product={detail} band={band} mode="collection" />
         <CustomStory />
         <ShopByCategory />
       </>

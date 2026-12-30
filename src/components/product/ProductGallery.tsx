@@ -55,7 +55,7 @@ export function ProductGallery({
             onScroll={handleScroll}
             role="region"
             aria-label={`${productName} photos`}
-            className="flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-[18px] bg-cream-50 touch-pan-y"
+            className="flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden rounded-[14px] bg-cream-50 touch-pan-y"
           >
             {images.map((img, i) => (
               <button
@@ -118,7 +118,7 @@ export function ProductGallery({
             type="button"
             aria-label={`Zoom ${productName} main photo`}
             onClick={(e) => onOpenViewer(0, e.currentTarget)}
-            className="sticky top-[88px] block w-full h-[calc(100vh-108px)] rounded-[20px] overflow-hidden bg-cream-50 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-blush-700"
+            className="sticky top-[64px] block w-full h-[calc(100vh-76px)] rounded-[14px] overflow-hidden bg-cream-50 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-blush-700"
           >
             <Image
               src={mainImage.src}
@@ -134,14 +134,14 @@ export function ProductGallery({
       </div>
 
       {/* Desktop Column 2: scrolling column of extra photos */}
-      <div className="hidden lg:flex flex-col gap-[10px]">
+      <div className="hidden lg:flex flex-col gap-[8px]">
         {extraImages.map((img, i) => (
           <button
             key={`${img.src}-${i + 1}`}
             type="button"
             aria-label={`Zoom ${productName} photo ${i + 2}`}
             onClick={(e) => onOpenViewer(i + 1, e.currentTarget)}
-            className="relative block w-full aspect-[4/5] rounded-[20px] overflow-hidden bg-cream-50 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-blush-700"
+            className="relative block w-full aspect-[4/5] rounded-[14px] overflow-hidden bg-cream-50 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-blush-700"
           >
             <Image
               src={img.src}
