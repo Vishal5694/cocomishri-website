@@ -118,7 +118,7 @@ export function ProductGallery({
             type="button"
             aria-label={`Zoom ${productName} main photo`}
             onClick={(e) => onOpenViewer(0, e.currentTarget)}
-            className="sticky top-[64px] block w-full h-[calc(100vh-76px)] rounded-[14px] overflow-hidden bg-cream-50 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-blush-700"
+            className="sticky top-[84px] block w-full h-[calc(100vh-96px)] rounded-[14px] overflow-hidden bg-cream-50 cursor-zoom-in focus-visible:outline-2 focus-visible:outline-blush-700"
           >
             <Image
               src={mainImage.src}

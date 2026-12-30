@@ -32,7 +32,6 @@ export function SiteHeader() {
     mode: "none" | "dark" | "light";
     explicitDark: boolean;
   }>({ mode: "none", explicitDark: false });
-  const [isFloating, setIsFloating] = React.useState(false);
   const [scrollY, setScrollY] = React.useState(0);
   const [isHidden, setIsHidden] = React.useState(false);
   const [isAccountCardOpen, setIsAccountCardOpen] = React.useState(false);
@@ -128,28 +127,6 @@ export function SiteHeader() {
     observer.observe(document.body, {
       attributes: true,
       attributeFilter: ["data-transparent-header"],
-      subtree: true,
-      childList: true,
-    });
-    return () => {
-      window.cancelAnimationFrame(raf);
-      observer.disconnect();
-    };
-  }, [pathname]);
-
-  // Detect and watch [data-floating-header="true"] on product pages
-  React.useEffect(() => {
-    const check = () => {
-      setIsFloating(
-        Boolean(document.querySelector('[data-floating-header="true"]'))
-      );
-    };
-    check();
-    const raf = window.requestAnimationFrame(check);
-    const observer = new MutationObserver(check);
-    observer.observe(document.body, {
-      attributes: true,
-      attributeFilter: ["data-floating-header"],
       subtree: true,
       childList: true,
     });
@@ -311,115 +288,8 @@ export function SiteHeader() {
     />
   );
 
-  const pillClass =
-    "pointer-events-auto inline-flex items-center bg-cream-50 text-cocoa-900 rounded-full h-[36px] lg:h-[40px] px-3 shadow-[0_1px_3px_rgba(46,22,3,0.12)]";
-  const pillIconBtnClass =
-    "relative inline-flex items-center justify-center rounded-pill text-cocoa-900 hover:text-blush-700 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2";
-
   return (
     <>
-      {isFloating ? (
-        <header className="fixed top-[42px] left-0 right-0 z-40 pointer-events-none px-3 flex items-center justify-between">
-          {/* LEFT pill: Menu + Logo */}
-          <div className={cn(pillClass, "gap-2")}>
-            <button
-              ref={menuButtonRef}
-              type="button"
-              onClick={() => open("mobile-menu", menuButtonRef.current)}
-              aria-label={headerContent.openMenuAriaLabel}
-              aria-expanded={activePanel === "mobile-menu"}
-              className={pillIconBtnClass}
-            >
-              <Menu size={20} strokeWidth={1.5} />
-            </button>
-            <BrandLogo
-              variant={cfg.logoVariant}
-              color="cocoa-900"
-              heightMobile={20}
-              heightDesktop={22}
-              focusClassName="focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
-            />
-          </div>
-
-          {/* RIGHT pill: Search + Globe + Account + Bag */}
-          <div className={cn(pillClass, "gap-[14px]")}>
-            <button
-              ref={searchButtonRef}
-              type="button"
-              onClick={() => open("search", searchButtonRef.current)}
-              aria-label={headerContent.searchLabel}
-              aria-expanded={activePanel === "search"}
-              className={pillIconBtnClass}
-            >
-              <Search size={20} strokeWidth={1.5} />
-            </button>
-
-            <div className="[&>div]:flex [&_span.underline]:hidden [&_button]:min-h-0 [&_button]:h-7 [&_button]:px-0 [&_button]:gap-0 [&_svg]:w-[20px] [&_svg]:h-[20px]">
-              <CountrySelector transparent={false} />
-            </div>
-
-            {cfg.accountOn && (
-              <div
-                ref={accountWrapperRef}
-                className="relative flex items-center"
-                onMouseEnter={handleAccountMouseEnter}
-                onMouseLeave={handleAccountMouseLeave}
-                onFocus={() => {
-                  clearAccountTimers();
-                  setIsAccountCardOpen(true);
-                }}
-                onBlur={(e) => {
-                  if (
-                    accountWrapperRef.current &&
-                    !accountWrapperRef.current.contains(e.relatedTarget as Node)
-                  ) {
-                    setIsAccountCardOpen(false);
-                  }
-                }}
-              >
-                <button
-                  ref={accountButtonRef}
-                  type="button"
-                  onClick={handleAccountClick}
-                  aria-label={
-                    user
-                      ? headerContent.myAccountLabel
-                      : headerContent.signInLabel
-                  }
-                  aria-expanded={isAccountCardOpen}
-                  className={pillIconBtnClass}
-                >
-                  <User size={20} strokeWidth={1.5} />
-                </button>
-
-                <AccountHoverCard
-                  isOpen={isAccountCardOpen}
-                  onClose={() => setIsAccountCardOpen(false)}
-                  onMouseEnter={handleAccountMouseEnter}
-                  onMouseLeave={handleAccountMouseLeave}
-                  onOpenSignIn={() => openSignIn(accountButtonRef.current)}
-                />
-              </div>
-            )}
-
-            <Link
-              href="/bag"
-              aria-label={headerContent.shoppingBagAriaLabel}
-              className={pillIconBtnClass}
-            >
-              <ShoppingBag size={20} strokeWidth={1.5} />
-              {cartCount > 0 && (
-                <span
-                  style={{ backgroundColor: getBrandHex(cfg.bagBadgeColor) }}
-                  className="absolute -top-1.5 -right-2 min-w-[16px] h-[16px] px-1 rounded-pill text-cream-50 text-[9px] font-bold flex items-center justify-center leading-none"
-                >
-                  {cartCount}
-                </span>
-              )}
-            </Link>
-          </div>
-        </header>
-      ) : (
       <header
         style={
           {
@@ -556,7 +426,6 @@ export function SiteHeader() {
           </div>
         </Container>
       </header>
-      )}
 
       {/* Panels */}
       <SearchPanel

@@ -25,29 +25,7 @@ export function TopBar() {
   const [visible, setVisible] = React.useState(true);
   const [isPaused, setIsPaused] = React.useState(false);
   const [reducedMotion, setReducedMotion] = React.useState(false);
-  const [isFloating, setIsFloating] = React.useState(false);
   const fadeTimer = React.useRef<number | null>(null);
-
-  React.useEffect(() => {
-    const check = () => {
-      setIsFloating(
-        Boolean(document.querySelector('[data-floating-header="true"]'))
-      );
-    };
-    check();
-    const raf = window.requestAnimationFrame(check);
-    const observer = new MutationObserver(check);
-    observer.observe(document.body, {
-      attributes: true,
-      attributeFilter: ["data-floating-header"],
-      subtree: true,
-      childList: true,
-    });
-    return () => {
-      window.cancelAnimationFrame(raf);
-      observer.disconnect();
-    };
-  }, []);
 
   const safeIndex = messages.length > 0 ? index % messages.length : 0;
 
@@ -108,44 +86,6 @@ export function TopBar() {
 
   if (!cfg.topBarOn || messages.length === 0) {
     return null;
-  }
-
-  if (isFloating) {
-    const joined = messages.join(" • ");
-    return (
-      <div
-        className="relative z-50 w-full h-[30px] bg-cocoa-900 text-cream-50 overflow-hidden flex items-center"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-        onTouchStart={() => setIsPaused(true)}
-        onTouchEnd={() => setIsPaused(false)}
-      >
-        <style>{`
-          @keyframes cm-topbar-marquee {
-            from { transform: translateX(0); }
-            to { transform: translateX(-50%); }
-          }
-        `}</style>
-        {reducedMotion ? (
-          <p className="w-full text-center font-body font-bold text-[11px] uppercase tracking-[0.08em] truncate px-3">
-            {messages[0]}
-          </p>
-        ) : (
-          <div
-            className="flex w-max whitespace-nowrap font-body font-bold text-[11px] uppercase tracking-[0.08em]"
-            style={{
-              animation: "cm-topbar-marquee 40s linear infinite",
-              animationPlayState: isPaused ? "paused" : "running",
-            }}
-          >
-            <span className="pr-8">{joined} •</span>
-            <span aria-hidden="true" className="pr-8">
-              {joined} •
-            </span>
-          </div>
-        )}
-      </div>
-    );
   }
 
   const bgHex = getBrandHex(cfg.topBarBg);

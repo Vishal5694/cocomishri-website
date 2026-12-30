@@ -39,25 +39,6 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   const isTransparentHeroRoute =
     normalized === "/" || normalized === "/v2" || normalized === "/our-story";
 
-  const [isFloatingHeader, setIsFloatingHeader] = React.useState(false);
-
-  React.useLayoutEffect(() => {
-    const check = () => {
-      setIsFloatingHeader(
-        Boolean(document.querySelector('[data-floating-header="true"]'))
-      );
-    };
-    check();
-    const observer = new MutationObserver(check);
-    observer.observe(document.body, {
-      attributes: true,
-      attributeFilter: ["data-floating-header"],
-      subtree: true,
-      childList: true,
-    });
-    return () => observer.disconnect();
-  }, [pathname]);
-
   const content = (
     <>
       <RouteProgress />
@@ -70,9 +51,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         id="main"
         className={cn(
           "flex-1",
-          isFloatingHeader
-            ? "pt-[66px] lg:pt-[66px]"
-            : !isTransparentHeroRoute && "pt-16 lg:pt-[72px]"
+          !isTransparentHeroRoute && "pt-16 lg:pt-[72px]"
         )}
       >
         <ScrollToTop />

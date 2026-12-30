@@ -207,7 +207,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
 
   return (
     <>
-      <div className="flex flex-col gap-[8px]">
+      <div className="flex flex-col gap-[6px]">
         {/* CARD 1 — Buy */}
         <div className={cardClass}>
           {/* Title + Colour dots */}
@@ -510,7 +510,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
             role="tabpanel"
             id={`pdp-tabpanel-${activeTab}`}
             aria-labelledby={`pdp-tab-${activeTab}`}
-            className="mt-3.5 overflow-hidden transition-[height] duration-[250ms] ease-out motion-reduce:transition-none"
+            className="mt-2.5 overflow-hidden transition-[height] duration-[250ms] ease-out motion-reduce:transition-none"
             style={
               panelHeight !== null ? { height: `${panelHeight}px` } : undefined
             }
@@ -648,11 +648,11 @@ export function BuyPanel({ product }: BuyPanelProps) {
                             {!isLast ? (
                               <span
                                 aria-hidden="true"
-                                className="my-1 w-px flex-1 border-l border-dotted border-sand-300 min-h-[16px]"
+                                className="my-1 w-px flex-1 border-l border-dotted border-sand-300 min-h-[14px]"
                               />
                             ) : null}
                           </div>
-                          <div className={cn("min-w-0", !isLast ? "pb-3" : "")}>
+                          <div className={cn("min-w-0", !isLast ? "pb-[10px]" : "")}>
                             <p className="font-body font-bold text-[13px] leading-snug text-cocoa-900">
                               {step.title}
                             </p>
@@ -682,10 +682,10 @@ export function BuyPanel({ product }: BuyPanelProps) {
             </div>
           </div>
 
-          <div className="mt-3 pt-3 border-t border-sand-300 flex items-center justify-between gap-3">
+          <div className="mt-2 pt-2 border-t border-sand-300 flex items-center justify-between gap-3">
             <Link
               href="/customisation"
-              className="min-h-[44px] inline-flex items-center gap-1.5 font-body font-bold text-[12px] text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
+              className="min-h-[36px] inline-flex items-center gap-1.5 font-body font-bold text-[12px] text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
             >
               <Sparkles size={14} aria-hidden="true" />
               <span>{productTopContent.makeItPersonalLabel}</span>
@@ -694,7 +694,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
             <button
               type="button"
               onClick={handleShare}
-              className="min-h-[44px] px-2 inline-flex items-center gap-1.5 font-body font-bold text-[12px] text-cocoa-900 hover:text-blush-700 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 rounded-md"
+              className="min-h-[36px] px-2 inline-flex items-center gap-1.5 font-body font-bold text-[12px] text-cocoa-900 hover:text-blush-700 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 rounded-md"
             >
               <Share2 size={14} aria-hidden="true" />
               <span>{productTopContent.shareLabel}</span>

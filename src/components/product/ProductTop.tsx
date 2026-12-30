@@ -28,7 +28,7 @@ export function ProductTop({ product }: ProductTopProps) {
   }>({ open: false, index: 0, target: null });
 
   const panelColRef = React.useRef<HTMLDivElement>(null);
-  const [stickyTop, setStickyTop] = React.useState(96);
+  const [stickyTop, setStickyTop] = React.useState(84);
 
   React.useEffect(() => {
     const el = panelColRef.current;
@@ -36,7 +36,7 @@ export function ProductTop({ product }: ProductTopProps) {
     const measure = () => {
       const h = el.scrollHeight;
       const vh = window.innerHeight;
-      setStickyTop(Math.max(96, Math.round(vh - h - 12)));
+      setStickyTop(Math.max(84, Math.round(vh - h - 12)));
     };
     measure();
     window.addEventListener("resize", measure);
@@ -51,11 +51,7 @@ export function ProductTop({ product }: ProductTopProps) {
 
   return (
     <>
-      <section
-        aria-label={product.name}
-        data-floating-header="true"
-        className="w-full bg-sand-100"
-      >
+      <section aria-label={product.name} className="w-full bg-sand-100">
         <div className="p-3">
           <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_496px] gap-[8px]">
             <ProductGallery
