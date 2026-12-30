@@ -1,6 +1,6 @@
 import { FirstsTimeline } from "@/components/shop/FirstsTimeline";
 import { GiftGuidesTabs } from "@/components/shop/GiftGuidesTabs";
-import { MixMatch } from "@/components/shop/MixMatch";
+import { MixMood } from "@/components/shop/MixMood";
 import type { SampleProduct } from "@/lib/mock/sample-products";
 
 interface ShopLowerSectionsProps {
@@ -18,9 +18,9 @@ export function ShopLowerSections({
 }: ShopLowerSectionsProps) {
   return (
     <>
-      {/* 9) MIX & MATCH (/shop) OR GIFT GUIDES AS TABS (guide pages) */}
+      {/* 9) MIX THEIR MOOD (/shop) OR GIFT GUIDES AS TABS (guide pages) */}
       {isShopPage ? (
-        <MixMatch products={products} />
+        <MixMood products={products} />
       ) : showGiftGuides ? (
         <GiftGuidesTabs
           products={products}

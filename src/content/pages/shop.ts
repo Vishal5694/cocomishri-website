@@ -252,6 +252,24 @@ export const shopPageContent = {
     },
   },
 
+  mixMood: {
+    brandLabel: "Cocomishri",
+    volumeLabel: "Style notes · Vol. 01",
+    headingPrefix: "Mix their ",
+    headingItalic: "mood.",
+    sub: "Same child. New look. Tap a part to switch it.",
+    topLabel: "01 / Top",
+    bottomLabel: "02 / Bottom",
+    nextTop: "Next top",
+    nextBottom: "Next bottom",
+    playLabel: "Play the looks",
+    pauseLabel: "Pause",
+    sampleTag: "Sample photo",
+    sizeLabel: "Size",
+    addLabel: "Add this look",
+    addDisabledLabel: "Pick a size",
+  },
+
   mixMatch: {
     eyebrow: "Make an outfit",
     headingPrefix: "Mix it, ",
