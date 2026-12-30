@@ -799,9 +799,9 @@ export function MixMood({ products }: MixMoodProps) {
 
             {/* RIGHT column (phone) / Centered figure area (desktop) */}
             <div className="relative h-full flex items-end justify-center lg:static">
-              {/* Sample photo tag: top-right on phone, bottom-left of figure on desktop */}
+              {/* Sample photo tag: bottom-left of column on phone */}
               {MIX_MOOD.isSample ? (
-                <span className="lg:hidden pointer-events-none absolute top-0 right-0 z-40 rounded-full bg-cream-50/85 px-2 py-0.5 font-body text-[9px] font-bold uppercase tracking-[0.06em] text-cocoa-900">
+                <span className="lg:hidden pointer-events-none absolute bottom-1 left-0 z-40 rounded-full bg-cream-50/85 px-2 py-0.5 font-body text-[9px] font-bold uppercase tracking-[0.06em] text-cocoa-900">
                   {mixMood.sampleTag}
                 </span>
               ) : null}
@@ -906,7 +906,7 @@ export function MixMood({ products }: MixMoodProps) {
                 </div>
               </div>
 
-              {/* Phone Play button bottom-right of column */}
+              {/* Phone Play button top-right of column */}
               <button
                 type="button"
                 aria-label={isPlaying ? mixMood.pauseLabel : mixMood.playLabel}
@@ -916,7 +916,7 @@ export function MixMood({ products }: MixMoodProps) {
                   setHasTapped(true);
                   handleTogglePlay();
                 }}
-                className="lg:hidden absolute bottom-1 right-0 z-40 w-[40px] h-[40px] rounded-full bg-blush-700 text-cream-50 flex items-center justify-center shadow-md cursor-pointer hover:bg-blush-800 transition-colors focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2"
+                className="lg:hidden absolute top-2 right-0 z-40 w-[40px] h-[40px] rounded-full bg-blush-700 text-cream-50 flex items-center justify-center shadow-md cursor-pointer hover:bg-blush-800 transition-colors focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2"
               >
                 {isPlaying ? (
                   <Pause size={16} fill="currentColor" aria-hidden="true" />
