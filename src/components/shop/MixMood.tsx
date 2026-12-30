@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Pause, Play } from "lucide-react";
+import { Pause, Play, RotateCw } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { shopPageContent } from "@/content/pages/shop";
 import { asset } from "@/lib/asset";
@@ -105,7 +105,6 @@ export function MixMood({ products }: MixMoodProps) {
 
   const [selectedSize, setSelectedSize] = React.useState<string | null>(null);
   const [isPlaying, setIsPlaying] = React.useState(false);
-  const [hasTapped, setHasTapped] = React.useState(false);
   const [preloaded, setPreloaded] = React.useState(false);
   const [liveAnnouncement, setLiveAnnouncement] = React.useState("");
 
@@ -116,6 +115,18 @@ export function MixMood({ products }: MixMoodProps) {
     bottom: MIX_MOOD.start.bottom,
   });
   const slotFlippingRef = React.useRef<Record<MixMoodPart, boolean>>({
+    head: false,
+    top: false,
+    bottom: false,
+  });
+  const slotPromiseRef = React.useRef<
+    Record<MixMoodPart, Promise<void> | null>
+  >({
+    head: null,
+    top: null,
+    bottom: null,
+  });
+  const queuedFlipRef = React.useRef<Record<MixMoodPart, boolean>>({
     head: false,
     top: false,
     bottom: false,
@@ -287,9 +298,10 @@ export function MixMood({ products }: MixMoodProps) {
         setTextFading((prev) => ({ ...prev, [part]: false }));
       }, TEXT_FADE_MS);
 
-      return new Promise<void>((resolve) => {
+      const promise = new Promise<void>((resolve) => {
         window.setTimeout(() => {
           slotFlippingRef.current[part] = false;
+          slotPromiseRef.current[part] = null;
           if (!mountedRef.current) {
             resolve();
             return;
@@ -301,6 +313,8 @@ export function MixMood({ products }: MixMoodProps) {
           resolve();
         }, CLEANUP_MS);
       });
+      slotPromiseRef.current[part] = promise;
+      return promise;
     },
     [],
   );
@@ -404,21 +418,34 @@ export function MixMood({ products }: MixMoodProps) {
     }
   }, [preloaded]);
 
-  const handleCyclePart = async (part: MixMoodPart) => {
-    setHasTapped(true);
-    pauseAutoplay(true);
-    const cur = currentIdsRef.current[part];
-    let nextId = cur;
+  const nextIdForPart = (part: MixMoodPart, cur: string): string => {
     if (part === "head") {
       const idx = MIX_MOOD.head.findIndex((h) => h.id === cur);
-      nextId = MIX_MOOD.head[(idx + 1) % MIX_MOOD.head.length].id;
-    } else if (part === "top") {
-      const idx = MIX_MOOD.top.findIndex((t) => t.id === cur);
-      nextId = MIX_MOOD.top[(idx + 1) % MIX_MOOD.top.length].id;
-    } else {
-      const idx = MIX_MOOD.bottom.findIndex((b) => b.id === cur);
-      nextId = MIX_MOOD.bottom[(idx + 1) % MIX_MOOD.bottom.length].id;
+      return MIX_MOOD.head[(idx + 1) % MIX_MOOD.head.length].id;
     }
+    if (part === "top") {
+      const idx = MIX_MOOD.top.findIndex((t) => t.id === cur);
+      return MIX_MOOD.top[(idx + 1) % MIX_MOOD.top.length].id;
+    }
+    const idx = MIX_MOOD.bottom.findIndex((b) => b.id === cur);
+    return MIX_MOOD.bottom[(idx + 1) % MIX_MOOD.bottom.length].id;
+  };
+
+  const handleCyclePart = async (part: MixMoodPart) => {
+    pauseAutoplay(true);
+    const activePromises = (
+      Object.values(slotPromiseRef.current) as Array<Promise<void> | null>
+    ).filter((p): p is Promise<void> => p !== null);
+
+    if (activePromises.length > 0) {
+      if (queuedFlipRef.current[part]) return;
+      queuedFlipRef.current[part] = true;
+      await Promise.all(activePromises);
+      queuedFlipRef.current[part] = false;
+      if (!mountedRef.current) return;
+    }
+
+    const nextId = nextIdForPart(part, currentIdsRef.current[part]);
     setLineWithFade(mixMood.ownMixLine, null);
     await flip(part, nextId);
     if (mountedRef.current) {
@@ -427,7 +454,6 @@ export function MixMood({ products }: MixMoodProps) {
   };
 
   const handleJumpStep = async (stepNumber: number) => {
-    setHasTapped(true);
     pauseAutoplay(true);
     const firstIdx = MIX_MOOD.story.findIndex((e) => e.step === stepNumber);
     if (firstIdx < 0) return;
@@ -445,7 +471,6 @@ export function MixMood({ products }: MixMoodProps) {
   };
 
   const handleSwipeStory = async (delta: 1 | -1) => {
-    setHasTapped(true);
     pauseAutoplay(true);
     const cur =
       (storyIndexRef.current - 1 + MIX_MOOD.story.length) %
@@ -622,13 +647,6 @@ export function MixMood({ products }: MixMoodProps) {
           <p className="shrink-0 mt-1 lg:mt-2 font-body font-bold text-[10px] lg:text-[13px] uppercase tracking-[0.05em] lg:tracking-[0.06em] text-cocoa-700">
             {mixMood.sub}
           </p>
-
-          {/* Phone tap hint (hidden after first tap) */}
-          {!hasTapped ? (
-            <p className="lg:hidden shrink-0 mt-0.5 font-body text-[10px] text-cocoa-500">
-              {mixMood.tapHint}
-            </p>
-          ) : null}
 
           {/* Poster body: phone 2-col [44%_56%], desktop left col + centered right figure */}
           <div className="relative flex-1 min-h-0 mt-2 lg:mt-5 grid grid-cols-[44%_56%] lg:block">
@@ -827,7 +845,7 @@ export function MixMood({ products }: MixMoodProps) {
                     lastTouchRef.current = { x: t.clientX, y: t.clientY };
                     const dx = t.clientX - start.x;
                     const dy = t.clientY - start.y;
-                    if (Math.hypot(dx, dy) > 10) {
+                    if (Math.hypot(dx, dy) > 14) {
                       preventZoneClickRef.current = true;
                     }
                   }}
@@ -903,6 +921,57 @@ export function MixMood({ products }: MixMoodProps) {
                     }}
                     className="absolute top-[62%] left-0 right-0 bottom-0 z-30 cursor-pointer focus-visible:outline-none"
                   />
+
+                  {/* Visible phone switch buttons along right edge of figure */}
+                  {(
+                    [
+                      {
+                        part: "head" as const,
+                        topClass: "top-[14%]",
+                        pill: mixMood.headBtn,
+                        aria: `${mixMood.nextHead}, now ${headProd?.name ?? mixMood.noHeadwear}`,
+                      },
+                      {
+                        part: "top" as const,
+                        topClass: "top-[45%]",
+                        pill: mixMood.topBtn,
+                        aria: `${mixMood.nextTop}, now ${topProd?.name ?? ""}`,
+                      },
+                      {
+                        part: "bottom" as const,
+                        topClass: "top-[80%]",
+                        pill: mixMood.bottomBtn,
+                        aria: `${mixMood.nextBottom}, now ${bottomProd?.name ?? ""}`,
+                      },
+                    ] as const
+                  ).map((btn) => (
+                    <button
+                      key={btn.part}
+                      type="button"
+                      aria-label={btn.aria}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void handleCyclePart(btn.part);
+                      }}
+                      className={cn(
+                        "lg:hidden absolute right-0 -translate-y-1/2 z-40 min-w-[44px] min-h-[44px] inline-flex items-center justify-end gap-1.5 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 rounded-full",
+                        btn.topClass,
+                      )}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="rounded-full bg-cream-50/90 px-2 py-0.5 font-body font-bold text-[10px] text-cocoa-900 shadow-sm"
+                      >
+                        {btn.pill}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="w-[36px] h-[36px] rounded-full bg-cocoa-900 text-cream-50 flex items-center justify-center shadow-sm shrink-0"
+                      >
+                        <RotateCw size={16} />
+                      </span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
@@ -913,7 +982,6 @@ export function MixMood({ products }: MixMoodProps) {
                 aria-pressed={isPlaying}
                 onClick={(e) => {
                   e.stopPropagation();
-                  setHasTapped(true);
                   handleTogglePlay();
                 }}
                 className="lg:hidden absolute top-2 right-0 z-40 w-[40px] h-[40px] rounded-full bg-blush-700 text-cream-50 flex items-center justify-center shadow-md cursor-pointer hover:bg-blush-800 transition-colors focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2"
@@ -1026,7 +1094,6 @@ export function MixMood({ products }: MixMoodProps) {
             aria-pressed={isPlaying}
             onClick={(e) => {
               e.stopPropagation();
-              setHasTapped(true);
               handleTogglePlay();
             }}
             className="hidden lg:flex absolute bottom-6 right-0 z-40 w-[46px] h-[46px] rounded-full bg-blush-700 text-cream-50 items-center justify-center shadow-md cursor-pointer hover:bg-blush-800 transition-colors focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2"

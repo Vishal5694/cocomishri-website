@@ -271,6 +271,9 @@ export const shopPageContent = {
     nextHead: "Next head",
     nextTop: "Next top",
     nextBottom: "Next bottom",
+    headBtn: "Head",
+    topBtn: "Top",
+    bottomBtn: "Bottom",
     playLabel: "Play the looks",
     pauseLabel: "Pause",
     sizeLabel: "Size",
@@ -278,7 +281,6 @@ export const shopPageContent = {
     addDisabledLabel: "Pick a size",
     stickerText: "SOFT LIKE A HUG · SWEET LIKE MISHRI · ",
     ownMixLine: "Your own mix.",
-    tapHint: "Tap the outfit to switch a part.",
   },
 
   mixMatch: {
