@@ -1,98 +1,153 @@
 import { asset } from "@/lib/asset";
 
-export interface MixMoodSlotRef {
+export interface MixMoodSlugRef {
   readonly slug: string;
 }
 
-export interface MixMoodShoesRef {
-  readonly styledWith: string;
+export interface MixMoodHeadOption {
+  readonly id: string;
+  readonly layer: string;
+  readonly item: MixMoodSlugRef | null;
 }
 
-export interface MixMoodLook {
+export interface MixMoodTopOption {
+  readonly id: string;
+  readonly layer: string;
+  readonly top: MixMoodSlugRef;
+  readonly layer2: MixMoodSlugRef | null;
+}
+
+export interface MixMoodBottomOption {
+  readonly id: string;
+  readonly layer: string;
+  readonly bottom: MixMoodSlugRef;
+  readonly socks: MixMoodSlugRef | null;
+  readonly shoes: { readonly styledWith: string };
+}
+
+export interface MixMoodPreset {
   readonly step: number;
-  readonly src: string;
+  readonly head: string;
+  readonly top: string;
+  readonly bottom: string;
   readonly line: string;
-  readonly head: MixMoodSlotRef | null;
-  readonly top: MixMoodSlotRef;
-  readonly layer: MixMoodSlotRef | null;
-  readonly bottom: MixMoodSlotRef;
-  readonly socks: MixMoodSlotRef | null;
-  readonly shoes: MixMoodShoesRef;
 }
 
 export const MIX_MOOD = {
   zones: {
-    head: [0, 0.2] as const,
-    top: [0.2, 0.58] as const,
-    bottom: [0.58, 1] as const,
+    head: [0, 0.29] as const,
+    top: [0.29, 0.62] as const,
+    bottom: [0.62, 1] as const,
   },
-  looks: [
+  head: [
     {
-      step: 1,
-      src: asset("/images/mix-mood/sample/cut/look-01.webp"),
-      line: "Start with the basics.",
-      head: null,
-      top: { slug: "sample-toddler-white-tee" },
-      layer: null,
-      bottom: { slug: "sample-toddler-shorts" },
-      socks: null,
-      shoes: { styledWith: "Brown sandals" },
+      id: "none",
+      layer: asset("/images/mix-mood/sample/layers/head-none.webp"),
+      item: null,
     },
     {
-      step: 2,
-      src: asset("/images/mix-mood/sample/cut/look-02.webp"),
-      line: "Flip the lower half.",
-      head: null,
-      top: { slug: "sample-toddler-white-tee" },
-      layer: null,
-      bottom: { slug: "sample-toddler-jeans" },
-      socks: null,
-      shoes: { styledWith: "Brown sandals" },
+      id: "bucket-hat",
+      layer: asset("/images/mix-mood/sample/layers/head-bucket-hat.webp"),
+      item: { slug: "sample-toddler-bucket-hat" },
     },
     {
-      step: 3,
-      src: asset("/images/mix-mood/sample/cut/look-03.webp"),
-      line: "Add a layer.",
-      head: null,
+      id: "beanie",
+      layer: asset("/images/mix-mood/sample/layers/head-beanie.webp"),
+      item: { slug: "sample-toddler-beanie" },
+    },
+  ] as readonly MixMoodHeadOption[],
+  top: [
+    {
+      id: "white-tee",
+      layer: asset("/images/mix-mood/sample/layers/top-white-tee.webp"),
       top: { slug: "sample-toddler-white-tee" },
-      layer: { slug: "sample-toddler-cardigan" },
-      bottom: { slug: "sample-toddler-jeans" },
-      socks: null,
-      shoes: { styledWith: "Brown sandals" },
+      layer2: null,
     },
     {
-      step: 4,
-      src: asset("/images/mix-mood/sample/cut/look-04.webp"),
-      line: "Top it off.",
-      head: { slug: "sample-toddler-bucket-hat" },
+      id: "tee-cardigan",
+      layer: asset("/images/mix-mood/sample/layers/top-tee-cardigan.webp"),
       top: { slug: "sample-toddler-white-tee" },
-      layer: { slug: "sample-toddler-cardigan" },
-      bottom: { slug: "sample-toddler-jeans" },
-      socks: null,
-      shoes: { styledWith: "Brown sandals" },
+      layer2: { slug: "sample-toddler-cardigan" },
     },
     {
-      step: 5,
-      src: asset("/images/mix-mood/sample/cut/look-05.webp"),
-      line: "Change the top.",
-      head: { slug: "sample-toddler-bucket-hat" },
+      id: "heart-shirt",
+      layer: asset("/images/mix-mood/sample/layers/top-heart-shirt.webp"),
       top: { slug: "sample-toddler-heart-shirt" },
-      layer: null,
+      layer2: null,
+    },
+    {
+      id: "grey-cardigan",
+      layer: asset("/images/mix-mood/sample/layers/top-grey-cardigan.webp"),
+      top: { slug: "sample-toddler-tee" },
+      layer2: { slug: "sample-toddler-cardigan" },
+    },
+  ] as readonly MixMoodTopOption[],
+  bottom: [
+    {
+      id: "shorts-sandals",
+      layer: asset("/images/mix-mood/sample/layers/bottom-shorts-sandals.webp"),
       bottom: { slug: "sample-toddler-shorts" },
       socks: null,
       shoes: { styledWith: "Brown sandals" },
     },
     {
-      step: 6,
-      src: asset("/images/mix-mood/sample/cut/look-06.webp"),
-      line: "Ready for cooler days.",
-      head: { slug: "sample-toddler-beanie" },
-      top: { slug: "sample-toddler-tee" },
-      layer: { slug: "sample-toddler-cardigan" },
+      id: "jeans-sandals",
+      layer: asset("/images/mix-mood/sample/layers/bottom-jeans-sandals.webp"),
+      bottom: { slug: "sample-toddler-jeans" },
+      socks: null,
+      shoes: { styledWith: "Brown sandals" },
+    },
+    {
+      id: "jeans-sneakers",
+      layer: asset("/images/mix-mood/sample/layers/bottom-jeans-sneakers.webp"),
       bottom: { slug: "sample-toddler-jeans" },
       socks: { slug: "sample-toddler-socks" },
       shoes: { styledWith: "White canvas sneakers" },
     },
-  ] as readonly MixMoodLook[],
+  ] as readonly MixMoodBottomOption[],
+  presets: [
+    {
+      step: 1,
+      head: "none",
+      top: "white-tee",
+      bottom: "shorts-sandals",
+      line: "Start with the basics.",
+    },
+    {
+      step: 2,
+      head: "none",
+      top: "white-tee",
+      bottom: "jeans-sandals",
+      line: "Flip the lower half.",
+    },
+    {
+      step: 3,
+      head: "none",
+      top: "tee-cardigan",
+      bottom: "jeans-sandals",
+      line: "Add a layer.",
+    },
+    {
+      step: 4,
+      head: "bucket-hat",
+      top: "tee-cardigan",
+      bottom: "jeans-sandals",
+      line: "Top it off.",
+    },
+    {
+      step: 5,
+      head: "bucket-hat",
+      top: "heart-shirt",
+      bottom: "shorts-sandals",
+      line: "Change the top.",
+    },
+    {
+      step: 6,
+      head: "beanie",
+      top: "grey-cardigan",
+      bottom: "jeans-sneakers",
+      line: "Ready for cooler days.",
+    },
+  ] as readonly MixMoodPreset[],
   isSample: true,
 } as const;

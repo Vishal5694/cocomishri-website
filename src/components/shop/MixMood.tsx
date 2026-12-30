@@ -1,13 +1,12 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import { Pause, Play } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { shopPageContent } from "@/content/pages/shop";
 import { asset } from "@/lib/asset";
 import { cartActions } from "@/lib/cart/cart-store";
-import { MIX_MOOD, type MixMoodLook } from "@/lib/catalog/mix-mood";
+import { MIX_MOOD } from "@/lib/catalog/mix-mood";
 import type { SampleProduct } from "@/lib/mock/sample-products";
 import { formatINR } from "@/lib/site-config";
 import { showToast } from "@/lib/ui/toast-store";
@@ -16,28 +15,31 @@ import { cn } from "@/lib/utils";
 const SHOW_SAMPLE_PRODUCTS =
   process.env.NEXT_PUBLIC_SHOW_SAMPLE_PRODUCTS === "true";
 
-type ZoneKey = "head" | "top" | "bottom";
-type WipeKind = ZoneKey | "full";
+type PartKey = "head" | "top" | "bottom";
 
-interface WipeOverlay {
-  src: string;
-  kind: WipeKind;
+interface PartWipeState {
+  baseSrc: string;
+  overlaySrc: string | null;
   active: boolean;
 }
 
-const WIPE_DURATION_MS: Record<WipeKind, number> = {
-  head: 380,
-  top: 380,
-  bottom: 380,
-  full: 450,
-};
+interface SelectionSnapshot {
+  headSlug: string | null;
+  topSlug: string;
+  layerSlug: string | null;
+  bottomSlug: string;
+  socksSlug: string | null;
+  shoesName: string;
+}
 
-function getWipeClipPath(kind: WipeKind, active: boolean): string {
+const WIPE_MS = 380;
+
+function getZoneClipPath(part: PartKey, active: boolean): string {
   const [headStart, headEnd] = MIX_MOOD.zones.head;
   const [topStart, topEnd] = MIX_MOOD.zones.top;
   const [botStart] = MIX_MOOD.zones.bottom;
 
-  if (kind === "head") {
+  if (part === "head") {
     const startPct = Math.round(headStart * 100);
     const endBottomPct = Math.round((1 - headEnd) * 100);
     const initBottomPct = Math.round((1 - headStart) * 100);
@@ -45,7 +47,7 @@ function getWipeClipPath(kind: WipeKind, active: boolean): string {
       ? `inset(${startPct}% 0% ${endBottomPct}% 0%)`
       : `inset(${startPct}% 0% ${initBottomPct}% 0%)`;
   }
-  if (kind === "top") {
+  if (part === "top") {
     const startPct = Math.round(topStart * 100);
     const endBottomPct = Math.round((1 - topEnd) * 100);
     const initBottomPct = Math.round((1 - topStart) * 100);
@@ -53,19 +55,10 @@ function getWipeClipPath(kind: WipeKind, active: boolean): string {
       ? `inset(${startPct}% 0% ${endBottomPct}% 0%)`
       : `inset(${startPct}% 0% ${initBottomPct}% 0%)`;
   }
-  if (kind === "bottom") {
-    const endTopPct = Math.round(botStart * 100);
-    return active
-      ? `inset(${endTopPct}% 0% 0% 0%)`
-      : "inset(100% 0% 0% 0%)";
-  }
-  return active ? "inset(0% 0% 0% 0%)" : "inset(0% 100% 0% 0%)";
-}
-
-function zoneSignature(look: MixMoodLook, zone: ZoneKey): string {
-  if (zone === "head") return look.head?.slug ?? "none";
-  if (zone === "top") return `${look.top.slug}|${look.layer?.slug ?? "none"}`;
-  return `${look.bottom.slug}|${look.socks?.slug ?? "none"}|${look.shoes.styledWith}`;
+  const endTopPct = Math.round(botStart * 100);
+  return active
+    ? `inset(${endTopPct}% 0% 0% 0%)`
+    : "inset(100% 0% 0% 0%)";
 }
 
 interface MixMoodProps {
@@ -81,41 +74,78 @@ export function MixMood({ products }: MixMoodProps) {
     return map;
   }, [products]);
 
-  const [step, setStep] = React.useState<number>(1);
-  const [prevStep, setPrevStep] = React.useState<number | null>(null);
+  const initialPreset = MIX_MOOD.presets[0];
+  const [headId, setHeadId] = React.useState<string>(initialPreset.head);
+  const [topId, setTopId] = React.useState<string>(initialPreset.top);
+  const [bottomId, setBottomId] = React.useState<string>(initialPreset.bottom);
+  const [prevSnapshot, setPrevSnapshot] =
+    React.useState<SelectionSnapshot | null>(null);
+
   const [selectedSize, setSelectedSize] = React.useState<string | null>(null);
   const [isPlaying, setIsPlaying] = React.useState(false);
-
-  const initialLook = MIX_MOOD.looks[0];
-  const [baseSrc, setBaseSrc] = React.useState<string>(initialLook.src);
-  const [overlay, setOverlay] = React.useState<WipeOverlay | null>(null);
   const [preloaded, setPreloaded] = React.useState(false);
 
+  const initHead =
+    MIX_MOOD.head.find((h) => h.id === initialPreset.head) ?? MIX_MOOD.head[0];
+  const initTop =
+    MIX_MOOD.top.find((t) => t.id === initialPreset.top) ?? MIX_MOOD.top[0];
+  const initBottom =
+    MIX_MOOD.bottom.find((b) => b.id === initialPreset.bottom) ??
+    MIX_MOOD.bottom[0];
+
+  const [wipes, setWipes] = React.useState<Record<PartKey, PartWipeState>>({
+    head: { baseSrc: initHead.layer, overlaySrc: null, active: false },
+    top: { baseSrc: initTop.layer, overlaySrc: null, active: false },
+    bottom: { baseSrc: initBottom.layer, overlaySrc: null, active: false },
+  });
+
   const sectionRef = React.useRef<HTMLElement>(null);
-  const wipeTimerRef = React.useRef<number | null>(null);
+  const wipeTimersRef = React.useRef<Record<PartKey, number | null>>({
+    head: null,
+    top: null,
+    bottom: null,
+  });
   const rafRef = React.useRef<number | null>(null);
   const playTimerRef = React.useRef<number | null>(null);
   const touchStartRef = React.useRef<{ x: number; y: number } | null>(null);
   const lastTouchRef = React.useRef<{ x: number; y: number } | null>(null);
   const preventZoneClickRef = React.useRef(false);
 
-  const currentLook =
-    MIX_MOOD.looks.find((l) => l.step === step) ?? MIX_MOOD.looks[0];
-  const prevLook =
-    prevStep !== null
-      ? (MIX_MOOD.looks.find((l) => l.step === prevStep) ?? null)
-      : null;
+  const headOpt = MIX_MOOD.head.find((h) => h.id === headId) ?? MIX_MOOD.head[0];
+  const topOpt = MIX_MOOD.top.find((t) => t.id === topId) ?? MIX_MOOD.top[0];
+  const bottomOpt =
+    MIX_MOOD.bottom.find((b) => b.id === bottomId) ?? MIX_MOOD.bottom[0];
 
-  const headProd = currentLook.head
-    ? productBySlug.get(currentLook.head.slug)
+  const matchedPreset =
+    MIX_MOOD.presets.find(
+      (p) =>
+        p.head === headOpt.id &&
+        p.top === topOpt.id &&
+        p.bottom === bottomOpt.id,
+    ) ?? null;
+
+  const currentSnapshot: SelectionSnapshot = React.useMemo(
+    () => ({
+      headSlug: headOpt.item?.slug ?? null,
+      topSlug: topOpt.top.slug,
+      layerSlug: topOpt.layer2?.slug ?? null,
+      bottomSlug: bottomOpt.bottom.slug,
+      socksSlug: bottomOpt.socks?.slug ?? null,
+      shoesName: bottomOpt.shoes.styledWith,
+    }),
+    [headOpt, topOpt, bottomOpt],
+  );
+
+  const headProd = headOpt.item
+    ? productBySlug.get(headOpt.item.slug)
     : undefined;
-  const topProd = productBySlug.get(currentLook.top.slug);
-  const layerProd = currentLook.layer
-    ? productBySlug.get(currentLook.layer.slug)
+  const topProd = productBySlug.get(topOpt.top.slug);
+  const layerProd = topOpt.layer2
+    ? productBySlug.get(topOpt.layer2.slug)
     : undefined;
-  const bottomProd = productBySlug.get(currentLook.bottom.slug);
-  const socksProd = currentLook.socks
-    ? productBySlug.get(currentLook.socks.slug)
+  const bottomProd = productBySlug.get(bottomOpt.bottom.slug);
+  const socksProd = bottomOpt.socks
+    ? productBySlug.get(bottomOpt.socks.slug)
     : undefined;
 
   const pricedProducts = React.useMemo(() => {
@@ -133,7 +163,6 @@ export function MixMood({ products }: MixMoodProps) {
     0,
   );
 
-  // Sizes shared by sized clothing pieces (Free size items keep Free size when added)
   const sharedSizes = React.useMemo(() => {
     const sized = pricedProducts.filter(
       (p) => !(p.sizes.length === 1 && p.sizes[0] === "Free size"),
@@ -151,53 +180,102 @@ export function MixMood({ products }: MixMoodProps) {
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const clearWipeTimers = React.useCallback(() => {
-    if (wipeTimerRef.current !== null) {
-      window.clearTimeout(wipeTimerRef.current);
-      wipeTimerRef.current = null;
-    }
-    if (rafRef.current !== null) {
-      window.cancelAnimationFrame(rafRef.current);
-      rafRef.current = null;
-    }
-  }, []);
+  const triggerPartWipes = React.useCallback(
+    (changes: Partial<Record<PartKey, string>>) => {
+      const entries = Object.entries(changes) as [PartKey, string][];
+      if (entries.length === 0) return;
 
-  const triggerWipe = React.useCallback(
-    (nextSrc: string, kind: WipeKind) => {
-      clearWipeTimers();
       if (prefersReducedMotion()) {
-        setOverlay(null);
-        setBaseSrc(nextSrc);
+        setWipes((prev) => {
+          const next = { ...prev };
+          for (const [part, src] of entries) {
+            next[part] = { baseSrc: src, overlaySrc: null, active: false };
+          }
+          return next;
+        });
         return;
       }
-      setOverlay((prev) => {
-        if (prev) setBaseSrc(prev.src);
-        return { src: nextSrc, kind, active: false };
+
+      for (const [part] of entries) {
+        const t = wipeTimersRef.current[part];
+        if (t !== null) {
+          window.clearTimeout(t);
+          wipeTimersRef.current[part] = null;
+        }
+      }
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+
+      setWipes((prev) => {
+        const next = { ...prev };
+        for (const [part, src] of entries) {
+          const cur = prev[part];
+          next[part] = {
+            baseSrc: cur.overlaySrc ?? cur.baseSrc,
+            overlaySrc: src,
+            active: false,
+          };
+        }
+        return next;
       });
+
       rafRef.current = window.requestAnimationFrame(() => {
         rafRef.current = window.requestAnimationFrame(() => {
-          setOverlay((cur) => (cur ? { ...cur, active: true } : null));
+          setWipes((prev) => {
+            const next = { ...prev };
+            for (const [part] of entries) {
+              if (prev[part].overlaySrc) {
+                next[part] = { ...prev[part], active: true };
+              }
+            }
+            return next;
+          });
         });
       });
-      const duration = WIPE_DURATION_MS[kind];
-      wipeTimerRef.current = window.setTimeout(() => {
-        wipeTimerRef.current = null;
-        setBaseSrc(nextSrc);
-        setOverlay(null);
-      }, duration);
+
+      for (const [part, src] of entries) {
+        wipeTimersRef.current[part] = window.setTimeout(() => {
+          wipeTimersRef.current[part] = null;
+          setWipes((prev) => ({
+            ...prev,
+            [part]: { baseSrc: src, overlaySrc: null, active: false },
+          }));
+        }, WIPE_MS);
+      }
     },
-    [clearWipeTimers],
+    [],
   );
 
-  const goToStep = React.useCallback(
-    (nextStep: number, kind: WipeKind) => {
-      const target = MIX_MOOD.looks.find((l) => l.step === nextStep);
-      if (!target) return;
-      setPrevStep(step);
-      setStep(target.step);
-      triggerWipe(target.src, kind);
+  const applySelection = React.useCallback(
+    (nextHeadId: string, nextTopId: string, nextBottomId: string) => {
+      const changes: Partial<Record<PartKey, string>> = {};
+      if (nextHeadId !== headOpt.id) {
+        const nextH =
+          MIX_MOOD.head.find((h) => h.id === nextHeadId) ?? MIX_MOOD.head[0];
+        changes.head = nextH.layer;
+      }
+      if (nextTopId !== topOpt.id) {
+        const nextT =
+          MIX_MOOD.top.find((t) => t.id === nextTopId) ?? MIX_MOOD.top[0];
+        changes.top = nextT.layer;
+      }
+      if (nextBottomId !== bottomOpt.id) {
+        const nextB =
+          MIX_MOOD.bottom.find((b) => b.id === nextBottomId) ??
+          MIX_MOOD.bottom[0];
+        changes.bottom = nextB.layer;
+      }
+      if (Object.keys(changes).length === 0) return;
+
+      setPrevSnapshot(currentSnapshot);
+      setHeadId(nextHeadId);
+      setTopId(nextTopId);
+      setBottomId(nextBottomId);
+      triggerPartWipes(changes);
     },
-    [step, triggerWipe],
+    [headOpt.id, topOpt.id, bottomOpt.id, currentSnapshot, triggerPartWipes],
   );
 
   const stopPlaying = React.useCallback(() => {
@@ -208,24 +286,30 @@ export function MixMood({ products }: MixMoodProps) {
     }
   }, []);
 
-  const handleZoneTap = (zone: ZoneKey) => {
+  const handleCyclePart = (part: PartKey) => {
     stopPlaying();
-    const curSig = zoneSignature(currentLook, zone);
-    const curIdx = MIX_MOOD.looks.findIndex((l) => l.step === currentLook.step);
-    for (let offset = 1; offset <= MIX_MOOD.looks.length; offset++) {
-      const candidate =
-        MIX_MOOD.looks[(curIdx + offset) % MIX_MOOD.looks.length];
-      if (zoneSignature(candidate, zone) !== curSig) {
-        goToStep(candidate.step, zone);
-        return;
-      }
+    if (part === "head") {
+      const idx = MIX_MOOD.head.findIndex((h) => h.id === headOpt.id);
+      const next = MIX_MOOD.head[(idx + 1) % MIX_MOOD.head.length];
+      applySelection(next.id, topOpt.id, bottomOpt.id);
+      return;
     }
+    if (part === "top") {
+      const idx = MIX_MOOD.top.findIndex((t) => t.id === topOpt.id);
+      const next = MIX_MOOD.top[(idx + 1) % MIX_MOOD.top.length];
+      applySelection(headOpt.id, next.id, bottomOpt.id);
+      return;
+    }
+    const idx = MIX_MOOD.bottom.findIndex((b) => b.id === bottomOpt.id);
+    const next = MIX_MOOD.bottom[(idx + 1) % MIX_MOOD.bottom.length];
+    applySelection(headOpt.id, topOpt.id, next.id);
   };
 
-  const handleJumpStep = (targetStep: number) => {
+  const handleJumpPreset = (stepNumber: number) => {
     stopPlaying();
-    if (targetStep === step) return;
-    goToStep(targetStep, "full");
+    const preset = MIX_MOOD.presets.find((p) => p.step === stepNumber);
+    if (!preset) return;
+    applySelection(preset.head, preset.top, preset.bottom);
   };
 
   const handleTogglePlay = () => {
@@ -233,28 +317,34 @@ export function MixMood({ products }: MixMoodProps) {
       stopPlaying();
       return;
     }
-    if (step !== 1) {
-      goToStep(1, "full");
+    const first = MIX_MOOD.presets[0];
+    if (
+      headOpt.id !== first.head ||
+      topOpt.id !== first.top ||
+      bottomOpt.id !== first.bottom
+    ) {
+      applySelection(first.head, first.top, first.bottom);
     }
     setIsPlaying(true);
   };
 
-  // Play: always runs 1 -> 6 every 2.4s after each wipe, then stops on 6
+  // Play: runs presets 1 -> 6 every 2.4s after each wipe, then stops on 6
   React.useEffect(() => {
     if (!isPlaying) return;
-    const curIdx = MIX_MOOD.looks.findIndex((l) => l.step === step);
-    if (curIdx < 0 || curIdx >= MIX_MOOD.looks.length - 1) {
+    const curStep = matchedPreset?.step ?? 1;
+    const curIdx = MIX_MOOD.presets.findIndex((p) => p.step === curStep);
+    if (curIdx < 0 || curIdx >= MIX_MOOD.presets.length - 1) {
       setIsPlaying(false);
       return;
     }
-    const wipeDelay = prefersReducedMotion() ? 0 : WIPE_DURATION_MS.full;
+    const wipeDelay = prefersReducedMotion() ? 0 : WIPE_MS;
     playTimerRef.current = window.setTimeout(() => {
-      const next = MIX_MOOD.looks[curIdx + 1];
-      goToStep(next.step, "full");
-      if (next.step >= MIX_MOOD.looks.length) {
+      const next = MIX_MOOD.presets[curIdx + 1];
+      applySelection(next.head, next.top, next.bottom);
+      if (next.step >= MIX_MOOD.presets.length) {
         window.setTimeout(
           () => setIsPlaying(false),
-          prefersReducedMotion() ? 0 : WIPE_DURATION_MS.full,
+          prefersReducedMotion() ? 0 : WIPE_MS,
         );
       }
     }, wipeDelay + 2400);
@@ -265,9 +355,9 @@ export function MixMood({ products }: MixMoodProps) {
         playTimerRef.current = null;
       }
     };
-  }, [isPlaying, step, goToStep]);
+  }, [isPlaying, matchedPreset?.step, applySelection]);
 
-  // Preload all 6 cut-outs near viewport & pause Play when scrolled out of view
+  // Preload all 10 layers near viewport & pause Play when scrolled out of view
   React.useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
@@ -289,20 +379,28 @@ export function MixMood({ products }: MixMoodProps) {
 
   React.useEffect(() => {
     if (!preloaded || typeof window === "undefined") return;
-    for (const look of MIX_MOOD.looks) {
+    const srcs = [
+      ...MIX_MOOD.head.map((h) => h.layer),
+      ...MIX_MOOD.top.map((t) => t.layer),
+      ...MIX_MOOD.bottom.map((b) => b.layer),
+    ];
+    for (const src of srcs) {
       const img = new window.Image();
-      img.src = look.src;
+      img.src = src;
     }
   }, [preloaded]);
 
   React.useEffect(() => {
+    const timers = wipeTimersRef.current;
     return () => {
-      clearWipeTimers();
-      if (playTimerRef.current !== null) {
-        window.clearTimeout(playTimerRef.current);
+      for (const k of ["head", "top", "bottom"] as const) {
+        if (timers[k] !== null) window.clearTimeout(timers[k]!);
       }
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+      if (playTimerRef.current !== null)
+        window.clearTimeout(playTimerRef.current);
     };
-  }, [clearWipeTimers]);
+  }, []);
 
   const handleAddLook = () => {
     if (!activeSize || pricedProducts.length === 0) return;
@@ -331,27 +429,24 @@ export function MixMood({ products }: MixMoodProps) {
   if (!SHOW_SAMPLE_PRODUCTS || products.length === 0) return null;
 
   const isFaded = (sameAsPrev: boolean) =>
-    step !== 1 && prevLook !== null && sameAsPrev;
+    prevSnapshot !== null && sameAsPrev;
 
   const headSame =
-    prevLook !== null &&
-    (currentLook.head?.slug ?? null) === (prevLook.head?.slug ?? null);
+    prevSnapshot !== null && currentSnapshot.headSlug === prevSnapshot.headSlug;
   const topSame =
-    prevLook !== null && currentLook.top.slug === prevLook.top.slug;
+    prevSnapshot !== null && currentSnapshot.topSlug === prevSnapshot.topSlug;
   const layerSame =
-    prevLook !== null &&
-    (currentLook.layer?.slug ?? null) === (prevLook.layer?.slug ?? null);
+    prevSnapshot !== null &&
+    currentSnapshot.layerSlug === prevSnapshot.layerSlug;
   const bottomSame =
-    prevLook !== null && currentLook.bottom.slug === prevLook.bottom.slug;
+    prevSnapshot !== null &&
+    currentSnapshot.bottomSlug === prevSnapshot.bottomSlug;
   const socksSame =
-    prevLook !== null &&
-    (currentLook.socks?.slug ?? null) === (prevLook.socks?.slug ?? null);
+    prevSnapshot !== null &&
+    currentSnapshot.socksSlug === prevSnapshot.socksSlug;
   const shoesSame =
-    prevLook !== null &&
-    currentLook.shoes.styledWith === prevLook.shoes.styledWith;
-
-  const nextLook =
-    MIX_MOOD.looks[step % MIX_MOOD.looks.length] ?? MIX_MOOD.looks[0];
+    prevSnapshot !== null &&
+    currentSnapshot.shoesName === prevSnapshot.shoesName;
 
   const liveSummary = [
     headProd?.name,
@@ -359,6 +454,7 @@ export function MixMood({ products }: MixMoodProps) {
     layerProd ? `with ${layerProd.name}` : null,
     bottomProd?.name,
     socksProd?.name,
+    `with ${bottomOpt.shoes.styledWith.toLowerCase()}`,
   ]
     .filter(Boolean)
     .join(", ");
@@ -366,12 +462,47 @@ export function MixMood({ products }: MixMoodProps) {
   const formatPriceSpaced = (amount: number) =>
     formatINR(amount).replace("₹", "₹ ");
 
+  const renderLayerSlot = (part: PartKey, zClass: string) => {
+    const slot = wipes[part];
+    return (
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-0",
+          zClass,
+        )}
+      >
+        <img
+          src={slot.baseSrc}
+          alt=""
+          aria-hidden="true"
+          className="w-full h-full object-contain object-bottom"
+        />
+        {slot.overlaySrc ? (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0"
+            style={{
+              clipPath: getZoneClipPath(part, slot.active),
+              transition: `clip-path ${WIPE_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`,
+            }}
+          >
+            <img
+              src={slot.overlaySrc}
+              alt=""
+              className="w-full h-full object-contain object-bottom"
+            />
+          </div>
+        ) : null}
+      </div>
+    );
+  };
+
   return (
     <section
       id="mix-match"
       ref={sectionRef}
       aria-labelledby="shop-mood-heading"
-      className="bg-gradient-to-b from-cream-50 to-sand-100 py-10 lg:py-14"
+      className="bg-sand-100 py-10 lg:py-14"
     >
       <Container className="max-w-[1200px]">
         {/* Top bar */}
@@ -434,9 +565,11 @@ export function MixMood({ products }: MixMoodProps) {
 
         {/* Poster area */}
         <div className="mt-6 lg:mt-10 grid grid-cols-1 lg:grid-cols-[300px_1fr] lg:gap-x-10 lg:min-h-[600px] items-stretch">
-          {/* Child cut-out (First in visual order on phone below sub, right col on desktop) */}
+          {/* Child layered figure (3 stacked layers: bottom z-0, top z-10, head z-20) */}
           <div className="lg:col-start-2 lg:row-start-1 flex items-center justify-center">
             <div
+              role="img"
+              aria-label={liveSummary}
               className="relative mx-auto w-full max-w-[380px] lg:max-w-[480px] h-[460px] lg:h-[600px] select-none touch-pan-y [-webkit-touch-callout:none]"
               onTouchStart={(e) => {
                 const t = e.touches[0];
@@ -472,12 +605,22 @@ export function MixMood({ products }: MixMoodProps) {
                 if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
                   preventZoneClickRef.current = true;
                   stopPlaying();
+                  const curStep = matchedPreset?.step ?? 1;
                   const delta = dx < 0 ? 1 : -1;
                   const nextStep =
-                    ((step - 1 + delta + MIX_MOOD.looks.length) %
-                      MIX_MOOD.looks.length) +
+                    ((curStep - 1 + delta + MIX_MOOD.presets.length) %
+                      MIX_MOOD.presets.length) +
                     1;
-                  goToStep(nextStep, "full");
+                  const nextPreset = MIX_MOOD.presets.find(
+                    (p) => p.step === nextStep,
+                  );
+                  if (nextPreset) {
+                    applySelection(
+                      nextPreset.head,
+                      nextPreset.top,
+                      nextPreset.bottom,
+                    );
+                  }
                   window.setTimeout(() => {
                     preventZoneClickRef.current = false;
                   }, 300);
@@ -494,47 +637,12 @@ export function MixMood({ products }: MixMoodProps) {
                 }}
               />
 
-              {/* Base cut-out (bottom-aligned) */}
-              <Image
-                src={baseSrc}
-                alt={liveSummary || "Toddler outfit preview"}
-                fill
-                priority={false}
-                sizes="(min-width: 1024px) 480px, 92vw"
-                className="object-contain object-bottom"
-              />
+              {/* Stacked layers: bottom z-0, top z-10, head z-20 */}
+              {renderLayerSlot("bottom", "z-0")}
+              {renderLayerSlot("top", "z-10")}
+              {renderLayerSlot("head", "z-20")}
 
-              {/* Hidden next look preload */}
-              <Image
-                src={nextLook.src}
-                alt=""
-                fill
-                aria-hidden="true"
-                sizes="(min-width: 1024px) 480px, 92vw"
-                className="object-contain object-bottom opacity-0 pointer-events-none"
-              />
-
-              {/* Zone-only clip-path wipe overlay */}
-              {overlay ? (
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 pointer-events-none"
-                  style={{
-                    clipPath: getWipeClipPath(overlay.kind, overlay.active),
-                    transition: `clip-path ${WIPE_DURATION_MS[overlay.kind]}ms cubic-bezier(0.22, 1, 0.36, 1)`,
-                  }}
-                >
-                  <Image
-                    src={overlay.src}
-                    alt=""
-                    fill
-                    sizes="(min-width: 1024px) 480px, 92vw"
-                    className="object-contain object-bottom"
-                  />
-                </div>
-              ) : null}
-
-              {/* HEAD zone: 0 to 20% */}
+              {/* HEAD tap zone: 0 to 29% */}
               <button
                 type="button"
                 aria-label={`${mixMood.nextHead}, now ${headProd?.name ?? mixMood.noHeadwear}`}
@@ -543,9 +651,9 @@ export function MixMood({ products }: MixMoodProps) {
                     preventZoneClickRef.current = false;
                     return;
                   }
-                  handleZoneTap("head");
+                  handleCyclePart("head");
                 }}
-                className="group/zone absolute top-0 left-0 right-0 h-[20%] z-10 cursor-pointer focus-visible:outline-none"
+                className="group/zone absolute top-0 left-0 right-0 h-[29%] z-30 cursor-pointer focus-visible:outline-none"
               >
                 <span
                   aria-hidden="true"
@@ -559,7 +667,7 @@ export function MixMood({ products }: MixMoodProps) {
                 </span>
               </button>
 
-              {/* TOP zone: 20% to 58% */}
+              {/* TOP tap zone: 29% to 62% */}
               <button
                 type="button"
                 aria-label={`${mixMood.nextTop}, now ${topProd?.name ?? ""}`}
@@ -568,9 +676,9 @@ export function MixMood({ products }: MixMoodProps) {
                     preventZoneClickRef.current = false;
                     return;
                   }
-                  handleZoneTap("top");
+                  handleCyclePart("top");
                 }}
-                className="group/zone absolute top-[20%] left-0 right-0 h-[38%] z-10 cursor-pointer focus-visible:outline-none"
+                className="group/zone absolute top-[29%] left-0 right-0 h-[33%] z-30 cursor-pointer focus-visible:outline-none"
               >
                 <span
                   aria-hidden="true"
@@ -584,7 +692,7 @@ export function MixMood({ products }: MixMoodProps) {
                 </span>
               </button>
 
-              {/* BOTTOM zone: 58% to 100% */}
+              {/* BOTTOM tap zone: 62% to 100% */}
               <button
                 type="button"
                 aria-label={`${mixMood.nextBottom}, now ${bottomProd?.name ?? ""}`}
@@ -593,9 +701,9 @@ export function MixMood({ products }: MixMoodProps) {
                     preventZoneClickRef.current = false;
                     return;
                   }
-                  handleZoneTap("bottom");
+                  handleCyclePart("bottom");
                 }}
-                className="group/zone absolute top-[58%] left-0 right-0 bottom-0 z-10 cursor-pointer focus-visible:outline-none"
+                className="group/zone absolute top-[62%] left-0 right-0 bottom-0 z-30 cursor-pointer focus-visible:outline-none"
               >
                 <span
                   aria-hidden="true"
@@ -611,7 +719,7 @@ export function MixMood({ products }: MixMoodProps) {
 
               {/* Sample photo tag bottom-left */}
               {MIX_MOOD.isSample ? (
-                <span className="pointer-events-none absolute bottom-3 left-2 z-20 rounded-full bg-cream-50/85 px-2.5 py-1 font-body text-[10px] font-bold uppercase tracking-[0.06em] text-cocoa-900">
+                <span className="pointer-events-none absolute bottom-3 left-2 z-40 rounded-full bg-cream-50/85 px-2.5 py-1 font-body text-[10px] font-bold uppercase tracking-[0.06em] text-cocoa-900">
                   {mixMood.sampleTag}
                 </span>
               ) : null}
@@ -625,7 +733,7 @@ export function MixMood({ products }: MixMoodProps) {
                   e.stopPropagation();
                   handleTogglePlay();
                 }}
-                className="absolute bottom-3 right-2 z-20 w-[46px] h-[46px] rounded-full bg-blush-700 text-cream-50 flex items-center justify-center shadow-md cursor-pointer hover:bg-blush-800 transition-colors focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2"
+                className="absolute bottom-3 right-2 z-40 w-[46px] h-[46px] rounded-full bg-blush-700 text-cream-50 flex items-center justify-center shadow-md cursor-pointer hover:bg-blush-800 transition-colors focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2"
               >
                 {isPlaying ? (
                   <Pause size={18} fill="currentColor" aria-hidden="true" />
@@ -643,7 +751,7 @@ export function MixMood({ products }: MixMoodProps) {
 
           {/* Left column on desktop: 3 parts list + step line + 01–06 */}
           <div className="lg:col-start-1 lg:row-start-1 flex flex-col justify-between">
-            {/* 3 parts list: 3-col compact grid on phone (below steps), vertical stack on desktop */}
+            {/* 3 parts list */}
             <div className="order-2 lg:order-1 mt-5 lg:mt-0 grid grid-cols-3 gap-2.5 lg:grid-cols-1 lg:gap-[26px]">
               {/* 01 / HEAD */}
               <div>
@@ -772,16 +880,16 @@ export function MixMood({ products }: MixMoodProps) {
                     {mixMood.shoesLabel}
                   </p>
                   <p className="mt-0.5 font-body font-extrabold text-[10.5px] lg:text-[12.5px] uppercase leading-[1.25] text-cocoa-900">
-                    {mixMood.styledWithPrefix} {currentLook.shoes.styledWith}
+                    {mixMood.styledWithPrefix} {bottomOpt.shoes.styledWith}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Step line + 01–06 (above 3-col list on phone, bottom-left on desktop) */}
+            {/* Step line + 01–06 */}
             <div className="order-1 lg:order-2 mt-4 lg:mt-8 flex flex-col">
               <p className="order-2 lg:order-1 mt-2.5 lg:mt-0 font-heading font-semibold text-[18px] lg:text-[20px] uppercase text-cocoa-900">
-                {currentLook.line}
+                {matchedPreset ? matchedPreset.line : mixMood.ownMixLine}
               </p>
 
               <div
@@ -789,34 +897,36 @@ export function MixMood({ products }: MixMoodProps) {
                 aria-label="Outfit looks"
                 className="order-1 lg:order-2 lg:mt-3 flex flex-wrap items-center gap-[14px]"
               >
-                {MIX_MOOD.looks.map((look, idx) => {
-                  const isActive = look.step === step;
-                  const label = String(look.step).padStart(2, "0");
+                {MIX_MOOD.presets.map((preset, idx) => {
+                  const isActive = matchedPreset?.step === preset.step;
+                  const label = String(preset.step).padStart(2, "0");
                   return (
                     <button
-                      key={look.step}
+                      key={preset.step}
                       type="button"
                       role="radio"
                       aria-checked={isActive}
-                      aria-label={`Look ${look.step}: ${look.line}`}
-                      onClick={() => handleJumpStep(look.step)}
+                      aria-label={`Look ${preset.step}: ${preset.line}`}
+                      onClick={() => handleJumpPreset(preset.step)}
                       onKeyDown={(e) => {
                         if (e.key === "ArrowRight" || e.key === "ArrowDown") {
                           e.preventDefault();
                           const next =
-                            MIX_MOOD.looks[(idx + 1) % MIX_MOOD.looks.length];
-                          handleJumpStep(next.step);
+                            MIX_MOOD.presets[
+                              (idx + 1) % MIX_MOOD.presets.length
+                            ];
+                          handleJumpPreset(next.step);
                         } else if (
                           e.key === "ArrowLeft" ||
                           e.key === "ArrowUp"
                         ) {
                           e.preventDefault();
                           const prev =
-                            MIX_MOOD.looks[
-                              (idx - 1 + MIX_MOOD.looks.length) %
-                                MIX_MOOD.looks.length
+                            MIX_MOOD.presets[
+                              (idx - 1 + MIX_MOOD.presets.length) %
+                                MIX_MOOD.presets.length
                             ];
-                          handleJumpStep(prev.step);
+                          handleJumpPreset(prev.step);
                         }
                       }}
                       className={cn(
@@ -835,7 +945,7 @@ export function MixMood({ products }: MixMoodProps) {
           </div>
         </div>
 
-        {/* Bottom bar under poster: thin sand-300 line + size chips + Add this look */}
+        {/* Bottom bar under poster */}
         <div className="mt-8 pt-6 border-t border-sand-300 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
             <span className="font-body font-extrabold text-[10px] uppercase tracking-[0.14em] text-cocoa-500">
@@ -887,7 +997,7 @@ export function MixMood({ products }: MixMoodProps) {
         </div>
 
         <p className="sr-only" aria-live="polite">
-          {`Look ${currentLook.step}: ${liveSummary}.`}
+          {`${liveSummary}.`}
         </p>
       </Container>
     </section>
