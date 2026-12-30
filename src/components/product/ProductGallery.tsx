@@ -90,7 +90,7 @@ export function ProductGallery({
         </div>
 
         {images.length > 1 ? (
-          <div className="mt-2.5 flex items-center justify-center gap-1.5">
+          <div className="mt-1 flex items-center justify-center gap-0">
             {images.map((_, idx) => {
               const active = idx === activeIdx;
               return (
@@ -100,11 +100,15 @@ export function ProductGallery({
                   aria-label={`Photo ${idx + 1} of ${images.length}`}
                   aria-pressed={active}
                   onClick={() => scrollToSlide(idx)}
-                  className={cn(
-                    "w-[6px] h-[6px] rounded-full transition-colors cursor-pointer",
-                    active ? "bg-cocoa-900" : "bg-sand-300",
-                  )}
-                />
+                  className="w-6 h-6 inline-flex items-center justify-center cursor-pointer"
+                >
+                  <span
+                    className={cn(
+                      "w-[6px] h-[6px] rounded-full transition-colors",
+                      active ? "bg-cocoa-900" : "bg-sand-300",
+                    )}
+                  />
+                </button>
               );
             })}
           </div>

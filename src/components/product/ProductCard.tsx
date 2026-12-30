@@ -534,7 +534,9 @@ export function ProductCard({
           onClick={() => toggleFavourite(product.slug)}
           className={cn(
             "absolute top-2.5 z-10 w-[28px] h-[28px] rounded-full bg-cream-50/80 flex items-center justify-center text-blush-700 hover:bg-cream-50 cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700",
-            isRailLarge ? "right-2.5" : "left-2.5",
+            isRailLarge
+              ? "right-2.5 after:content-[''] after:absolute after:-inset-[8px]"
+              : "left-2.5",
           )}
         >
           <Heart
@@ -693,7 +695,9 @@ export function ProductCard({
                 : `${collectionsPageContent.quickAddLabel} ${product.name}`
             }
             className={cn(
-              "shrink-0 w-[28px] h-[28px] rounded-full border flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700",
+              "relative shrink-0 w-[28px] h-[28px] rounded-full border flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700",
+              isRailLarge &&
+                "after:content-[''] after:absolute after:-inset-[8px]",
               justAdded
                 ? "bg-sage-700 border-sage-700 text-cream-50"
                 : quickOpen

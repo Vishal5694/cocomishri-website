@@ -217,7 +217,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
             </h1>
 
             <div className="shrink-0 flex flex-col items-end">
-              <div className="flex items-center gap-[6px]">
+              <div className="flex items-center gap-[12px] lg:gap-[6px]">
                 {/* Current colour */}
                 <div className="flex flex-col items-center">
                   <span
@@ -241,7 +241,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
                         href={`/products/${sib.slug}`}
                         aria-label={`Switch colour to ${sib.name}`}
                         title={sib.name}
-                        className="w-[14px] h-[14px] rounded-full border border-cocoa-900/20 hover:opacity-80 transition-opacity focus-visible:outline-2 focus-visible:outline-blush-700"
+                        className="relative w-[14px] h-[14px] rounded-full border border-cocoa-900/20 hover:opacity-80 transition-opacity focus-visible:outline-2 focus-visible:outline-blush-700 after:content-[''] after:absolute after:-inset-y-[15px] after:-inset-x-[6px]"
                         style={{ backgroundColor: hex }}
                       />
                       <span
@@ -286,7 +286,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
           <div className="mt-[10px] mb-[14px] flex justify-end">
             <Link
               href="/size-guide"
-              className="inline-flex items-center gap-1 bg-sand-300 rounded-[2px] px-[6px] py-[2px] font-body font-semibold text-[10px] text-cocoa-900 hover:bg-sand-300/80 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700"
+              className="relative inline-flex items-center gap-1 bg-sand-300 rounded-[2px] px-[6px] py-[2px] font-body font-semibold text-[10px] text-cocoa-900 hover:bg-sand-300/80 transition-colors focus-visible:outline-2 focus-visible:outline-blush-700 after:content-[''] after:absolute after:-inset-y-[13px] after:-inset-x-[4px]"
             >
               <Ruler size={11} aria-hidden="true" />
               <span>{productTopContent.sizeGuideLabel}</span>
@@ -364,6 +364,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
           <button
             ref={mainAddBtnRef}
             type="button"
+            data-primary-buy="true"
             onClick={handleAddToBag}
             className="mt-[10px] w-full h-[48px] rounded-[14px] bg-cocoa-900/[0.92] text-cream-50 font-body font-medium text-[14px] hover:bg-cocoa-900 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-2"
           >
@@ -409,7 +410,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
           <div
             onSubmitCapture={() => setPinCheckedHere(true)}
             className={cn(
-              "[&>div>div:first-child]:rounded-[10px] [&>div>div:first-child]:h-[42px] [&>div>div:first-child]:border-sand-300 [&>div>div:first-child]:bg-cream-50 [&>div>div:first-child]:py-0 [&>div>div:first-child]:px-3 [&>div>div:first-child]:flex [&>div>div:first-child]:items-center [&>div>div:first-child>form]:w-full [&_input]:text-[12px] [&_button]:text-[12px] [&_button]:font-semibold [&_button]:lowercase [&_button]:first-letter:uppercase [&_button]:tracking-normal [&_button]:no-underline [&>div>div:last-child:empty]:hidden [&>div>div:last-child]:min-h-0",
+              "[&>div>div:first-child]:rounded-[10px] [&>div>div:first-child]:h-[42px] [&>div>div:first-child]:border-sand-300 [&>div>div:first-child]:bg-cream-50 [&>div>div:first-child]:py-0 [&>div>div:first-child]:px-3 [&>div>div:first-child]:flex [&>div>div:first-child]:items-center [&>div>div:first-child>form]:w-full [&_input]:text-[12px] [&_button]:relative [&_button]:text-[12px] [&_button]:font-semibold [&_button]:lowercase [&_button]:first-letter:uppercase [&_button]:tracking-normal [&_button]:no-underline [&_button]:after:content-[''] [&_button]:after:absolute [&_button]:after:-inset-[12px] [&>div>div:last-child:empty]:hidden [&>div>div:last-child]:min-h-0",
               !pinCheckedHere && "[&>div>div:last-child]:hidden",
             )}
           >
@@ -489,13 +490,22 @@ export function BuyPanel({ product }: BuyPanelProps) {
                     }
                   }}
                   className={cn(
-                    "min-h-[40px] px-1 pb-2 text-center font-body text-[12.5px] leading-tight transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700",
+                    "min-h-[40px] px-1 pb-2 text-center font-body text-[12.5px] leading-tight whitespace-nowrap transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-blush-700",
                     isActive
                       ? "font-semibold text-cocoa-900"
                       : "font-medium text-cocoa-500 hover:text-cocoa-900",
                   )}
                 >
-                  {tab.label}
+                  {tab.id === "details" ? (
+                    <>
+                      <span className="sm:hidden">
+                        {productTopContent.detailsTabShort}
+                      </span>
+                      <span className="hidden sm:inline">{tab.label}</span>
+                    </>
+                  ) : (
+                    tab.label
+                  )}
                 </button>
               );
             })}
@@ -672,7 +682,7 @@ export function BuyPanel({ product }: BuyPanelProps) {
                     )}{" "}
                     <Link
                       href="/returns"
-                      className="font-bold text-cocoa-900 underline underline-offset-4 hover:text-blush-700"
+                      className="relative inline-block font-bold text-cocoa-900 underline underline-offset-4 hover:text-blush-700 after:content-[''] after:absolute after:-inset-y-[13px] after:-inset-x-[6px]"
                     >
                       {productTopContent.shippingSteps.seePolicyLabel}
                     </Link>

@@ -60,7 +60,7 @@
   "src/components/layout/ScrollToTop.tsx": "94ef5204798c9084ef526479302a96d34bdb44e6139c51263e5d14358943c1fa",
   "src/components/layout/SearchPanel.tsx": "0fe68384ba38b1e9d4c2584f2dca49bede54937d8e3f44eecda62bfc988159d4",
   "src/components/layout/SiteChrome.tsx": "871ce0ef6f7f9031d8e2a54518c91b8e80e53d2cad05bfb1d6f8f68266a33059",
-  "src/components/layout/WhatsAppFloat.tsx": "dfa67ca4e0e9a897747a0a17d61ea1a3b239decb894520fb9b84e4f9d075932e",
+  "src/components/layout/WhatsAppFloat.tsx": "51cf8e2262d72f2d739b9a214c0cc00b8523ec16dbb98b73398d4d7af0aaf1ff",
   "src/components/story/DashedEmblem.tsx": "a72ca03f4648b28f66618e6088189db8ce3ad8fe74defb4b1d8a8436d26cca9e",
   "src/components/story/DoubleCrystalFrame.tsx": "9700fed0ea8f7095479682435d17ef8997abcf2c90f070a1f3c10f985cf6d853",
   "src/components/story/FounderStory.tsx": "b01998005e6231a52c0d9fa50e051dce17382f21ae25a4ca520a28be8fe6a832",

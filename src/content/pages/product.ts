@@ -17,6 +17,7 @@ export const productTopContent = {
     washcare: "Washcare",
     shipping: "Shipping",
   },
+  detailsTabShort: "Details",
   productDetailsHeading: "Product details",
   sampleTagLabel: "Sample",
   careSampleNote: "Sample care guide, to be confirmed.",

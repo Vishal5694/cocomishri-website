@@ -2,28 +2,55 @@
 
 import * as React from "react";
 import { siteConfig } from "@/lib/site-config";
+import { cn } from "@/lib/utils";
 
 export function WhatsAppFloat() {
   const [overlayOpen, setOverlayOpen] = React.useState(false);
+  const [miniBarActive, setMiniBarActive] = React.useState(false);
+  const [primaryBuyInView, setPrimaryBuyInView] = React.useState(false);
 
   React.useEffect(() => {
-    const checkOverlay = () => {
+    let io: IntersectionObserver | null = null;
+    let observedEl: Element | null = null;
+
+    const syncState = () => {
       const hasModal = Boolean(
-        document.querySelector('[role="dialog"][aria-modal="true"]')
+        document.querySelector('[role="dialog"][aria-modal="true"]'),
       );
       const scrollLocked = document.body.style.overflow === "hidden";
       setOverlayOpen(hasModal || scrollLocked);
+      setMiniBarActive(document.body.dataset.productMiniBar === "true");
+
+      const buyEl = document.querySelector('[data-primary-buy="true"]');
+      if (buyEl !== observedEl) {
+        io?.disconnect();
+        observedEl = buyEl;
+        if (!buyEl) {
+          setPrimaryBuyInView(false);
+        } else if (typeof IntersectionObserver !== "undefined") {
+          io = new IntersectionObserver(
+            ([entry]) => {
+              setPrimaryBuyInView(Boolean(entry?.isIntersecting));
+            },
+            { threshold: 0 },
+          );
+          io.observe(buyEl);
+        }
+      }
     };
 
-    checkOverlay();
-    const observer = new MutationObserver(checkOverlay);
+    syncState();
+    const observer = new MutationObserver(syncState);
     observer.observe(document.body, {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["style", "aria-modal", "role"],
+      attributeFilter: ["style", "aria-modal", "role", "data-product-mini-bar"],
     });
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      io?.disconnect();
+    };
   }, []);
 
   if (
@@ -40,7 +67,15 @@ export function WhatsAppFloat() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with Cocomishri on WhatsApp"
-      className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-30 size-14 rounded-pill bg-[#25D366] text-white flex items-center justify-center shadow-lg transition-transform duration-200 hover:scale-105 motion-reduce:transition-none motion-reduce:hover:scale-100 focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2"
+      aria-hidden={primaryBuyInView || undefined}
+      tabIndex={primaryBuyInView ? -1 : undefined}
+      className={cn(
+        "fixed right-4 md:bottom-6 md:right-6 z-30 size-14 rounded-pill bg-[#25D366] text-white flex items-center justify-center shadow-lg transition-[transform,opacity] duration-150 hover:scale-105 motion-reduce:transition-none motion-reduce:hover:scale-100 focus-visible:outline-2 focus-visible:outline-cocoa-900 focus-visible:outline-offset-2",
+        miniBarActive ? "bottom-[76px]" : "bottom-4",
+        primaryBuyInView
+          ? "opacity-0 pointer-events-none lg:opacity-100 lg:pointer-events-auto"
+          : "opacity-100",
+      )}
     >
       <svg
         viewBox="0 0 32 32"
