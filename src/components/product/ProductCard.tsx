@@ -345,13 +345,16 @@ export function ProductCard({
                   setRailPhotoIdx(idx);
                 }
               }}
-              className="flex w-full h-full overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="flex w-full h-full overflow-x-hidden lg:overflow-x-auto lg:snap-x lg:snap-mandatory touch-pan-y lg:touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {railPhotos.map((img, i) => (
                 <Link
                   key={`${img.src}-${i}`}
                   href={href}
-                  className="relative flex-[0_0_100%] min-w-full h-full overflow-hidden snap-start block focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-[-2px]"
+                  className={cn(
+                    "relative flex-[0_0_100%] min-w-full h-full overflow-hidden lg:snap-start focus-visible:outline-2 focus-visible:outline-blush-700 focus-visible:outline-offset-[-2px]",
+                    i === 0 ? "block" : "hidden lg:block",
+                  )}
                 >
                   <Image
                     src={img.src}
@@ -399,7 +402,7 @@ export function ProductCard({
                 </button>
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-[10px] left-1/2 -translate-x-1/2 z-10 flex items-center gap-[4px]"
+                  className="hidden lg:flex pointer-events-none absolute bottom-[10px] left-1/2 -translate-x-1/2 z-10 items-center gap-[4px]"
                 >
                   {railPhotos.map((_, idx) => (
                     <span
