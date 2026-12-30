@@ -674,10 +674,10 @@ export function ProductCard({
                       setSelectedColour(colour);
                     }}
                     className={cn(
-                      "relative rounded-full border border-cocoa-900/20 cursor-pointer transition-transform focus-visible:outline-2 focus-visible:outline-blush-700 after:content-[''] after:absolute",
+                      "relative rounded-full border border-cocoa-900/20 cursor-pointer transition-transform focus-visible:outline-2 focus-visible:outline-blush-700 after:content-[''] after:absolute after:left-1/2 after:top-1/2 after:-translate-x-1/2 after:-translate-y-1/2 after:h-[44px]",
                       isRailLarge
-                        ? "w-[10px] h-[10px] after:-inset-y-[17px] after:-inset-x-[3px] [@media(pointer:coarse)]:after:-inset-x-[8px]"
-                        : "w-4 h-4 after:-inset-y-[14px] after:-inset-x-[3px] [@media(pointer:coarse)]:after:-inset-x-[6px]",
+                        ? "w-[10px] h-[10px] after:w-[16px] [@media(pointer:coarse)]:after:w-[26px]"
+                        : "w-4 h-4 after:w-[22px] [@media(pointer:coarse)]:after:w-[28px]",
                       isSelected &&
                         "ring-[1.5px] ring-cocoa-900 ring-offset-1 ring-offset-cream-50",
                     )}
