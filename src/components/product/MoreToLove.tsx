@@ -11,7 +11,7 @@ import type { CollectionBand } from "@/lib/catalog/collection-bands";
 
 function LargeProductRail({ items }: { items: readonly ProductDetail[] }) {
   return (
-    <div className="flex gap-[6px] overflow-x-auto touch-pan-x touch-pan-y overscroll-x-contain snap-x snap-proximity lg:snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden scroll-px-1 px-1 -mx-1 py-1 pb-2 -my-1">
+    <div className="flex gap-[6px] overflow-x-auto overflow-y-hidden touch-pan-x touch-pan-y overscroll-x-contain snap-x snap-proximity lg:snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden scroll-px-1 px-1 -mx-1 py-1 pb-3 -my-1">
       {items.map((item) => (
         <div
           key={item.slug}

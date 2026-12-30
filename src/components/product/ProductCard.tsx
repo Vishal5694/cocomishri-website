@@ -345,7 +345,7 @@ export function ProductCard({
                   setRailPhotoIdx(idx);
                 }
               }}
-              className="flex w-full h-full overflow-x-hidden lg:overflow-x-auto lg:snap-x lg:snap-mandatory touch-pan-y lg:touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="flex w-full h-full overflow-hidden lg:overflow-x-auto lg:overflow-y-hidden lg:snap-x lg:snap-mandatory lg:touch-pan-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {railPhotos.map((img, i) => (
                 <Link
