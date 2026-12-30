@@ -39,11 +39,9 @@ def make_top_mask() -> Image.Image:
     return mask.filter(ImageFilter.GaussianBlur(FEATHER_PX))
 
 
-def make_bottom_mask() -> Image.Image:
-    mask = Image.new("L", (W, H), 0)
-    draw = ImageDraw.Draw(mask)
-    draw.rectangle((0, round(0.60 * H), W, H), fill=255)
-    return mask.filter(ImageFilter.GaussianBlur(FEATHER_PX))
+def make_bottom_mask(head_mask: Image.Image, top_mask: Image.Image) -> Image.Image:
+    combined = ImageChops.add(head_mask, top_mask)
+    return ImageChops.invert(combined)
 
 
 def apply_mask(src: Image.Image, mask: Image.Image | None) -> Image.Image:
@@ -58,7 +56,7 @@ def apply_mask(src: Image.Image, mask: Image.Image | None) -> Image.Image:
 def main() -> None:
     head_mask = make_head_mask()
     top_mask = make_top_mask()
-    bottom_mask = make_bottom_mask()
+    bottom_mask = make_bottom_mask(head_mask, top_mask)
 
     sources = {
         i: Image.open(os.path.join(CUT_DIR, f"look-0{i}.webp")).convert("RGBA")

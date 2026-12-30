@@ -1,5 +1,7 @@
 import { asset } from "@/lib/asset";
 
+export type MixMoodPart = "head" | "top" | "bottom";
+
 export interface MixMoodSlugRef {
   readonly slug: string;
 }
@@ -25,13 +27,19 @@ export interface MixMoodBottomOption {
   readonly shoes: { readonly styledWith: string };
 }
 
-export interface MixMoodPreset {
-  readonly step: number;
-  readonly head: string;
-  readonly top: string;
-  readonly bottom: string;
-  readonly line: string;
-}
+export type MixMoodStoryEntry =
+  | {
+      readonly step: number;
+      readonly part: MixMoodPart;
+      readonly to: string;
+      readonly line: string;
+    }
+  | {
+      readonly step: number;
+      readonly part: "start";
+      readonly to: "start";
+      readonly line: string;
+    };
 
 export const MIX_MOOD = {
   zones: {
@@ -105,49 +113,27 @@ export const MIX_MOOD = {
       shoes: { styledWith: "White canvas sneakers" },
     },
   ] as readonly MixMoodBottomOption[],
-  presets: [
-    {
-      step: 1,
-      head: "none",
-      top: "white-tee",
-      bottom: "shorts-sandals",
-      line: "Start with the basics.",
-    },
-    {
-      step: 2,
-      head: "none",
-      top: "white-tee",
-      bottom: "jeans-sandals",
-      line: "Flip the lower half.",
-    },
-    {
-      step: 3,
-      head: "none",
-      top: "tee-cardigan",
-      bottom: "jeans-sandals",
-      line: "Add a layer.",
-    },
-    {
-      step: 4,
-      head: "bucket-hat",
-      top: "tee-cardigan",
-      bottom: "jeans-sandals",
-      line: "Top it off.",
-    },
-    {
-      step: 5,
-      head: "bucket-hat",
-      top: "heart-shirt",
-      bottom: "shorts-sandals",
-      line: "Change the top.",
-    },
-    {
-      step: 6,
-      head: "beanie",
-      top: "grey-cardigan",
-      bottom: "jeans-sneakers",
-      line: "Ready for cooler days.",
-    },
-  ] as readonly MixMoodPreset[],
+  start: {
+    head: "none",
+    top: "white-tee",
+    bottom: "shorts-sandals",
+    line: "Start with the basics.",
+    step: 1,
+  },
+  story: [
+    { step: 1, part: "bottom", to: "jeans-sandals", line: "Flip the lower half." },
+    { step: 1, part: "head", to: "bucket-hat", line: "Switch it up top." },
+    { step: 2, part: "top", to: "tee-cardigan", line: "Layer it up." },
+    { step: 2, part: "bottom", to: "shorts-sandals", line: "Flip the lower half." },
+    { step: 3, part: "top", to: "heart-shirt", line: "Mix in a print." },
+    { step: 3, part: "head", to: "none", line: "Keep it simple." },
+    { step: 3, part: "bottom", to: "jeans-sandals", line: "Flip the lower half." },
+    { step: 4, part: "head", to: "beanie", line: "Cap it off." },
+    { step: 4, part: "top", to: "grey-cardigan", line: "Change the layer." },
+    { step: 5, part: "bottom", to: "jeans-sneakers", line: "Swap the shoes." },
+    { step: 5, part: "head", to: "bucket-hat", line: "Switch it up top." },
+    { step: 6, part: "start", to: "start", line: "Put it on repeat." },
+  ] as readonly MixMoodStoryEntry[],
+  steps: [1, 2, 3, 4, 5, 6] as const,
   isSample: true,
 } as const;
