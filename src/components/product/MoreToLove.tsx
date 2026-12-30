@@ -90,7 +90,7 @@ function ProductSlider({ items }: { items: readonly ProductDetail[] }) {
         {items.map((item) => (
           <div
             key={item.slug}
-            className="shrink-0 w-[43vw] sm:w-[30vw] lg:w-[calc((100%-72px)/5)] snap-start"
+            className="shrink-0 w-[46%] sm:w-[31%] lg:w-[calc((100%-54px)/4)] snap-start"
           >
             <ProductCard product={item} />
           </div>

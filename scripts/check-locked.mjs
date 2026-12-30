@@ -150,11 +150,7 @@ if (!fs.existsSync(productPagePath)) {
 } else {
   const productSrc = stripComments(fs.readFileSync(productPagePath, "utf8"));
   const expectedProductOrder = [
-    "<ProductIntro",
-    "<CollectionBand",
-    "<WearItFor",
-    "<ProductDetails",
-    "<BuySection",
+    "<ProductTop",
     "<MoreToLove",
     "<CustomStory",
     "<ShopByCategory",

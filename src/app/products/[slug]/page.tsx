@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ComingSoon } from "@/components/layout/ComingSoon";
-import { ProductIntro } from "@/components/product/ProductIntro";
-import { CollectionBand } from "@/components/product/CollectionBand";
-import { WearItFor } from "@/components/product/WearItFor";
-import { ProductDetails } from "@/components/product/ProductDetails";
-import { BuySection } from "@/components/product/BuySection";
+import { ProductTop } from "@/components/product/ProductTop";
 import { MoreToLove } from "@/components/product/MoreToLove";
 import { CustomStory } from "@/components/product/CustomStory";
 import { ShopByCategory } from "@/components/product/ShopByCategory";
@@ -54,11 +50,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       : null;
     return (
       <>
-        <ProductIntro product={detail} />
-        {band ? <CollectionBand band={band} /> : null}
-        <WearItFor items={detail.wearItFor} />
-        <ProductDetails items={detail.details} />
-        <BuySection product={detail} />
+        <ProductTop product={detail} />
         <MoreToLove product={detail} band={band} />
         <CustomStory />
         <ShopByCategory />
