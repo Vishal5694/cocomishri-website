@@ -799,9 +799,9 @@ export function MixMood({ products }: MixMoodProps) {
 
             {/* RIGHT column (phone) / Centered figure area (desktop) */}
             <div className="relative h-full flex items-end justify-center lg:static">
-              {/* Sample photo tag: bottom-left of column on phone */}
+              {/* Sample photo tag: top-left of column on phone */}
               {MIX_MOOD.isSample ? (
-                <span className="lg:hidden pointer-events-none absolute bottom-1 left-0 z-40 rounded-full bg-cream-50/85 px-2 py-0.5 font-body text-[9px] font-bold uppercase tracking-[0.06em] text-cocoa-900">
+                <span className="lg:hidden pointer-events-none absolute top-2 left-0 z-40 rounded-full bg-cream-50/85 px-2 py-0.5 font-body text-[9px] font-bold uppercase tracking-[0.06em] text-cocoa-900">
                   {mixMood.sampleTag}
                 </span>
               ) : null}
