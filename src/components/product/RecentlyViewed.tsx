@@ -54,7 +54,7 @@ export function RecentlyViewed({ currentSlug }: RecentlyViewedProps) {
           Recently visited
         </h2>
         <div className="mt-[12px]">
-          <div className="flex gap-[6px] overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-1 pb-2 -my-1">
+          <div className="flex gap-[6px] overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden scroll-px-1 px-1 -mx-1 py-1 pb-2 -my-1">
             {recentProducts.map((item) => (
               <div
                 key={item.slug}
